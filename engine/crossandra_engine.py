@@ -73,13 +73,16 @@ FEATURE_JA_MAP = {
 
 
 def load_user_config():
+    zero_map = {k: 0.0 for k in ("USD/JPY", "EUR/USD", "GLD", "SPY", "BTC", "ETH", "SOL", "TQQQ", "UPRO", "SHY")}
     default_cfg = {
         "capital_jpy": 3000000, "active_strategy": "v2_hrp", "include_crypto": True,
         "rebalance_threshold": 0.05, "boost_capital_jpy": 100000, "boost_goal_jpy": 500000,
-        "boost_mode": "BLEND_50_50",
-        "holdings": {k: 0.0 for k in ("USD/JPY", "EUR/USD", "GLD", "SPY", "BTC", "ETH", "SOL", "TQQQ", "UPRO", "SHY")},
-        "avg_cost": {k: 0.0 for k in ("USD/JPY", "EUR/USD", "GLD", "SPY", "BTC", "ETH", "SOL", "TQQQ", "UPRO", "SHY")},
-        "trades": [],
+        "boost_mode": "BLEND_50_50", "account_mode": "DEMO",
+        "total_savings_jpy": 60000, "locked_reserve_jpy": 150000,
+        "monthly_deposit_jpy": 25000, "annual_parttime_jpy": 300000,
+        "alert_only_notify": False,
+        "holdings": dict(zero_map), "avg_cost": dict(zero_map), "trades": [], "equity_history": [],
+        "demo_holdings": dict(zero_map), "demo_avg_cost": dict(zero_map), "demo_trades": [], "demo_equity_history": [],
     }
     if os.path.exists(HOLDINGS_PATH):
         with open(HOLDINGS_PATH, "r", encoding="utf-8") as f:

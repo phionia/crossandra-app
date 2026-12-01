@@ -19,8 +19,8 @@
         <span class="brand-title">Crossandra</span>
       </div>
       <div class="header-right">
+        <button id="btnToggleAccountMode" class="acct-mode-btn demo" title="デモ運用と実運用を切替">🧪 DEMO</button>
         <button id="btnRefreshLive" class="live-refresh-btn" title="リアルタイム為替・相場を更新">🔄 <span id="liveTimeBadge">LIVE</span></button>
-        <span id="modeBadge" class="mode-pill">V2 LIVE</span>
       </div>
     </header>
 
@@ -48,6 +48,11 @@
       </div>
     </div>
 
+    <!-- Economic Event Alert Banner -->
+    <div id="econBanner" class="econ-banner">
+      <span id="econBannerText">📅 経済指標スケジュール確認中...</span>
+    </div>
+
     <!-- Strategy Selector Dropdown -->
     <div class="selector-wrap">
       <select id="strategySelect" class="strategy-select" aria-label="戦略切替">
@@ -63,18 +68,18 @@
     <!-- Main Scrollable Content -->
     <main class="main-content">
 
-      <!-- ==================== TAB 1: 概要 (Overview & Recommended Actions/Closes) ==================== -->
+      <!-- ==================== TAB 1: 概要 (Overview) ==================== -->
       <section id="tab-overview" class="tab-panel active">
-        <!-- Risk & Capital KPI Card -->
+        <!-- Risk, Capital & Savings Guard KPI Card -->
         <div class="card">
           <div class="card-head">
-            <span class="card-label">PORTFOLIO STATUS</span>
+            <span id="statusCardLabel" class="card-label">PORTFOLIO STATUS (DEMO)</span>
             <span id="marketDateMeta" class="card-meta">--</span>
           </div>
           <div class="kpi-grid">
             <div class="kpi-item">
               <div class="kpi-sub">運用資金</div>
-              <div id="kpiCapital" class="kpi-val">¥3,000,000</div>
+              <div id="kpiCapital" class="kpi-val">¥100,000</div>
             </div>
             <div class="kpi-item">
               <div class="kpi-sub">要アクション</div>
@@ -89,13 +94,26 @@
               <div id="kpiUnrealized" class="kpi-val mono">¥0</div>
             </div>
           </div>
-          <div id="boostProgressWrap" class="boost-progress hidden">
+
+          <!-- Savings Lock & 500k Countdown -->
+          <div id="savingsGuardBox" class="savings-guard-box">
             <div class="bp-head">
-              <span>50万円移行ロードマップ</span>
-              <span id="bpPct" class="mono">0%</span>
+              <span id="savingsGuardTitle">🛡️ 死守資金ロック &amp; 目標50万円カウントダウン</span>
+              <span id="bpPct" class="mono">--</span>
             </div>
             <div class="bp-track"><div id="bpFill" class="bp-fill"></div></div>
+            <div id="savingsGuardDetail" class="savings-guard-sub mono">--</div>
           </div>
+        </div>
+
+        <!-- My Equity Curve Card (Demo / Live Performance Tracking) -->
+        <div class="card">
+          <div class="card-head">
+            <span id="equityChartLabel" class="card-label">MY EQUITY CURVE (DEMO)</span>
+            <button id="btnRecordEquity" class="mini-btn">📌 今日の資産を記録</button>
+          </div>
+          <div id="equityCurveSvg" class="chart-box-sm"></div>
+          <div id="equityCurveFoot" class="chart-foot mono">--</div>
         </div>
 
         <!-- Action / Close Recommendations Card -->
@@ -114,123 +132,148 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 2: 保有 (My Holdings, Avg Cost, VaR & Stress Test) ==================== -->
+      <!-- ==================== TAB 2: 保有 (Holdings + Trade History + Tax + VaR) ==================== -->
       <section id="tab-holdings" class="tab-panel">
-        <div class="card">
-          <div class="card-head">
-            <span class="card-label">MY REAL HOLDINGS &amp; AVG COST</span>
-            <span id="holdingsSavedMeta" class="card-meta">未保存</span>
-          </div>
-          <p class="helper-text">
-            現在保有している数量（FX売りはマイナス）と平均取得単価を入力・修正できます。リアルタイム価格から含み損益と推奨決済を自動計算します。
-          </p>
-          <div id="holdingsEditor" class="holdings-editor"></div>
-          <div class="btn-row">
-            <button id="btnApplyTarget" class="btn secondary">✅ 推奨どおり全反映</button>
-            <button id="btnSaveHoldings" class="btn primary">💾 保存 (スマホ＋GitHub)</button>
-          </div>
-          <div id="saveToast" class="toast-msg hidden"></div>
+        <!-- Sub-view Switcher inside 保有 Tab -->
+        <div class="pill-row subtab-bar" id="holdingsSubPills">
+          <button class="pill active" data-hsub="positions">💼 保有ポジション</button>
+          <button class="pill" data-hsub="history">📝 取引履歴・税金</button>
+          <button class="pill" data-hsub="risk">🛡️ リスク診断</button>
         </div>
 
-        <!-- VaR & Volatility Risk Diagnosis (Colab版 ▶4 完全再現) -->
-        <div class="card">
-          <div class="card-head">
-            <span class="card-label">RISK DIAGNOSIS (252D COVARIANCE VaR)</span>
-            <span class="card-meta">現在保有 vs 推奨</span>
+        <!-- SUB 1: Active Positions (Only Held Assets Shown!) -->
+        <div id="hsub-positions" class="sub-panel active">
+          <div class="card">
+            <div class="card-head">
+              <span id="holdingsCardTitle" class="card-label">MY ACTIVE HOLDINGS (DEMO)</span>
+              <span id="holdingsSavedMeta" class="card-meta">未保存</span>
+            </div>
+            <div id="activeHoldingsList" class="holdings-editor"></div>
+            <div class="btn-row">
+              <button id="btnApplyTarget" class="btn secondary">✅ 推奨どおり全反映</button>
+              <button id="btnSaveHoldings" class="btn primary">💾 保存 (スマホ＋GitHub)</button>
+            </div>
+            <div id="saveToast" class="toast-msg hidden"></div>
+
+            <!-- Collapsible Manual Editor for Zero-Held Assets -->
+            <details class="manual-details">
+              <summary>＋ 未保有銘柄を手動で入力・微調整する</summary>
+              <div id="zeroHoldingsList" class="holdings-editor" style="margin-top:10px;"></div>
+            </details>
           </div>
-          <div id="varDiagBox" class="var-grid"></div>
         </div>
 
-        <!-- Crash Stress Test Card -->
-        <div class="card">
-          <div class="card-head">
-            <span class="card-label">CRASH STRESS TEST (JPY)</span>
-            <span class="card-meta">歴史的暴落3シナリオ</span>
+        <!-- SUB 2: Trade History CRUD & Annual Realized PnL / Tax Checker -->
+        <div id="hsub-history" class="sub-panel">
+          <!-- Annual Realized PnL & Tax / Dependent Checker -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">ANNUAL REALIZED PnL &amp; TAX CHECKER</span>
+              <span id="taxYearBadge" class="card-meta">今年分</span>
+            </div>
+            <div id="taxSummaryBox" class="var-grid"></div>
           </div>
-          <div id="stressList" class="stress-list"></div>
+
+          <!-- Add / Edit Trade Form -->
+          <div class="card">
+            <div class="card-head">
+              <span id="tradeFormTitle" class="card-label">RECORD TRADE (約定記録)</span>
+              <span id="tradeEditBadge" class="card-meta">新規追加</span>
+            </div>
+            <input id="inpTradeId" type="hidden" value="" />
+            <div class="form-grid-2">
+              <label class="field">
+                <span>約定日時</span>
+                <input id="inpTradeDate" type="datetime-local" />
+              </label>
+              <label class="field">
+                <span>銘柄</span>
+                <select id="inpTradeAsset">
+                  <option value="USD/JPY">USD/JPY (万通貨)</option>
+                  <option value="EUR/USD">EUR/USD (万通貨)</option>
+                  <option value="GLD">GLD (株)</option>
+                  <option value="SPY">SPY (株)</option>
+                  <option value="TQQQ">TQQQ (株)</option>
+                  <option value="UPRO">UPRO (株)</option>
+                  <option value="SHY">SHY (株)</option>
+                  <option value="BTC">BTC</option>
+                  <option value="ETH">ETH</option>
+                  <option value="SOL">SOL</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>売買区分</span>
+                <select id="inpTradeSide">
+                  <option value="BUY">買い / ロング (BUY)</option>
+                  <option value="SELL">売り / 決済 (SELL)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>約定数量</span>
+                <input id="inpTradeQty" type="number" inputmode="decimal" step="any" placeholder="例: 0.5" />
+              </label>
+              <label class="field">
+                <span>約定単価 (<span id="tradePriceUnitLbl">円</span>)</span>
+                <input id="inpTradePrice" type="number" inputmode="decimal" step="any" placeholder="実際の約定価格" />
+              </label>
+              <label class="field">
+                <span>手数料 (円)</span>
+                <input id="inpTradeFee" type="number" inputmode="decimal" step="1" value="0" />
+              </label>
+            </div>
+            <label class="field" style="margin-top:8px;">
+              <span>メモ (証券会社・誤差調整理由など)</span>
+              <input id="inpTradeNote" type="text" placeholder="例: SBI証券 成行 / スプレッド調整" />
+            </label>
+            <div class="btn-row">
+              <button id="btnCancelEditTrade" class="btn secondary hidden">キャンセル</button>
+              <button id="btnSaveTrade" class="btn primary">➕ 取引を保存</button>
+            </div>
+            <div id="tradeToast" class="toast-msg hidden"></div>
+          </div>
+
+          <!-- Trade History List -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">TRADE HISTORY LOG</span>
+              <span id="tradeCountMeta" class="card-meta">0件</span>
+            </div>
+            <div class="pill-row" id="tradeFilterPills">
+              <button class="pill active" data-tfilter="ALL">全銘柄</button>
+              <button class="pill" data-tfilter="FX">FX</button>
+              <button class="pill" data-tfilter="ETF">ETF</button>
+              <button class="pill" data-tfilter="CRYPTO">暗号資産</button>
+            </div>
+            <div class="btn-row" style="margin-top:0; margin-bottom:10px;">
+              <button id="btnRecalcFromTrades" class="btn secondary">🔄 履歴から保有数・平均単価を再計算</button>
+            </div>
+            <div id="tradeHistoryList" class="trade-list"></div>
+          </div>
+        </div>
+
+        <!-- SUB 3: Risk Diagnosis (252D Covariance VaR & Crash Stress Test) -->
+        <div id="hsub-risk" class="sub-panel">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">RISK DIAGNOSIS (252D COVARIANCE VaR)</span>
+              <span class="card-meta">現在保有 vs 推奨</span>
+            </div>
+            <div id="varDiagBox" class="var-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">CRASH STRESS TEST (JPY)</span>
+              <span class="card-meta">歴史的暴落3シナリオ</span>
+            </div>
+            <div id="stressList" class="stress-list"></div>
+          </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 3: 履歴 (Trade History CRUD & Sync) ==================== -->
-      <section id="tab-trades" class="tab-panel">
-        <div class="card">
-          <div class="card-head">
-            <span id="tradeFormTitle" class="card-label">RECORD TRADE (約定記録)</span>
-            <span id="tradeEditBadge" class="card-meta">新規追加</span>
-          </div>
-          <input id="inpTradeId" type="hidden" value="" />
-          <div class="form-grid-2">
-            <label class="field">
-              <span>約定日時</span>
-              <input id="inpTradeDate" type="datetime-local" />
-            </label>
-            <label class="field">
-              <span>銘柄</span>
-              <select id="inpTradeAsset">
-                <option value="USD/JPY">USD/JPY (万通貨)</option>
-                <option value="EUR/USD">EUR/USD (万通貨)</option>
-                <option value="GLD">GLD (株)</option>
-                <option value="SPY">SPY (株)</option>
-                <option value="TQQQ">TQQQ (株)</option>
-                <option value="UPRO">UPRO (株)</option>
-                <option value="SHY">SHY (株)</option>
-                <option value="BTC">BTC</option>
-                <option value="ETH">ETH</option>
-                <option value="SOL">SOL</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>売買区分</span>
-              <select id="inpTradeSide">
-                <option value="BUY">買い / ロング (BUY)</option>
-                <option value="SELL">売り / 決済 (SELL)</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>約定数量</span>
-              <input id="inpTradeQty" type="number" inputmode="decimal" step="any" placeholder="例: 0.5" />
-            </label>
-            <label class="field">
-              <span>約定単価 (<span id="tradePriceUnitLbl">円</span>)</span>
-              <input id="inpTradePrice" type="number" inputmode="decimal" step="any" placeholder="実際の約定価格" />
-            </label>
-            <label class="field">
-              <span>手数料 (円)</span>
-              <input id="inpTradeFee" type="number" inputmode="decimal" step="1" value="0" />
-            </label>
-          </div>
-          <label class="field" style="margin-top:8px;">
-            <span>メモ (証券会社・誤差調整理由など)</span>
-            <input id="inpTradeNote" type="text" placeholder="例: SBI証券 成行 / スプレッド調整" />
-          </label>
-          <div class="btn-row">
-            <button id="btnCancelEditTrade" class="btn secondary hidden">キャンセル</button>
-            <button id="btnSaveTrade" class="btn primary">➕ 取引を保存</button>
-          </div>
-          <div id="tradeToast" class="toast-msg hidden"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <span class="card-label">TRADE HISTORY LOG</span>
-            <span id="tradeCountMeta" class="card-meta">0件</span>
-          </div>
-          <div class="pill-row" id="tradeFilterPills">
-            <button class="pill active" data-tfilter="ALL">全銘柄</button>
-            <button class="pill" data-tfilter="FX">FX</button>
-            <button class="pill" data-tfilter="ETF">ETF</button>
-            <button class="pill" data-tfilter="CRYPTO">暗号資産</button>
-          </div>
-          <div class="btn-row" style="margin-top:0; margin-bottom:10px;">
-            <button id="btnRecalcFromTrades" class="btn secondary">🔄 履歴から保有数・平均単価を再計算</button>
-          </div>
-          <div id="tradeHistoryList" class="trade-list"></div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 4: 分析 (Charts, 5D Table, SHAP, Triggers, Freshness) ==================== -->
+      <!-- ==================== TAB 3: 分析 (Charts with Clear Guides, 5D Table, SHAP, Triggers, Freshness) ==================== -->
       <section id="tab-analytics" class="tab-panel">
-        <!-- Chart 1: Market Price / Macro -->
+        <!-- Chart 1: Market Price / Switch Lines -->
         <div class="card">
           <div class="card-head">
             <span id="chart1Title" class="card-label">USD/JPY (90D)</span>
@@ -243,6 +286,7 @@
           </div>
           <div id="chart1Svg" class="chart-box"></div>
           <div id="chart1Foot" class="chart-foot mono">--</div>
+          <div id="chart1Explain" class="chart-explain">--</div>
         </div>
 
         <!-- Chart 2: Signal / ML Position -->
@@ -253,9 +297,10 @@
           </div>
           <div id="chart2Svg" class="chart-box"></div>
           <div id="chart2Foot" class="chart-foot mono">--</div>
+          <div class="chart-explain">💡 AI（LightGBM）が毎日判定するUSD/JPYの推奨強度（-1.0〜+1.0）。プラスはドル買い、マイナスはドル売り、0付近は警戒ブレーキによる様子見を示します。</div>
         </div>
 
-        <!-- Recent 5 Trading Days USD/JPY Signal Table (Colab版 ▶4) -->
+        <!-- Recent 5 Trading Days USD/JPY Signal Table -->
         <div class="card">
           <div class="card-head">
             <span class="card-label">RECENT 5D FX SIGNAL (USD/JPY)</span>
@@ -287,7 +332,7 @@
           <div id="triggerList" class="trigger-list"></div>
         </div>
 
-        <!-- Data Freshness & Model Health (Colab版 ▶3) -->
+        <!-- Data Freshness & Model Health -->
         <div class="card">
           <div class="card-head">
             <span class="card-label">DATA FRESHNESS &amp; MODEL HEALTH</span>
@@ -297,14 +342,14 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 5: 設定 (Settings, GitHub Sync & Logs) ==================== -->
+      <!-- ==================== TAB 4: 設定 (Settings, Savings Lock, Alert Mode, GitHub Sync & Logs) ==================== -->
       <section id="tab-settings" class="tab-panel">
         <div class="card">
           <div class="card-head">
-            <span class="card-label">CAPITAL &amp; PARAMETERS</span>
-            <span class="card-meta">ローカル即時反映</span>
+            <span class="card-label">CAPITAL, SAVINGS LOCK &amp; ALERTS</span>
+            <span class="card-meta">ローカル＋GitHub反映</span>
           </div>
-          <div class="form-grid">
+          <div class="form-grid-2">
             <label class="field">
               <span>V2 運用資金 (円)</span>
               <input id="inpCapitalV2" type="number" inputmode="numeric" step="10000" />
@@ -321,8 +366,31 @@
               <span>調整アラート閾値 (%)</span>
               <input id="inpThreshold" type="number" inputmode="decimal" step="1" min="1" max="20" />
             </label>
+            <label class="field">
+              <span>現在の総貯金 (円)</span>
+              <input id="inpTotalSavings" type="number" inputmode="numeric" step="5000" />
+            </label>
+            <label class="field">
+              <span>🛡️ 死守ロック資金 (円)</span>
+              <input id="inpLockedReserve" type="number" inputmode="numeric" step="10000" />
+            </label>
+            <label class="field">
+              <span>毎月の積立予定 (円)</span>
+              <input id="inpMonthlyDeposit" type="number" inputmode="numeric" step="5000" />
+            </label>
+            <label class="field">
+              <span>年間バイト収入目安 (円)</span>
+              <input id="inpAnnualParttime" type="number" inputmode="numeric" step="10000" />
+            </label>
           </div>
-          <button id="btnSaveSettings" class="btn primary full">💾 設定を保存</button>
+          <label class="toggle-row">
+            <input id="chkAlertOnly" type="checkbox" />
+            <span>🚨 <strong>緊急時のみ通知モード</strong>（普段は通知せず、全決済・ドテン・MA200割れ・警戒発動時のみDiscord/LINE通知）</span>
+          </label>
+          <div class="btn-row">
+            <button id="btnApplySurplusCap" class="btn secondary">🛡️ 余剰資金をBoostへ反映</button>
+            <button id="btnSaveSettings" class="btn primary">💾 設定を保存</button>
+          </div>
         </div>
 
         <div class="card">
@@ -331,7 +399,7 @@
             <span class="card-meta">保有・履歴・通知を同期</span>
           </div>
           <p class="helper-text">
-            設定しておくとスマホから保存した保有数・平均取得単価・取引履歴が GitHub の <code>data/holdings.json</code> に自動反映され、翌朝7:30のDiscord/LINE通知も最新基準になります（トークンはこのスマホ内のみ保存）。
+            設定しておくとスマホから保存した保有数・平均取得単価・取引履歴・通知設定が GitHub の <code>data/holdings.json</code> に自動反映されます（トークンはこのスマホ内のみ保存）。
           </p>
           <div class="form-grid">
             <label class="field">
@@ -365,7 +433,7 @@
 
     </main>
 
-    <!-- Quick Execution Modal (from Overview "約定済にする") -->
+    <!-- Quick Execution Modal (from Overview "約定を記録") -->
     <div id="execModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
       <div class="modal-card">
         <div class="card-head">
@@ -394,7 +462,7 @@
       </div>
     </div>
 
-    <!-- Fixed iOS-Style Bottom Navigation Bar (5 Tabs) -->
+    <!-- Fixed iOS-Style Bottom Navigation Bar (Clean 4 Tabs) -->
     <nav class="bottom-nav" aria-label="メインナビゲーション">
       <button class="nav-item active" data-tab="overview">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -412,15 +480,6 @@
           <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
         </svg>
         <span>保有</span>
-      </button>
-      <button class="nav-item" data-tab="trades">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
-          <rect x="9" y="3" width="6" height="4" rx="1"></rect>
-          <line x1="9" y1="12" x2="15" y2="12"></line>
-          <line x1="9" y1="16" x2="13" y2="16"></line>
-        </svg>
-        <span>履歴</span>
       </button>
       <button class="nav-item" data-tab="analytics">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

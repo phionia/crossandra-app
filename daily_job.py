@@ -24,6 +24,7 @@ def build_notification_message(payload, cfg):
 
     action_lines = []
     hold_names = []
+    urgent_reasons = []
     for asset, tgt_w in alloc_tgt.items():
         if asset not in prices:
             continue
@@ -39,6 +40,8 @@ def build_notification_message(payload, cfg):
         if code == "HOLD":
             hold_names.append(asset)
         else:
+            if code in ("CLOSE_ALL", "REVERSE"):
+                urgent_reasons.append(f"{asset}:{ja_label}")
             icon = "🔴" if code in ("CLOSE_ALL", "REVERSE") else ("🟠" if code == "TRIM" else "🟢")
             fmt = "+.2f" if unit_lbl == "万通貨" else ("+.1f" if unit_lbl == "株" else ("+.4f" if asset == "BTC" else "+.3f"))
             action_lines.append(f"{icon} **{asset}** {ja_label}: `{format(diff_qty, fmt)}{unit_lbl}` ({diff_yen:+,.0f}円)")
@@ -47,13 +50,22 @@ def build_notification_message(payload, cfg):
     rs_icon = "🟢" if rs["level"] == "ok" else ("🟡" if rs["level"] == "warn" else "🔴")
     m = payload["macro"]
     btc_tr = payload["triggers"]["BTC"]
+    if rs["level"] == "danger":
+        urgent_reasons.append("警戒モード発動")
+    if not m["us3x_on"]:
+        urgent_reasons.append("QQQ MA200割れ(3倍避難)")
+    if btc_tr["dist_stop"] >= 0:
+        urgent_reasons.append("BTC 3.5日撤退ライン割れ")
     app_url = os.environ.get("CROSSANDRA_APP_URL", "").strip()
 
+    header_prefix = "🚨 【緊急アラート】" if urgent_reasons else "🌸 "
     lines = [
-        f"🌸 **{strat['name']}** ({payload['market_date']})",
+        f"{header_prefix}**{strat['name']}** ({payload['market_date']})",
         f"状態: {rs_icon} {rs['label']} | 資金: ¥{cap:,.0f} | USD/JPY: {m['usdjpy']}円 | VIX: {m['vix']}",
         "━━━━━━━━━━━━━━━━━━",
     ]
+    if urgent_reasons:
+        lines.append(f"🔥 **緊急トリガー**: {' / '.join(urgent_reasons)}")
     if action_lines:
         lines.append(f"⚡ **要アクション ({len(action_lines)}件)**")
         lines.extend(action_lines)
@@ -67,7 +79,7 @@ def build_notification_message(payload, cfg):
     lines.append(f"📌 QQQ vs MA200: {m['qqq_dist_pct']:+.1f}% ({'ON' if m['us3x_on'] else '避難'}) | BTC 4H撤退: ${btc_tr['stop_3_5d']:,.0f} ({btc_tr['dist_stop']:+.1f}%)")
     if app_url:
         lines.append(f"📱 スマホアプリを開く: {app_url}")
-    return "\n".join(lines)
+    return "\n".join(lines), bool(urgent_reasons)
 
 
 def send_discord(message):
@@ -97,9 +109,13 @@ def send_line_messaging(message):
 
 if __name__ == "__main__":
     payload, cfg = run_daily_pipeline()
-    msg = build_notification_message(payload, cfg)
+    msg, is_urgent = build_notification_message(payload, cfg)
     print("\n" + msg + "\n")
-    sent_d = send_discord(msg)
-    sent_l = send_line_messaging(msg)
-    if not sent_d and not sent_l:
-        print("[INFO] 通知先環境変数 (DISCORD_WEBHOOK_URL / LINE_CHANNEL_ACCESS_TOKEN) 未設定のためコンソール出力のみ実行しました。")
+    alert_only = bool(cfg.get("alert_only_notify", False)) or (os.environ.get("ALERT_ONLY_NOTIFY", "").lower() in ("1", "true", "yes"))
+    if alert_only and not is_urgent:
+        print("[INFO] 緊急アラートのみ通知モードがONかつ緊急イベントなしのため、プッシュ通知をスキップしました。")
+    else:
+        sent_d = send_discord(msg)
+        sent_l = send_line_messaging(msg)
+        if not sent_d and not sent_l:
+            print("[INFO] 通知先環境変数 (DISCORD_WEBHOOK_URL / LINE_CHANNEL_ACCESS_TOKEN) 未設定のためコンソール出力のみ実行しました。")

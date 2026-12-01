@@ -559,7 +559,7 @@ html, body {
   padding: 7px 9px;
 }
 
-/* Fixed Bottom Navigation (iOS 5-Tab Bar) */
+/* Fixed Bottom Navigation (Clean 4-Tab Bar) */
 .bottom-nav {
   position: fixed;
   left: 50%;
@@ -569,11 +569,11 @@ html, body {
   max-width: 520px;
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   background: rgba(9, 9, 11, 0.94);
   backdrop-filter: blur(18px);
   border-top: 1px solid #1C1C22;
-  padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
 }
 
 .nav-item {
@@ -950,4 +950,155 @@ html, body {
   color: var(--muted);
   font-size: 16px;
   cursor: pointer;
+}
+
+
+/* ==================== Account Mode Toggle (DEMO / LIVE) ==================== */
+.acct-mode-btn {
+  appearance: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+}
+
+.acct-mode-btn.demo {
+  color: var(--amber);
+  background: var(--amber-bg);
+  border-color: rgba(245, 158, 11, 0.42);
+}
+
+.acct-mode-btn.live {
+  color: var(--green);
+  background: var(--green-bg);
+  border-color: var(--green-border);
+}
+
+/* ==================== Economic Event Banner ==================== */
+.econ-banner {
+  margin: 6px 14px 0;
+  padding: 7px 11px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.econ-banner.alert {
+  background: rgba(245, 158, 11, 0.09);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #FCD34D;
+}
+
+/* ==================== Savings Guard & Equity Curve ==================== */
+.savings-guard-box {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #1E1E24;
+}
+
+.savings-guard-sub {
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.chart-box-sm {
+  width: 100%;
+  height: 125px;
+}
+
+.chart-box-sm svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ==================== Sub-Panels inside 保有 Tab ==================== */
+.subtab-bar {
+  margin-bottom: 2px;
+}
+
+.sub-panel {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sub-panel.active {
+  display: flex;
+}
+
+.empty-state {
+  background: var(--card-2);
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  padding: 18px 14px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.manual-details {
+  margin-top: 12px;
+  border-top: 1px solid #1E1E24;
+  padding-top: 10px;
+}
+
+.manual-details summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  list-style: none;
+  user-select: none;
+}
+
+.manual-details summary::-webkit-details-marker {
+  display: none;
+}
+
+/* ==================== Chart Guide & Toggle Row ==================== */
+.chart-explain {
+  margin-top: 6px;
+  padding: 7px 9px;
+  background: var(--card-2);
+  border-radius: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 12px;
+  padding: 10px 11px;
+  background: var(--card-2);
+  border: 1px solid #1E1E24;
+  border-radius: 11px;
+  font-size: 11.5px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.toggle-row input {
+  margin-top: 2px;
+  accent-color: var(--green);
+  transform: scale(1.15);
+}
+
+.toggle-row strong {
+  color: var(--text);
 }

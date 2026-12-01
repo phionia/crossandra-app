@@ -1,13 +1,15 @@
 // ==============================================================================
-// Crossandra Terminal PWA — Full Colab Feature Parity + Live FX + Trade History
-//   - Real-time FX (USD/JPY, EUR/USD) & Crypto (BTC, ETH, SOL) live ticker & repricing
-//   - Full Trade History CRUD (Add / Edit / Delete) + Weighted Avg Cost recalculation
-//   - Complete Colab V2 + Boost V1 analytics (252D Covariance VaR, 5D FX Table,
-//     FX Carry/Trend breakdown, TreeSHAP, 4H Channels, Data Freshness & Model Health)
-//   - LocalStorage persistence + 1-tap GitHub REST API sync (data/holdings.json)
+// Crossandra Terminal PWA — Complete Edition
+//   - 4-Tab Clean UI (概要 / 保有[保有中・履歴/税金・リスク診断] / 分析 / 設定)
+//   - Live FX (USD/JPY, EUR/USD) & Crypto (BTC, ETH, SOL) real-time ticker & repricing
+//   - DEMO / LIVE dual mode + Personal Equity Curve tracking
+//   - Trade History CRUD + Weighted Avg Cost + Annual Realized PnL & JP Tax/Dependent Checker
+//   - Savings Lock (e.g. 150k JPY untouchable) + 500k JPY Countdown
+//   - Weekly Major Economic Event Alert Banner (FOMC / US CPI / NFP / BOJ)
+//   - Full Colab V2 + Boost V1 analytics + Optional Urgent-Only Push Notification toggle
 // ==============================================================================
 
-const LS_KEY = "crossandra_terminal_state_v1";
+const LS_KEY = "crossandra_terminal_state_v2";
 const GH_KEY = "crossandra_github_sync_v1";
 
 const ACCOUNT_MAP = {
@@ -36,6 +38,8 @@ const ASSET_CATEGORY = {
   "SOL": "CRYPTO",
 };
 
+const ALL_ASSETS = ["USD/JPY", "EUR/USD", "GLD", "SPY", "TQQQ", "UPRO", "BTC", "ETH", "SOL", "SHY"];
+
 const STRESS_SCENARIOS = [
   {
     name: "① コロナ級パニック (株-20% / BTC-35% / 円高-6%)",
@@ -51,10 +55,25 @@ const STRESS_SCENARIOS = [
   },
 ];
 
+// 主要経済指標スケジュール (FOMC / 日銀会合 + 毎月第1金曜の米雇用統計・中旬の米CPIを自動算出)
+const FIXED_ECON_EVENTS = [
+  { date: "2026-12-09", label: "FOMC 政策金利発表 (28:00 JST)" },
+  { date: "2026-12-18", label: "日銀 金融政策決定会合 (昼頃)" },
+  { date: "2027-01-27", label: "FOMC 政策金利発表" },
+  { date: "2027-01-22", label: "日銀 金融政策決定会合" },
+  { date: "2027-03-17", label: "FOMC 政策金利発表" },
+  { date: "2027-03-19", label: "日銀 金融政策決定会合" },
+  { date: "2027-04-28", label: "FOMC 政策金利発表" },
+  { date: "2027-04-30", label: "日銀 金融政策決定会合" },
+  { date: "2027-06-16", label: "FOMC 政策金利発表" },
+  { date: "2027-06-18", label: "日銀 金融政策決定会合" },
+];
+
 let DATA = null;
 let STATE = null;
 let LIVE_QUOTES = { usdjpy: null, eurusd: null, btc: null, eth: null, sol: null, updatedAt: null, source: "" };
 let ACTIVE_FILTER = "all";
+let ACTIVE_HOLD_SUB = "positions";
 let ACTIVE_TRADE_FILTER = "ALL";
 let ACTIVE_CHART1 = "usdjpy";
 let ACTIVE_SHAP_PAIR = "USD/JPY";
@@ -79,6 +98,31 @@ function priceUnitLabel(asset) {
   return asset === "USD/JPY" ? "円" : "USD";
 }
 
+function isDemoMode() {
+  return (STATE?.account_mode || "DEMO") === "DEMO";
+}
+
+function getActiveHoldings() {
+  return isDemoMode() ? STATE.demo_holdings : STATE.holdings;
+}
+
+function getActiveAvgCost() {
+  return isDemoMode() ? STATE.demo_avg_cost : STATE.avg_cost;
+}
+
+function getActiveTrades() {
+  return isDemoMode() ? STATE.demo_trades : STATE.trades;
+}
+
+function setActiveTrades(arr) {
+  if (isDemoMode()) STATE.demo_trades = arr;
+  else STATE.trades = arr;
+}
+
+function getActiveEquityHistory() {
+  return isDemoMode() ? STATE.demo_equity_history : STATE.equity_history;
+}
+
 function getLivePrice(asset) {
   const base = DATA?.prices?.[asset] || { usd: 0, jpy_unit: 1, unit: "" };
   const usdjpy = LIVE_QUOTES.usdjpy || DATA?.macro?.usdjpy || 150;
@@ -99,13 +143,10 @@ function calcUnrealizedPnlJpy(asset, qty, avgCost) {
   const usdjpy = LIVE_QUOTES.usdjpy || DATA?.macro?.usdjpy || 150;
   let pnlJpy = 0;
   if (asset === "USD/JPY") {
-    // 1万通貨 × (現在レート - 取得レート) 円
     pnlJpy = q * 10000 * (p.quote - c);
   } else if (asset === "EUR/USD") {
-    // 1万通貨 × (現在EURUSD - 取得EURUSD) × USDJPY
     pnlJpy = q * 10000 * (p.quote - c) * usdjpy;
   } else {
-    // 米国ETF / 暗号資産 (USD建て単価 × 数量 × USDJPY)
     pnlJpy = q * (p.quote - c) * usdjpy;
   }
   const costBasisJpy = asset === "USD/JPY"
@@ -135,24 +176,54 @@ function classifyAction(curW, tgtW, th) {
   return { code: "ADD", label: tgtW > 0 ? "買い増し" : "売り増し", badge: "add", cardClass: "urgent-add", isAction: true, isClose: false };
 }
 
+function makeZeroMap() {
+  return Object.fromEntries(ALL_ASSETS.map((a) => [a, 0.0]));
+}
+
 function loadLocalState(defaultCfg) {
+  const base = {
+    capital_jpy: 3000000,
+    active_strategy: "boost_blend",
+    include_crypto: true,
+    rebalance_threshold: 0.05,
+    boost_capital_jpy: 100000,
+    boost_goal_jpy: 500000,
+    boost_mode: "BLEND_50_50",
+    account_mode: "DEMO",
+    total_savings_jpy: 60000,
+    locked_reserve_jpy: 150000,
+    monthly_deposit_jpy: 25000,
+    annual_parttime_jpy: 300000,
+    alert_only_notify: false,
+    ...defaultCfg,
+    holdings: makeZeroMap(),
+    avg_cost: makeZeroMap(),
+    trades: [],
+    equity_history: [],
+    demo_holdings: makeZeroMap(),
+    demo_avg_cost: makeZeroMap(),
+    demo_trades: [],
+    demo_equity_history: [],
+  };
   try {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
-        ...defaultCfg,
+        ...base,
         ...parsed,
-        holdings: { ...defaultCfg.holdings, ...(parsed.holdings || {}) },
-        avg_cost: { ...defaultCfg.avg_cost, ...(parsed.avg_cost || {}) },
-        trades: Array.isArray(parsed.trades) ? parsed.trades : (defaultCfg.trades || []),
+        holdings: { ...makeZeroMap(), ...(parsed.holdings || {}) },
+        avg_cost: { ...makeZeroMap(), ...(parsed.avg_cost || {}) },
+        trades: Array.isArray(parsed.trades) ? parsed.trades : [],
+        equity_history: Array.isArray(parsed.equity_history) ? parsed.equity_history : [],
+        demo_holdings: { ...makeZeroMap(), ...(parsed.demo_holdings || {}) },
+        demo_avg_cost: { ...makeZeroMap(), ...(parsed.demo_avg_cost || {}) },
+        demo_trades: Array.isArray(parsed.demo_trades) ? parsed.demo_trades : [],
+        demo_equity_history: Array.isArray(parsed.demo_equity_history) ? parsed.demo_equity_history : [],
       };
     }
   } catch (_) {}
-  const cloned = JSON.parse(JSON.stringify(defaultCfg));
-  if (!Array.isArray(cloned.trades)) cloned.trades = [];
-  if (!cloned.avg_cost) cloned.avg_cost = {};
-  return cloned;
+  return base;
 }
 
 function saveLocalState() {
@@ -168,6 +239,48 @@ function getActiveStrat() {
 function getActiveCapital() {
   const st = getActiveStrat();
   return st.mode === "BOOST" ? Number(STATE.boost_capital_jpy || 100000) : Number(STATE.capital_jpy || 3000000);
+}
+
+// ==================== Economic Event Alert Banner ====================
+function renderEconBanner() {
+  const now = new Date();
+  const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const events = FIXED_ECON_EVENTS.slice();
+
+  // 当月・翌月の第1金曜 (米雇用統計) と 13日前後 (米CPI目安) を自動生成
+  for (let mOff = 0; mOff <= 1; mOff++) {
+    const y = now.getFullYear();
+    const m = now.getMonth() + mOff;
+    const firstDay = new Date(y, m, 1);
+    const offsetFri = (5 - firstDay.getDay() + 7) % 7;
+    const nfpDate = new Date(y, m, 1 + offsetFri);
+    events.push({ date: nfpDate.toISOString().slice(0, 10), label: "米雇用統計 NFP (21:30/22:30 JST)" });
+    const cpiDate = new Date(y, m, 13);
+    if (cpiDate.getDay() === 0) cpiDate.setDate(14);
+    if (cpiDate.getDay() === 6) cpiDate.setDate(15);
+    events.push({ date: cpiDate.toISOString().slice(0, 10), label: "米CPI 消費者物価指数 目安" });
+  }
+
+  const upcoming = events
+    .map((ev) => {
+      const d = new Date(`${ev.date}T00:00:00`);
+      const diffDays = Math.round((d - today0) / 86400000);
+      return { ...ev, diffDays };
+    })
+    .filter((ev) => ev.diffDays >= 0 && ev.diffDays <= 7)
+    .sort((a, b) => a.diffDays - b.diffDays);
+
+  const banner = document.getElementById("econBanner");
+  const txt = document.getElementById("econBannerText");
+  if (upcoming.length > 0) {
+    const top = upcoming[0];
+    const when = top.diffDays === 0 ? "本日" : (top.diffDays === 1 ? "明日" : `${top.diffDays}日後 (${top.date.slice(5)})`);
+    banner.classList.add("alert");
+    txt.textContent = `⚠️ 要注意イベント [${when}] ${top.label} — スプレッド拡大注意`;
+  } else {
+    banner.classList.remove("alert");
+    txt.textContent = "📅 今週の大型経済指標(FOMC/雇用統計/CPI/日銀)なし · 通常運転";
+  }
 }
 
 // ==================== Real-Time FX & Crypto Fetcher ====================
@@ -209,7 +322,7 @@ async function fetchLiveMarketQuotes(manual = false) {
           if (item.symbol === "BTCUSDT") LIVE_QUOTES.btc = p;
           if (item.symbol === "ETHUSDT") LIVE_QUOTES.eth = p;
           if (item.symbol === "SOLUSDT") LIVE_QUOTES.sol = p;
-          if (item.symbol === "EURUSDT") LIVE_QUOTES.eurusd = p; // 秒単位リアルタイムEUR/USD
+          if (item.symbol === "EURUSDT") LIVE_QUOTES.eurusd = p;
         });
       }
     } catch (_) {}
@@ -236,7 +349,7 @@ function renderLiveTicker() {
   document.getElementById("liveTimeBadge").textContent = LIVE_QUOTES.updatedAt ? LIVE_QUOTES.updatedAt.slice(0, 5) : "LIVE";
 }
 
-// ==================== SVG Glowing Area Chart (Multi-Reference Line Support) ====================
+// ==================== SVG Glowing Area Chart ====================
 function renderAreaChart(containerId, values, opts = {}) {
   const el = document.getElementById(containerId);
   if (!el || !values || values.length < 2) return;
@@ -249,11 +362,11 @@ function renderAreaChart(containerId, values, opts = {}) {
   });
   const minV = Math.min(...allVals);
   const maxV = Math.max(...allVals);
-  const padV = (maxV - minV) * 0.1 || 1;
+  const padV = (maxV - minV) * 0.1 || Math.max(Math.abs(maxV) * 0.05, 1);
   const lo = minV - padV;
   const hi = maxV + padV;
 
-  const W = 440, H = 165, padL = 44, padR = 10, padT = 12, padB = 14;
+  const W = 440, H = opts.height || 165, padL = 48, padR = 10, padT = 12, padB = 14;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const xAt = (i) => padL + (i / (values.length - 1)) * plotW;
@@ -293,26 +406,126 @@ function renderAreaChart(containerId, values, opts = {}) {
   `;
 }
 
+// ==================== Trade History & Annual Realized PnL / Tax Engine ====================
+function analyzeTradesAndPositions(trades) {
+  const sorted = (trades || []).slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  const posQty = makeZeroMap();
+  const posAvg = makeZeroMap();
+  const usdjpy = LIVE_QUOTES.usdjpy || DATA?.macro?.usdjpy || 150;
+  const curYear = String(new Date().getFullYear());
+
+  let realizedTokuteiYear = 0; // FX + 米国ETF (20.315% 申告分離)
+  let realizedCryptoYear = 0;  // 仮想通貨 (雑所得)
+  let realizedTotalAll = 0;
+
+  sorted.forEach((t) => {
+    const a = t.asset;
+    const rawQ = Math.abs(Number(t.qty || 0));
+    const px = Number(t.price || 0);
+    const fee = Number(t.fee_jpy || 0);
+    if (!a || rawQ <= 0) return;
+
+    const dq = t.side === "SELL" ? -rawQ : rawQ;
+    const curQ = posQty[a] || 0;
+    const curAvg = posAvg[a] || 0;
+    const nextQ = curQ + dq;
+    let tradeRealizedJpy = 0;
+
+    if (curQ !== 0 && (curQ * dq < 0)) {
+      const closedAbs = Math.min(Math.abs(curQ), Math.abs(dq));
+      const sign = curQ > 0 ? 1 : -1;
+      if (a === "USD/JPY") {
+        tradeRealizedJpy = sign * closedAbs * 10000 * (px - curAvg) - fee;
+      } else if (a === "EUR/USD") {
+        tradeRealizedJpy = sign * closedAbs * 10000 * (px - curAvg) * usdjpy - fee;
+      } else {
+        tradeRealizedJpy = sign * closedAbs * (px - curAvg) * usdjpy - fee;
+      }
+      realizedTotalAll += tradeRealizedJpy;
+      if ((t.date || "").startsWith(curYear)) {
+        if (ASSET_CATEGORY[a] === "CRYPTO") realizedCryptoYear += tradeRealizedJpy;
+        else realizedTokuteiYear += tradeRealizedJpy;
+      }
+    } else if (fee > 0) {
+      realizedTotalAll -= fee;
+      if ((t.date || "").startsWith(curYear)) {
+        if (ASSET_CATEGORY[a] === "CRYPTO") realizedCryptoYear -= fee;
+        else realizedTokuteiYear -= fee;
+      }
+    }
+
+    if (Math.abs(nextQ) < 1e-8) {
+      posQty[a] = 0;
+      posAvg[a] = 0;
+    } else if (curQ === 0 || (curQ > 0 && dq > 0) || (curQ < 0 && dq < 0)) {
+      const totalAbs = Math.abs(curQ) + Math.abs(dq);
+      posAvg[a] = ((Math.abs(curQ) * curAvg) + (Math.abs(dq) * px)) / totalAbs;
+      posQty[a] = nextQ;
+    } else if ((curQ > 0 && nextQ > 0) || (curQ < 0 && nextQ < 0)) {
+      posQty[a] = nextQ;
+    } else {
+      posQty[a] = nextQ;
+      posAvg[a] = px;
+    }
+  });
+
+  return { posQty, posAvg, realizedTokuteiYear, realizedCryptoYear, realizedTotalAll, curYear };
+}
+
+function recalcHoldingsFromTrades() {
+  const res = analyzeTradesAndPositions(getActiveTrades());
+  const h = getActiveHoldings();
+  const c = getActiveAvgCost();
+  ALL_ASSETS.forEach((a) => {
+    h[a] = Number((res.posQty[a] || 0).toFixed(6));
+    c[a] = Number((res.posAvg[a] || 0).toFixed(4));
+  });
+}
+
+function recordEquitySnapshot(cap, totalRealized, totalUnrealized) {
+  const hist = getActiveEquityHistory();
+  const today = new Date().toISOString().slice(0, 10);
+  const val = Math.round(cap + totalRealized + totalUnrealized);
+  const idx = hist.findIndex((p) => p.date === today);
+  if (idx >= 0) hist[idx].equity = val;
+  else hist.push({ date: today, equity: val });
+  if (hist.length > 180) hist.splice(0, hist.length - 180);
+}
+
 // ==================== Render All Views ====================
 function renderAll() {
   const st = getActiveStrat();
   const cap = getActiveCapital();
   const th = Number(STATE.rebalance_threshold || 0.05);
+  const holdings = getActiveHoldings();
+  const avgCost = getActiveAvgCost();
+  const trades = getActiveTrades();
+  const demo = isDemoMode();
+  const modeTag = demo ? "DEMO" : "LIVE";
 
   renderLiveTicker();
+  renderEconBanner();
 
-  // Header & Risk Dot
+  // Header & Mode Toggle
   document.getElementById("statusDot").className = `status-dot ${DATA.risk_state.level}`;
-  document.getElementById("modeBadge").textContent = st.mode === "BOOST" ? "BOOST" : "V2 LIVE";
+  const modeBtn = document.getElementById("btnToggleAccountMode");
+  modeBtn.textContent = demo ? "🧪 DEMO" : "🟢 LIVE";
+  modeBtn.className = `acct-mode-btn ${demo ? "demo" : "live"}`;
+  document.getElementById("statusCardLabel").textContent = `PORTFOLIO STATUS (${modeTag})`;
+  document.getElementById("equityChartLabel").textContent = `MY EQUITY CURVE (${modeTag})`;
+  document.getElementById("holdingsCardTitle").textContent = `MY ACTIVE HOLDINGS (${modeTag})`;
   document.getElementById("strategySelect").value = st.key;
-  document.getElementById("marketDateMeta").textContent = `モデル更新 ${DATA.generated_at_jst}`;
+  document.getElementById("marketDateMeta").textContent = `更新 ${DATA.generated_at_jst}`;
+
+  // Trade Analysis for Realized PnL & Tax
+  const trStats = analyzeTradesAndPositions(trades);
 
   // Build Action Cards
   const assetSet = new Set(Object.keys(st.alloc));
-  Object.entries(STATE.holdings).forEach(([a, q]) => {
+  Object.entries(holdings).forEach(([a, q]) => {
     if (Math.abs(Number(q || 0)) > 1e-6 && DATA.prices[a]) assetSet.add(a);
   });
-  const orderedAssets = ["USD/JPY", "EUR/USD", "GLD", "SPY", "TQQQ", "UPRO", "BTC", "ETH", "SOL", "SHY"].filter((a) => assetSet.has(a));
+  const orderedAssets = ALL_ASSETS.filter((a) => assetSet.has(a));
 
   let actionCount = 0;
   let closeCount = 0;
@@ -323,8 +536,8 @@ function renderAll() {
     const tgtW = Number(st.alloc[asset] || 0);
     const prevW = st.alloc_prev ? Number(st.alloc_prev[asset] ?? tgtW) : tgtW;
     const deltaW = tgtW - prevW;
-    const curQty = Number(STATE.holdings[asset] || 0);
-    const avgCost = Number(STATE.avg_cost?.[asset] || 0);
+    const curQty = Number(holdings[asset] || 0);
+    const curCost = Number(avgCost[asset] || 0);
     const curYen = curQty * pLive.jpy_unit;
     const curW = curYen / Math.max(cap, 1);
     const tgtYen = tgtW * cap;
@@ -332,11 +545,11 @@ function renderAll() {
     const diffQty = tgtQty - curQty;
     const diffYen = tgtYen - curYen;
     const act = classifyAction(curW, tgtW, th);
-    const pnl = calcUnrealizedPnlJpy(asset, curQty, avgCost);
+    const pnl = calcUnrealizedPnlJpy(asset, curQty, curCost);
     totalUnrealizedJpy += pnl.pnlJpy;
     if (act.isAction) actionCount++;
     if (act.isClose) closeCount++;
-    return { asset, pLive, tgtW, prevW, deltaW, curQty, avgCost, curYen, curW, tgtYen, tgtQty, diffQty, diffYen, act, pnl };
+    return { asset, pLive, tgtW, prevW, deltaW, curQty, curCost, curYen, curW, tgtYen, tgtQty, diffQty, diffYen, act, pnl };
   });
 
   // Overview KPIs
@@ -349,19 +562,49 @@ function renderAll() {
   kpiUnr.textContent = fmtYen(totalUnrealizedJpy, true);
   kpiUnr.className = `kpi-val mono ${totalUnrealizedJpy > 0 ? "accent-green" : (totalUnrealizedJpy < 0 ? "accent-red" : "")}`;
 
-  // Boost Roadmap Bar
-  const bpWrap = document.getElementById("boostProgressWrap");
-  if (st.mode === "BOOST") {
-    bpWrap.classList.remove("hidden");
-    const goal = Number(STATE.boost_goal_jpy || 500000);
-    const pct = Math.min(100, (cap / Math.max(goal, 1)) * 100);
-    document.getElementById("bpPct").textContent = `${pct.toFixed(1)}% (目標 ¥${(goal / 1e4).toFixed(0)}万)`;
-    document.getElementById("bpFill").style.width = `${pct}%`;
-  } else {
-    bpWrap.classList.add("hidden");
-  }
+  // Savings Lock & 500k Countdown
+  const totalSav = Number(STATE.total_savings_jpy || 0);
+  const locked = Number(STATE.locked_reserve_jpy || 0);
+  const monthly = Math.max(Number(STATE.monthly_deposit_jpy || 0), 0);
+  const goal = Number(STATE.boost_goal_jpy || 500000);
+  const surplus = Math.max(0, totalSav - locked);
+  const pct = totalSav < locked
+    ? Math.min(100, (totalSav / Math.max(locked, 1)) * 100)
+    : Math.min(100, (surplus / Math.max(goal, 1)) * 100);
 
-  // Sort: Close/Reverse first, then Trim, then Add, then Hold
+  const lockRem = Math.max(0, locked - totalSav);
+  const goalRem = Math.max(0, goal - surplus);
+  const monthsToLock = monthly > 0 ? Math.ceil(lockRem / monthly) : null;
+  const monthsToGoal = monthly > 0 ? Math.ceil((lockRem + goalRem) / monthly) : null;
+
+  document.getElementById("savingsGuardTitle").textContent = totalSav < locked
+    ? `🛡️ 死守資金ロック達成まで (${fmtYen(totalSav)} / ${fmtYen(locked)})`
+    : `🚀 目標50万円カウントダウン (余剰 ${fmtYen(surplus)} / ${fmtYen(goal)})`;
+  document.getElementById("bpPct").textContent = `${pct.toFixed(1)}%`;
+  document.getElementById("bpFill").style.width = `${pct}%`;
+  document.getElementById("savingsGuardDetail").textContent = totalSav < locked
+    ? `死守枠 ${fmtYen(locked)} を確保中 (残 ${fmtYen(lockRem)}${monthsToLock ? ` · 月${fmtYen(monthly)}積立で約${monthsToLock}ヶ月` : ""}) · 運用余剰: ¥0 (今はDEMO推奨)`
+    : `死守枠 ${fmtYen(locked)} 保護済 · 運用可能余剰: ${fmtYen(surplus)}${monthsToGoal ? ` · 50万達成まであと約${monthsToGoal}ヶ月` : ""}`;
+
+  // My Equity Curve
+  const eqHist = getActiveEquityHistory();
+  const curEquity = Math.round(cap + trStats.realizedTotalAll + totalUnrealizedJpy);
+  const eqVals = eqHist.length >= 2
+    ? eqHist.map((p) => p.equity)
+    : [cap, curEquity];
+  const baseLine = eqVals.map(() => cap);
+  renderAreaChart("equityCurveSvg", eqVals, {
+    stroke: curEquity >= cap ? "#34D399" : "#F87171",
+    refs: [{ values: baseLine, color: "#5E5E67" }],
+    height: 125,
+    fmtAxis: (v) => `${(v / 1e4).toFixed(1)}万`,
+  });
+  const totalPnl = curEquity - cap;
+  const totalPnlPct = cap > 0 ? (totalPnl / cap) * 100 : 0;
+  document.getElementById("equityCurveFoot").textContent =
+    `現在評価: ${fmtYen(curEquity)} (${fmtYen(totalPnl, true)} / ${totalPnlPct >= 0 ? "+" : ""}${totalPnlPct.toFixed(2)}%) · 記録数: ${eqHist.length}日`;
+
+  // Sort Actions: Close/Reverse -> Trim -> Add -> Hold
   const rankOrder = { CLOSE_ALL: 0, REVERSE: 1, TRIM: 2, OPEN: 3, ADD: 4, HOLD: 5 };
   items.sort((a, b) => (rankOrder[a.act.code] ?? 9) - (rankOrder[b.act.code] ?? 9));
 
@@ -390,7 +633,7 @@ function renderAll() {
         ? `<span class="mono ${it.pnl.pnlJpy >= 0 ? "accent-green" : "accent-red"}" style="font-size:11px;">損益 ${fmtYen(it.pnl.pnlJpy, true)} (${it.pnl.pnlPct >= 0 ? "+" : ""}${it.pnl.pnlPct.toFixed(1)}%)</span>`
         : "";
       const execBtn = it.act.isAction
-        ? `<button class="mini-exec-btn" data-exec-asset="${it.asset}" data-exec-diff="${it.diffQty.toFixed(4)}" data-exec-tgt="${it.tgtQty.toFixed(4)}">約定を記録</button>`
+        ? `<button class="mini-exec-btn" data-exec-asset="${it.asset}" data-exec-diff="${it.diffQty.toFixed(4)}">約定を記録</button>`
         : `<span class="card-meta">調整不要</span>`;
       return `
         <div class="act-card ${it.act.cardClass}">
@@ -416,7 +659,7 @@ function renderAll() {
     }).join("");
   }
 
-  // Account & FX Margin Guide (Colab版完全再現: 新NISA / 暗号現物 / 現金クッション / FX25倍証拠金・鉄壁300%目安)
+  // Account & FX Margin Guide
   const fxLev = Math.abs(st.alloc["USD/JPY"] || 0) + Math.abs(st.alloc["EUR/USD"] || 0);
   const nisaYen = ((st.alloc["GLD"] || 0) + (st.alloc["SPY"] || 0)) * cap;
   const cryptoYen = ((st.alloc["BTC"] || 0) + (st.alloc["ETH"] || 0) + (st.alloc["SOL"] || 0)) * cap;
@@ -438,56 +681,181 @@ function renderAll() {
     `;
   }
 
-  // Render Tab 2: Holdings Editor, VaR Diagnosis & Stress Test
-  renderHoldingsEditor(orderedAssets, items);
+  // Tab 2 Sub-views (Active Holdings / Trade History & Tax / VaR & Stress)
+  renderHoldingsClean(items);
+  renderTaxChecker(trStats);
+  renderTradeHistory();
   renderVarDiagnosis(items, cap);
   renderStressTest(items, cap);
 
-  // Render Tab 3: Trade History
-  renderTradeHistory();
-
-  // Render Tab 4: Analytics (Charts, 5D Table, FX Details + SHAP, Triggers, Freshness)
+  // Tab 3: Analytics
   renderAnalytics();
 
-  // Render Tab 5: Settings & Logs
+  // Tab 4: Settings & Logs
   renderSettingsAndLogs();
 }
 
-function renderHoldingsEditor(orderedAssets, items) {
+// ==================== Tab 2: Clean Holdings (Only Held Shown!) ====================
+function buildHoldRowHtml(it) {
+  const step = it.pLive.unit === "万通貨" ? "0.1" : (it.pLive.unit === "株" ? "1" : (it.asset === "BTC" ? "0.001" : "0.01"));
+  const pUnit = priceUnitLabel(it.asset);
+  const pnlStr = it.pnl.hasCost
+    ? `<span class="mono ${it.pnl.pnlJpy >= 0 ? "accent-green" : "accent-red"}" style="font-size:11px;">${fmtYen(it.pnl.pnlJpy, true)} (${it.pnl.pnlPct >= 0 ? "+" : ""}${it.pnl.pnlPct.toFixed(1)}%)</span>`
+    : `<span class="card-meta mono">現在 ${pUnit === "円" ? `¥${it.pLive.quote.toFixed(2)}` : `$${it.pLive.quote.toFixed(2)}`}</span>`;
+  return `
+    <div class="hold-row-dual">
+      <div class="hold-row-top">
+        <div>
+          <div class="hold-info-name">${it.asset} <span class="acct-tag">${ACCOUNT_MAP[it.asset] || ""}</span></div>
+          <div class="hold-info-sub mono">推奨 ${fmtQty(it.asset, it.tgtQty)} · 評価 ${fmtYen(it.curYen)}</div>
+        </div>
+        ${pnlStr}
+      </div>
+      <div class="hold-inputs-grid">
+        <label class="hold-mini-field">
+          <span>保有数量 (${it.pLive.unit})</span>
+          <input type="number" inputmode="decimal" step="${step}" data-hold-input="${it.asset}" value="${it.curQty}" />
+        </label>
+        <label class="hold-mini-field">
+          <span>平均取得単価 (${pUnit})</span>
+          <input type="number" inputmode="decimal" step="any" data-cost-input="${it.asset}" value="${it.curCost}" />
+        </label>
+      </div>
+    </div>
+  `;
+}
+
+function renderHoldingsClean(items) {
   document.getElementById("holdingsSavedMeta").textContent = STATE.updated_at ? `保存: ${STATE.updated_at}` : "未保存";
   const byAsset = Object.fromEntries(items.map((it) => [it.asset, it]));
-  const el = document.getElementById("holdingsEditor");
-  el.innerHTML = orderedAssets.map((asset) => {
-    const it = byAsset[asset];
-    const step = it.pLive.unit === "万通貨" ? "0.1" : (it.pLive.unit === "株" ? "1" : (asset === "BTC" ? "0.001" : "0.01"));
-    const pUnit = priceUnitLabel(asset);
-    const pnlStr = it.pnl.hasCost
-      ? `<span class="mono ${it.pnl.pnlJpy >= 0 ? "accent-green" : "accent-red"}" style="font-size:11px;">${fmtYen(it.pnl.pnlJpy, true)} (${it.pnl.pnlPct >= 0 ? "+" : ""}${it.pnl.pnlPct.toFixed(1)}%)</span>`
-      : `<span class="card-meta mono">現在 ${pUnit === "円" ? `¥${it.pLive.quote.toFixed(2)}` : `$${it.pLive.quote.toFixed(2)}`}</span>`;
+  const holdings = getActiveHoldings();
+  const avgCost = getActiveAvgCost();
+  const cap = getActiveCapital();
+
+  const fullItems = ALL_ASSETS.map((a) => {
+    if (byAsset[a]) return byAsset[a];
+    const pLive = getLivePrice(a);
+    const curQty = Number(holdings[a] || 0);
+    const curCost = Number(avgCost[a] || 0);
+    return {
+      asset: a, pLive, tgtQty: 0, curQty, curCost,
+      curYen: curQty * pLive.jpy_unit, curW: (curQty * pLive.jpy_unit) / Math.max(cap, 1),
+      pnl: calcUnrealizedPnlJpy(a, curQty, curCost),
+    };
+  });
+
+  const activeItems = fullItems.filter((it) => Math.abs(it.curQty) > 1e-6);
+  const zeroItems = fullItems.filter((it) => Math.abs(it.curQty) <= 1e-6);
+
+  const activeEl = document.getElementById("activeHoldingsList");
+  if (activeItems.length === 0) {
+    activeEl.innerHTML = `
+      <div class="empty-state">
+        現在保有中のポジションはありません（すべて 0）<br />
+        「概要」の <strong>約定を記録</strong>、または上の <strong>📝 取引履歴・税金</strong> から記録できます。
+      </div>
+    `;
+  } else {
+    activeEl.innerHTML = activeItems.map(buildHoldRowHtml).join("");
+  }
+
+  document.getElementById("zeroHoldingsList").innerHTML = zeroItems.map(buildHoldRowHtml).join("");
+}
+
+// ==================== Tab 2 Sub: Annual Realized PnL & Tax / Dependent Checker ====================
+function renderTaxChecker(trStats) {
+  document.getElementById("taxYearBadge").textContent = `${trStats.curYear}年分 (${isDemoMode() ? "DEMO" : "LIVE"})`;
+  const tokuteiTax = Math.max(0, trStats.realizedTokuteiYear) * 0.20315;
+  const cryptoRem20 = Math.max(0, 200000 - Math.max(0, trStats.realizedCryptoYear));
+  const parttime = Number(STATE.annual_parttime_jpy || 0);
+  // 学生扶養目安: 給与所得控除55万 + 基礎控除48万 = 103万 (2025年改正後123万ライン参考)
+  const combinedIncome = parttime + Math.max(0, trStats.realizedCryptoYear);
+  const fuyoRem = Math.max(0, 1230000 - combinedIncome);
+
+  document.getElementById("taxSummaryBox").innerHTML = `
+    <div class="var-row">
+      <div class="var-title">特定口座 (米国ETF・FX) 年間確定損益 · 申告分離 20.315%</div>
+      <div class="var-vals">
+        <span class="${trStats.realizedTokuteiYear >= 0 ? "accent-green" : "accent-red"}">${fmtYen(trStats.realizedTokuteiYear, true)}</span>
+        <span class="card-meta">予想税額: ${fmtYen(tokuteiTax)}</span>
+      </div>
+    </div>
+    <div class="var-row">
+      <div class="var-title">仮想通貨 (雑所得) 年間確定損益 · 20万円確定申告ライン</div>
+      <div class="var-vals">
+        <span class="${trStats.realizedCryptoYear >= 200000 ? "accent-amber" : "accent-green"}">${fmtYen(trStats.realizedCryptoYear, true)}</span>
+        <span class="card-meta">${trStats.realizedCryptoYear >= 200000 ? "⚠️ 確定申告対象" : `20万ラインまで残 ${fmtYen(cryptoRem20)}`}</span>
+      </div>
+    </div>
+    <div class="var-row">
+      <div class="var-title">学生扶養ライン目安 (バイト ${fmtYen(parttime)} + 雑所得利益)</div>
+      <div class="var-vals">
+        <span>合算: <strong>${fmtYen(combinedIncome)}</strong></span>
+        <span class="${fuyoRem < 100000 ? "accent-red" : "accent-green"}">123万目安まで残 ${fmtYen(fuyoRem)}</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderTradeHistory() {
+  const trades = getActiveTrades().slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const filtered = trades.filter((t) => ACTIVE_TRADE_FILTER === "ALL" || ASSET_CATEGORY[t.asset] === ACTIVE_TRADE_FILTER);
+  document.getElementById("tradeCountMeta").textContent = `${filtered.length}件 / 全${trades.length}件`;
+
+  const listEl = document.getElementById("tradeHistoryList");
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="trade-card"><div class="card-meta">まだ取引履歴がありません。上のフォームまたは概要の「約定を記録」から追加できます。</div></div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map((t) => {
+    const isBuy = t.side === "BUY";
+    const pUnit = priceUnitLabel(t.asset);
+    const dtDisp = (t.date || "").replace("T", " ");
+    const unit = DATA?.prices?.[t.asset]?.unit || "";
     return `
-      <div class="hold-row-dual">
-        <div class="hold-row-top">
-          <div>
-            <div class="hold-info-name">${asset} <span class="acct-tag">${ACCOUNT_MAP[asset] || ""}</span></div>
-            <div class="hold-info-sub mono">推奨 ${fmtQty(asset, it.tgtQty)} · 評価 ${fmtYen(it.curYen)}</div>
+      <div class="trade-card">
+        <div class="trade-card-top">
+          <div class="act-name-wrap">
+            <span class="act-asset">${t.asset}</span>
+            <span class="badge ${isBuy ? "add" : "close"}">${isBuy ? "買い (BUY)" : "売り (SELL)"}</span>
           </div>
-          ${pnlStr}
+          <span class="card-meta mono">${dtDisp}</span>
         </div>
-        <div class="hold-inputs-grid">
-          <label class="hold-mini-field">
-            <span>保有数量 (${it.pLive.unit})</span>
-            <input type="number" inputmode="decimal" step="${step}" data-hold-input="${asset}" value="${Number(STATE.holdings[asset] || 0)}" />
-          </label>
-          <label class="hold-mini-field">
-            <span>平均取得単価 (${pUnit})</span>
-            <input type="number" inputmode="decimal" step="any" data-cost-input="${asset}" value="${Number(STATE.avg_cost?.[asset] || 0)}" />
-          </label>
+        <div class="trade-card-mid mono">
+          <span>数量: <strong>${t.qty}${unit}</strong></span>
+          <span>約定単価: <strong>${pUnit === "円" ? `¥${Number(t.price).toFixed(2)}` : `$${Number(t.price).toLocaleString()}`}</strong></span>
+        </div>
+        <div class="trade-card-foot">
+          <span>${t.note ? t.note : (t.fee_jpy ? `手数料 ¥${t.fee_jpy}` : "メモなし")}${t.note && t.fee_jpy ? ` (手数料 ¥${t.fee_jpy})` : ""}</span>
+          <div class="trade-actions">
+            <button class="mini-btn" data-edit-trade="${t.id}">✏️ 編集</button>
+            <button class="mini-btn danger" data-del-trade="${t.id}">🗑️ 削除</button>
+          </div>
         </div>
       </div>
     `;
   }).join("");
 }
 
+function resetTradeForm() {
+  document.getElementById("inpTradeId").value = "";
+  document.getElementById("tradeFormTitle").textContent = "RECORD TRADE (約定記録)";
+  document.getElementById("tradeEditBadge").textContent = "新規追加";
+  document.getElementById("btnSaveTrade").textContent = "➕ 取引を保存";
+  document.getElementById("btnCancelEditTrade").classList.add("hidden");
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  document.getElementById("inpTradeDate").value = now.toISOString().slice(0, 16);
+  const asset = document.getElementById("inpTradeAsset").value;
+  document.getElementById("tradePriceUnitLbl").textContent = priceUnitLabel(asset);
+  document.getElementById("inpTradeQty").value = "";
+  document.getElementById("inpTradePrice").value = getLivePrice(asset).quote.toFixed(asset === "EUR/USD" ? 4 : 2);
+  document.getElementById("inpTradeFee").value = "0";
+  document.getElementById("inpTradeNote").value = "";
+}
+
+// ==================== Tab 2 Sub: VaR & Stress ====================
 function calcPortfolioDailySigma(weightsMap) {
   const cov = DATA.cov_252d;
   if (!cov || !cov.assets || !cov.matrix) return null;
@@ -508,14 +876,11 @@ function renderVarDiagnosis(items, cap) {
   const el = document.getElementById("varDiagBox");
   const wMy = {};
   const wTgt = {};
-  items.forEach((it) => {
-    wMy[it.asset] = it.curW;
-    wTgt[it.asset] = it.tgtW;
-  });
+  items.forEach((it) => { wMy[it.asset] = it.curW; wTgt[it.asset] = it.tgtW; });
   const sigMy = calcPortfolioDailySigma(wMy);
   const sigTgt = calcPortfolioDailySigma(wTgt);
   if (sigMy === null || sigTgt === null) {
-    el.innerHTML = `<div class="var-row"><div class="var-title">次回GitHub Actions実行後に252日共分散VaRが自動表示されます</div></div>`;
+    el.innerHTML = `<div class="var-row"><div class="var-title">GitHub Actions を1回実行すると 252日共分散VaR が自動表示されます</div></div>`;
     return;
   }
   const annMy = sigMy * Math.sqrt(252) * 100;
@@ -575,109 +940,11 @@ function renderStressTest(items, cap) {
   }).join("");
 }
 
-// ==================== Tab 3: Trade History ====================
-function recalcHoldingsFromTrades() {
-  const sorted = (STATE.trades || []).slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-  const posQty = {};
-  const posAvg = {};
-  Object.keys(STATE.holdings).forEach((k) => { posQty[k] = 0; posAvg[k] = 0; });
-
-  sorted.forEach((t) => {
-    const a = t.asset;
-    const rawQ = Math.abs(Number(t.qty || 0));
-    const px = Number(t.price || 0);
-    if (!a || rawQ <= 0) return;
-    const dq = t.side === "SELL" ? -rawQ : rawQ;
-    const curQ = posQty[a] || 0;
-    const curAvg = posAvg[a] || 0;
-    const nextQ = curQ + dq;
-
-    if (Math.abs(nextQ) < 1e-8) {
-      posQty[a] = 0;
-      posAvg[a] = 0;
-    } else if (curQ === 0 || (curQ > 0 && dq > 0) || (curQ < 0 && dq < 0)) {
-      // 新規 or 同方向への買い増し/売り増し → 加重平均単価を更新
-      const totalAbs = Math.abs(curQ) + Math.abs(dq);
-      posAvg[a] = ((Math.abs(curQ) * curAvg) + (Math.abs(dq) * px)) / totalAbs;
-      posQty[a] = nextQ;
-    } else if ((curQ > 0 && nextQ > 0) || (curQ < 0 && nextQ < 0)) {
-      // 一部決済 → 平均取得単価は維持
-      posQty[a] = nextQ;
-    } else {
-      // ドテン反転 → 残った分は今回の約定単価
-      posQty[a] = nextQ;
-      posAvg[a] = px;
-    }
-  });
-
-  Object.keys(posQty).forEach((a) => {
-    STATE.holdings[a] = Number(posQty[a].toFixed(6));
-    STATE.avg_cost[a] = Number((posAvg[a] || 0).toFixed(4));
-  });
-}
-
-function renderTradeHistory() {
-  const trades = (STATE.trades || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  const filtered = trades.filter((t) => ACTIVE_TRADE_FILTER === "ALL" || ASSET_CATEGORY[t.asset] === ACTIVE_TRADE_FILTER);
-  document.getElementById("tradeCountMeta").textContent = `${filtered.length}件 / 全${trades.length}件`;
-
-  const listEl = document.getElementById("tradeHistoryList");
-  if (filtered.length === 0) {
-    listEl.innerHTML = `<div class="trade-card"><div class="card-meta">まだ取引履歴がありません。上のフォームまたは概要の「約定を記録」から追加できます。</div></div>`;
-    return;
-  }
-
-  listEl.innerHTML = filtered.map((t) => {
-    const isBuy = t.side === "BUY";
-    const pUnit = priceUnitLabel(t.asset);
-    const dtDisp = (t.date || "").replace("T", " ");
-    const unit = DATA?.prices?.[t.asset]?.unit || "";
-    return `
-      <div class="trade-card">
-        <div class="trade-card-top">
-          <div class="act-name-wrap">
-            <span class="act-asset">${t.asset}</span>
-            <span class="badge ${isBuy ? "add" : "close"}">${isBuy ? "買い (BUY)" : "売り (SELL)"}</span>
-          </div>
-          <span class="card-meta mono">${dtDisp}</span>
-        </div>
-        <div class="trade-card-mid mono">
-          <span>数量: <strong>${t.qty}${unit}</strong></span>
-          <span>約定単価: <strong>${pUnit === "円" ? `¥${Number(t.price).toFixed(2)}` : `$${Number(t.price).toLocaleString()}`}</strong></span>
-        </div>
-        <div class="trade-card-foot">
-          <span>${t.note ? t.note : (t.fee_jpy ? `手数料 ¥${t.fee_jpy}` : "メモなし")}${t.note && t.fee_jpy ? ` (手数料 ¥${t.fee_jpy})` : ""}</span>
-          <div class="trade-actions">
-            <button class="mini-btn" data-edit-trade="${t.id}">✏️ 編集</button>
-            <button class="mini-btn danger" data-del-trade="${t.id}">🗑️ 削除</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-function resetTradeForm() {
-  document.getElementById("inpTradeId").value = "";
-  document.getElementById("tradeFormTitle").textContent = "RECORD TRADE (約定記録)";
-  document.getElementById("tradeEditBadge").textContent = "新規追加";
-  document.getElementById("btnSaveTrade").textContent = "➕ 取引を保存";
-  document.getElementById("btnCancelEditTrade").classList.add("hidden");
-  const now = new Date();
-  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-  document.getElementById("inpTradeDate").value = now.toISOString().slice(0, 16);
-  const asset = document.getElementById("inpTradeAsset").value;
-  document.getElementById("tradePriceUnitLbl").textContent = priceUnitLabel(asset);
-  document.getElementById("inpTradeQty").value = "";
-  document.getElementById("inpTradePrice").value = getLivePrice(asset).quote.toFixed(asset === "EUR/USD" ? 4 : 2);
-  document.getElementById("inpTradeFee").value = "0";
-  document.getElementById("inpTradeNote").value = "";
-}
-
-// ==================== Tab 4: Analytics (Full Colab V2 Parity) ====================
+// ==================== Tab 3: Analytics ====================
 function renderAnalytics() {
   const ch = DATA.charts;
   const usdjpy = LIVE_QUOTES.usdjpy || DATA.macro.usdjpy;
+  const explainEl = document.getElementById("chart1Explain");
 
   if (ACTIVE_CHART1 === "usdjpy") {
     const v = ch.usdjpy_close;
@@ -685,6 +952,7 @@ function renderAnalytics() {
     document.getElementById("chart1Range").textContent = `${Math.min(...v).toFixed(2)} – ${Math.max(...v).toFixed(2)}`;
     renderAreaChart("chart1Svg", v, { stroke: "#F4F4F5", fmtAxis: (x) => x.toFixed(1) });
     document.getElementById("chart1Foot").textContent = `最新: ${usdjpy.toFixed(2)}円 · 米10年債 ${DATA.macro.tnx}% · 米3ヶ月 ${DATA.macro.irx}% · YC ${DATA.macro.yield_curve >= 0 ? "+" : ""}${DATA.macro.yield_curve}%`;
+    explainEl.textContent = "💡 直近90営業日のドル円推移。下の「FX ML POSITION」と見比べて、トレンドにAIが順張りできているかを確認します。";
   } else if (ACTIVE_CHART1 === "btc") {
     const v = ch.btc_close;
     document.getElementById("chart1Title").textContent = "BTC 4H CHANNEL (90D)";
@@ -693,13 +961,15 @@ function renderAnalytics() {
     if (ch.btc_hh42) refs.push({ values: ch.btc_hh42, color: "#34D399" });
     if (ch.btc_ll21) refs.push({ values: ch.btc_ll21, color: "#F87171" });
     renderAreaChart("chart1Svg", v, { stroke: "#60A5FA", refs, fmtAxis: (x) => `${(x / 1000).toFixed(0)}k` });
-    document.getElementById("chart1Foot").textContent = `緑破線: 7日高ブレイク ($${DATA.triggers.BTC.buy_7d.toLocaleString()}) · 赤破線: 3.5日撤退 ($${DATA.triggers.BTC.stop_3_5d.toLocaleString()})`;
+    document.getElementById("chart1Foot").textContent = `緑破線: 7日高 ($${DATA.triggers.BTC.buy_7d.toLocaleString()}) · 赤破線: 3.5日安 ($${DATA.triggers.BTC.stop_3_5d.toLocaleString()})`;
+    explainEl.textContent = "💡 BTC価格（青）と4時間足チャネル。緑破線（7日高値）を上抜けると強気買い、赤破線（3.5日安値）を割ると撤退警戒です。";
   } else {
     const v = ch.qqq_close;
     document.getElementById("chart1Title").textContent = "QQQ vs MA200 (120D)";
     document.getElementById("chart1Range").textContent = `$${Math.min(...v).toFixed(1)} – $${Math.max(...v).toFixed(1)}`;
     renderAreaChart("chart1Svg", v, { stroke: "#60A5FA", refValues: ch.qqq_ma200, fmtAxis: (x) => x.toFixed(0) });
     document.getElementById("chart1Foot").textContent = `QQQ $${DATA.macro.qqq_price} vs MA200 $${DATA.macro.qqq_ma200} (${DATA.macro.us3x_on ? "3倍ETF ON" : "現金避難"})`;
+    explainEl.textContent = "💡 米国3倍ETF（Boost V1）のON/OFFスイッチ。青線（QQQ）が赤破線（200日移動平均）より上なら攻めON、下なら全額現金/SHYへ避難します。";
   }
 
   // Chart 2: FX ML Position
@@ -708,15 +978,13 @@ function renderAnalytics() {
   renderAreaChart("chart2Svg", posV, { stroke: "#34D399", fmtAxis: (x) => x.toFixed(2) });
   document.getElementById("chart2Foot").textContent = `ML勝率 ${DATA.macro.jpy_p_mh}% · Z=${DATA.macro.jpy_z >= 0 ? "+" : ""}${DATA.macro.jpy_z} · テールブレーキ ${DATA.macro.jpy_tail_brake}x · 乗数 ${DATA.macro.jpy_mult}x`;
 
-  // Recent 5D FX Signal Table (Colab版 ▶4)
+  // Recent 5D FX Signal Table
   const rec5 = DATA.fx_recent_5d || [];
   const tblEl = document.getElementById("fxRecent5dTable");
   if (rec5.length > 0) {
     tblEl.innerHTML = `
       <table class="mini-table">
-        <thead>
-          <tr><th>日付</th><th>USD/JPY</th><th>Base</th><th>勝率</th><th>Z</th><th>Brake</th><th>最終Pos</th></tr>
-        </thead>
+        <thead><tr><th>日付</th><th>USD/JPY</th><th>Base</th><th>勝率</th><th>Z</th><th>Brake</th><th>最終Pos</th></tr></thead>
         <tbody>
           ${rec5.map((r) => `
             <tr>
@@ -733,10 +1001,10 @@ function renderAnalytics() {
       </table>
     `;
   } else {
-    tblEl.innerHTML = `<div class="card-meta">次回Actions実行後に直近5営業日の推移テーブルが表示されます</div>`;
+    tblEl.innerHTML = `<div class="card-meta">GitHub Actions 実行後に直近5営業日の推移テーブルが表示されます</div>`;
   }
 
-  // FX ML Detail Breakdown + TreeSHAP (Colab版 ▶1 完全再現)
+  // FX Detail Breakdown + TreeSHAP
   const fxDet = DATA.fx_details?.[ACTIVE_SHAP_PAIR];
   const detEl = document.getElementById("fxDetailSummary");
   if (fxDet) {
@@ -754,18 +1022,17 @@ function renderAnalytics() {
   }
 
   const sh = DATA.shap[ACTIVE_SHAP_PAIR] || { bull: [], bear: [] };
-  const shapEl = document.getElementById("shapContainer");
   const renderRows = (arr, cls) => arr.length
     ? arr.map((f) => `<div class="shap-row"><span>${f.name} <span class="card-meta mono">(${f.value})</span></span><span class="mono ${cls}">${f.impact >= 0 ? "+" : ""}${f.impact.toFixed(3)}</span></div>`).join("")
     : `<div class="shap-row"><span class="card-meta">該当要因なし</span></div>`;
-  shapEl.innerHTML = `
+  document.getElementById("shapContainer").innerHTML = `
     <div class="shap-group-title accent-green">▲ 強気・維持押し上げ TOP3</div>
     ${renderRows(sh.bull, "accent-green")}
     <div class="shap-group-title accent-red">▼ 警戒・縮小ブレーキ TOP3</div>
     ${renderRows(sh.bear, "accent-red")}
   `;
 
-  // Price Triggers (Colab版 ▶2 完全再現: 状態ラベル＋円換算目安＋EMA%)
+  // Price Triggers
   const tr = DATA.triggers;
   const etfStatus = (tk) => {
     const p = DATA.prices[tk].usd;
@@ -805,7 +1072,7 @@ function renderAnalytics() {
     }).join("")}
   `;
 
-  // Data Freshness & Model Health (Colab版 ▶3)
+  // Data Freshness & Model Health
   const mm = DATA.model_meta || {};
   const st = getActiveStrat();
   const ageEl = document.getElementById("modelAgeBadge");
@@ -831,11 +1098,17 @@ function renderAnalytics() {
   `;
 }
 
+// ==================== Tab 4: Settings & Logs ====================
 function renderSettingsAndLogs() {
   document.getElementById("inpCapitalV2").value = STATE.capital_jpy;
   document.getElementById("inpCapitalBoost").value = STATE.boost_capital_jpy;
   document.getElementById("inpGoalBoost").value = STATE.boost_goal_jpy || 500000;
   document.getElementById("inpThreshold").value = Math.round((STATE.rebalance_threshold || 0.05) * 100);
+  document.getElementById("inpTotalSavings").value = STATE.total_savings_jpy ?? 60000;
+  document.getElementById("inpLockedReserve").value = STATE.locked_reserve_jpy ?? 150000;
+  document.getElementById("inpMonthlyDeposit").value = STATE.monthly_deposit_jpy ?? 25000;
+  document.getElementById("inpAnnualParttime").value = STATE.annual_parttime_jpy ?? 300000;
+  document.getElementById("chkAlertOnly").checked = Boolean(STATE.alert_only_notify);
 
   const gh = JSON.parse(localStorage.getItem(GH_KEY) || "{}");
   document.getElementById("inpGhRepo").value = gh.repo || "";
@@ -852,7 +1125,7 @@ function renderSettingsAndLogs() {
   `).join("") || `<div class="log-row"><span>履歴ログなし</span></div>`;
 }
 
-// ==================== GitHub Cloud Sync (data/holdings.json) ====================
+// ==================== GitHub Cloud Sync ====================
 async function pushHoldingsToGitHub() {
   const gh = JSON.parse(localStorage.getItem(GH_KEY) || "{}");
   if (!gh.repo || !gh.token) return { synced: false, msg: "スマホへ保存完了（GitHub未設定）" };
@@ -894,9 +1167,14 @@ async function pullHoldingsFromGitHub() {
   STATE = {
     ...STATE,
     ...decoded,
-    holdings: { ...STATE.holdings, ...(decoded.holdings || {}) },
-    avg_cost: { ...STATE.avg_cost, ...(decoded.avg_cost || {}) },
+    holdings: { ...makeZeroMap(), ...(decoded.holdings || {}) },
+    avg_cost: { ...makeZeroMap(), ...(decoded.avg_cost || {}) },
     trades: Array.isArray(decoded.trades) ? decoded.trades : STATE.trades,
+    equity_history: Array.isArray(decoded.equity_history) ? decoded.equity_history : STATE.equity_history,
+    demo_holdings: { ...makeZeroMap(), ...(decoded.demo_holdings || {}) },
+    demo_avg_cost: { ...makeZeroMap(), ...(decoded.demo_avg_cost || {}) },
+    demo_trades: Array.isArray(decoded.demo_trades) ? decoded.demo_trades : STATE.demo_trades,
+    demo_equity_history: Array.isArray(decoded.demo_equity_history) ? decoded.demo_equity_history : STATE.demo_equity_history,
   };
   saveLocalState();
   renderAll();
@@ -911,10 +1189,18 @@ function showToast(id, text) {
 
 // ==================== Event Wiring ====================
 function wireEvents() {
+  // Account Mode Toggle (DEMO <-> LIVE)
+  document.getElementById("btnToggleAccountMode").addEventListener("click", () => {
+    STATE.account_mode = isDemoMode() ? "LIVE" : "DEMO";
+    saveLocalState();
+    resetTradeForm();
+    renderAll();
+  });
+
   // Live Refresh Button
   document.getElementById("btnRefreshLive").addEventListener("click", () => fetchLiveMarketQuotes(true));
 
-  // Bottom Nav Tabs
+  // Bottom Nav Tabs (4 Tabs)
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.tab;
@@ -923,11 +1209,33 @@ function wireEvents() {
     });
   });
 
+  // Sub-tabs inside 保有 Tab
+  document.getElementById("holdingsSubPills").addEventListener("click", (e) => {
+    if (!e.target.matches(".pill")) return;
+    ACTIVE_HOLD_SUB = e.target.dataset.hsub;
+    document.querySelectorAll("#holdingsSubPills .pill").forEach((p) => p.classList.toggle("active", p === e.target));
+    document.querySelectorAll(".sub-panel").forEach((sp) => sp.classList.toggle("active", sp.id === `hsub-${ACTIVE_HOLD_SUB}`));
+  });
+
   // Strategy Selector
   document.getElementById("strategySelect").addEventListener("change", (e) => {
     STATE.active_strategy = e.target.value;
     saveLocalState();
     renderAll();
+  });
+
+  // Record Today's Equity Snapshot
+  document.getElementById("btnRecordEquity").addEventListener("click", async () => {
+    const cap = getActiveCapital();
+    const trStats = analyzeTradesAndPositions(getActiveTrades());
+    const holdings = getActiveHoldings();
+    const avgCost = getActiveAvgCost();
+    let unr = 0;
+    ALL_ASSETS.forEach((a) => { unr += calcUnrealizedPnlJpy(a, holdings[a], avgCost[a]).pnlJpy; });
+    recordEquitySnapshot(cap, trStats.realizedTotalAll, unr);
+    saveLocalState();
+    renderAll();
+    try { await pushHoldingsToGitHub(); } catch (_) {}
   });
 
   // Action Filter Pills
@@ -938,7 +1246,7 @@ function wireEvents() {
     renderAll();
   });
 
-  // Open Quick Execution Modal from Overview
+  // Quick Execution Modal
   document.getElementById("actionList").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-exec-asset]");
     if (!btn) return;
@@ -947,7 +1255,7 @@ function wireEvents() {
     const side = diffQty >= 0 ? "BUY" : "SELL";
     const pLive = getLivePrice(asset);
     PENDING_EXEC = { asset, side };
-    document.getElementById("execModalTitle").textContent = `${asset} ${side === "BUY" ? "買い" : "売り/決済"} 約定記録`;
+    document.getElementById("execModalTitle").textContent = `${asset} ${side === "BUY" ? "買い" : "売り/決済"} 約定記録 (${isDemoMode() ? "DEMO" : "LIVE"})`;
     document.getElementById("modalExecPriceUnit").textContent = priceUnitLabel(asset);
     document.getElementById("modalExecQty").value = Math.abs(diffQty).toFixed(pLive.unit === "万通貨" ? 2 : (pLive.unit === "株" ? 1 : 4));
     document.getElementById("modalExecPrice").value = pLive.quote.toFixed(asset === "EUR/USD" ? 4 : 2);
@@ -969,7 +1277,7 @@ function wireEvents() {
     if (qty <= 0) return;
     const now = new Date();
     now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-    STATE.trades.push({
+    getActiveTrades().push({
       id: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       date: now.toISOString().slice(0, 16),
       asset: PENDING_EXEC.asset,
@@ -980,21 +1288,25 @@ function wireEvents() {
       note,
     });
     recalcHoldingsFromTrades();
+    const cap = getActiveCapital();
+    const trStats = analyzeTradesAndPositions(getActiveTrades());
+    let unr = 0;
+    ALL_ASSETS.forEach((a) => { unr += calcUnrealizedPnlJpy(a, getActiveHoldings()[a], getActiveAvgCost()[a]).pnlJpy; });
+    recordEquitySnapshot(cap, trStats.realizedTotalAll, unr);
     saveLocalState();
     closeModal();
     renderAll();
     try { await pushHoldingsToGitHub(); } catch (_) {}
   });
 
-  // Holdings Live Input (Qty & Avg Cost)
-  document.getElementById("holdingsEditor").addEventListener("change", (e) => {
+  // Holdings Direct Inputs (Both Active & Zero Collapsible Lists)
+  document.getElementById("hsub-positions").addEventListener("change", (e) => {
     if (e.target.matches("[data-hold-input]")) {
-      STATE.holdings[e.target.dataset.holdInput] = Number(e.target.value || 0);
+      getActiveHoldings()[e.target.dataset.holdInput] = Number(e.target.value || 0);
       saveLocalState();
       renderAll();
     } else if (e.target.matches("[data-cost-input]")) {
-      if (!STATE.avg_cost) STATE.avg_cost = {};
-      STATE.avg_cost[e.target.dataset.costInput] = Number(e.target.value || 0);
+      getActiveAvgCost()[e.target.dataset.costInput] = Number(e.target.value || 0);
       saveLocalState();
       renderAll();
     }
@@ -1003,15 +1315,17 @@ function wireEvents() {
   document.getElementById("btnApplyTarget").addEventListener("click", () => {
     const st = getActiveStrat();
     const cap = getActiveCapital();
-    Object.keys(STATE.holdings).forEach((a) => {
+    const h = getActiveHoldings();
+    const c = getActiveAvgCost();
+    ALL_ASSETS.forEach((a) => {
       if (a in st.alloc && DATA.prices[a]) {
         const pLive = getLivePrice(a);
         const q = (Number(st.alloc[a]) * cap) / Math.max(pLive.jpy_unit, 1e-6);
         const dec = pLive.unit === "万通貨" ? 2 : (pLive.unit === "株" ? 1 : (a === "BTC" ? 4 : 3));
-        STATE.holdings[a] = Number(q.toFixed(dec));
-        if (!STATE.avg_cost[a]) STATE.avg_cost[a] = Number(pLive.quote.toFixed(a === "EUR/USD" ? 4 : 2));
+        h[a] = Number(q.toFixed(dec));
+        if (!c[a]) c[a] = Number(pLive.quote.toFixed(a === "EUR/USD" ? 4 : 2));
       } else {
-        STATE.holdings[a] = 0;
+        h[a] = 0;
       }
     });
     saveLocalState();
@@ -1020,12 +1334,10 @@ function wireEvents() {
   });
 
   document.getElementById("btnSaveHoldings").addEventListener("click", async () => {
-    document.querySelectorAll("[data-hold-input]").forEach((inp) => {
-      STATE.holdings[inp.dataset.holdInput] = Number(inp.value || 0);
-    });
-    document.querySelectorAll("[data-cost-input]").forEach((inp) => {
-      STATE.avg_cost[inp.dataset.costInput] = Number(inp.value || 0);
-    });
+    const h = getActiveHoldings();
+    const c = getActiveAvgCost();
+    document.querySelectorAll("[data-hold-input]").forEach((inp) => { h[inp.dataset.holdInput] = Number(inp.value || 0); });
+    document.querySelectorAll("[data-cost-input]").forEach((inp) => { c[inp.dataset.costInput] = Number(inp.value || 0); });
     saveLocalState();
     renderAll();
     try {
@@ -1036,7 +1348,7 @@ function wireEvents() {
     }
   });
 
-  // Trade History Form Events
+  // Trade History Form
   document.getElementById("inpTradeAsset").addEventListener("change", (e) => {
     const a = e.target.value;
     document.getElementById("tradePriceUnitLbl").textContent = priceUnitLabel(a);
@@ -1062,11 +1374,12 @@ function wireEvents() {
       return;
     }
 
+    const trades = getActiveTrades();
     if (id) {
-      const idx = STATE.trades.findIndex((t) => t.id === id);
-      if (idx >= 0) STATE.trades[idx] = { id, date, asset, side, qty, price, fee_jpy, note };
+      const idx = trades.findIndex((t) => t.id === id);
+      if (idx >= 0) trades[idx] = { id, date, asset, side, qty, price, fee_jpy, note };
     } else {
-      STATE.trades.push({ id: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, date, asset, side, qty, price, fee_jpy, note });
+      trades.push({ id: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, date, asset, side, qty, price, fee_jpy, note });
     }
     recalcHoldingsFromTrades();
     saveLocalState();
@@ -1102,7 +1415,7 @@ function wireEvents() {
   document.getElementById("tradeHistoryList").addEventListener("click", async (e) => {
     const editBtn = e.target.closest("[data-edit-trade]");
     if (editBtn) {
-      const tr = STATE.trades.find((t) => t.id === editBtn.dataset.editTrade);
+      const tr = getActiveTrades().find((t) => t.id === editBtn.dataset.editTrade);
       if (!tr) return;
       document.getElementById("inpTradeId").value = tr.id;
       document.getElementById("inpTradeDate").value = tr.date || "";
@@ -1124,7 +1437,7 @@ function wireEvents() {
     const delBtn = e.target.closest("[data-del-trade]");
     if (delBtn) {
       if (!confirm("この取引履歴を削除しますか？")) return;
-      STATE.trades = STATE.trades.filter((t) => t.id !== delBtn.dataset.delTrade);
+      setActiveTrades(getActiveTrades().filter((t) => t.id !== delBtn.dataset.delTrade));
       recalcHoldingsFromTrades();
       saveLocalState();
       renderAll();
@@ -1148,12 +1461,26 @@ function wireEvents() {
     renderAnalytics();
   });
 
+  // Settings: Apply Surplus to Boost Capital
+  document.getElementById("btnApplySurplusCap").addEventListener("click", () => {
+    const sav = Number(document.getElementById("inpTotalSavings").value || 0);
+    const lock = Number(document.getElementById("inpLockedReserve").value || 0);
+    const surplus = Math.max(0, sav - lock);
+    document.getElementById("inpCapitalBoost").value = surplus;
+    showToast("ghToast", `余剰資金 ${fmtYen(surplus)} を Boost 運用資金欄へセットしました（「設定を保存」で確定）`);
+  });
+
   // Settings Save & GitHub
   document.getElementById("btnSaveSettings").addEventListener("click", async () => {
     STATE.capital_jpy = Number(document.getElementById("inpCapitalV2").value || 3000000);
     STATE.boost_capital_jpy = Number(document.getElementById("inpCapitalBoost").value || 100000);
     STATE.boost_goal_jpy = Number(document.getElementById("inpGoalBoost").value || 500000);
     STATE.rebalance_threshold = Math.max(0.01, Number(document.getElementById("inpThreshold").value || 5) / 100);
+    STATE.total_savings_jpy = Number(document.getElementById("inpTotalSavings").value || 0);
+    STATE.locked_reserve_jpy = Number(document.getElementById("inpLockedReserve").value || 0);
+    STATE.monthly_deposit_jpy = Number(document.getElementById("inpMonthlyDeposit").value || 0);
+    STATE.annual_parttime_jpy = Number(document.getElementById("inpAnnualParttime").value || 0);
+    STATE.alert_only_notify = document.getElementById("chkAlertOnly").checked;
     saveLocalState();
     renderAll();
     try {
@@ -1191,7 +1518,6 @@ async function boot() {
   wireEvents();
   resetTradeForm();
   renderAll();
-  // 起動直後にリアルタイム為替＆暗号資産レートを取得し、以後30秒ごとに自動更新
   fetchLiveMarketQuotes(false);
   setInterval(() => fetchLiveMarketQuotes(false), 30000);
 }
