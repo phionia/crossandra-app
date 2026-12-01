@@ -559,7 +559,7 @@ html, body {
   padding: 7px 9px;
 }
 
-/* Fixed Bottom Navigation (Exact iOS 4-Tab Bar) */
+/* Fixed Bottom Navigation (iOS 5-Tab Bar) */
 .bottom-nav {
   position: fixed;
   left: 50%;
@@ -569,11 +569,11 @@ html, body {
   max-width: 520px;
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   background: rgba(9, 9, 11, 0.94);
   backdrop-filter: blur(18px);
   border-top: 1px solid #1C1C22;
-  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
 }
 
 .nav-item {
@@ -598,4 +598,356 @@ html, body {
 .nav-item.active {
   color: var(--text);
   font-weight: 700;
+}
+
+
+/* ==================== Live FX & Market Ticker ==================== */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-refresh-btn {
+  appearance: none;
+  background: var(--card-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.live-refresh-btn:active {
+  opacity: 0.7;
+}
+
+.live-ticker-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 8px 14px 2px;
+}
+
+.ticker-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 6px;
+  text-align: center;
+}
+
+.ticker-lbl {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.ticker-val {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================== Account Guide & Delta Tag ==================== */
+.account-guide-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--card-2);
+  border: 1px solid #1E1E24;
+  border-radius: 11px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.account-guide-box strong {
+  color: var(--text);
+}
+
+.delta-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #1C1C23;
+  color: var(--muted);
+}
+
+.delta-tag.warn {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+/* ==================== Holdings Dual Input (Qty + Avg Cost) ==================== */
+.hold-row-dual {
+  background: var(--card-2);
+  border: 1px solid #1E1E24;
+  border-radius: 12px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hold-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.hold-inputs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.hold-mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hold-mini-field span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.hold-mini-field input {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  outline: none;
+}
+
+.hold-mini-field input:focus {
+  border-color: var(--green);
+}
+
+/* ==================== VaR Diagnosis Grid ==================== */
+.var-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.var-row {
+  background: var(--card-2);
+  border: 1px solid #1E1E24;
+  border-radius: 11px;
+  padding: 9px 11px;
+}
+
+.var-title {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.var-vals {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  gap: 8px;
+}
+
+/* ==================== Trade History Form & List ==================== */
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.field select {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 13px;
+  outline: none;
+}
+
+.trade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trade-card {
+  background: var(--card-2);
+  border: 1px solid #202027;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.trade-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.trade-card-mid {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.trade-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #202027;
+}
+
+.trade-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.mini-btn {
+  appearance: none;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.mini-btn.danger {
+  color: var(--red);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+/* ==================== Analytics: 5D Table, FX Detail, Freshness ==================== */
+.mini-table-wrap {
+  overflow-x: auto;
+}
+
+.mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.mini-table th {
+  text-align: right;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.mini-table th:first-child,
+.mini-table td:first-child {
+  text-align: left;
+}
+
+.mini-table td {
+  text-align: right;
+  padding: 6px 4px;
+  border-bottom: 1px solid #1A1A20;
+  white-space: nowrap;
+}
+
+.fx-detail-box {
+  background: var(--card-2);
+  border: 1px solid #1E1E24;
+  border-radius: 11px;
+  padding: 10px 11px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.freshness-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.fresh-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.fresh-chip {
+  background: var(--card-2);
+  border: 1px solid #1E1E24;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.fresh-chip span {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+/* ==================== Modal ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.icon-close-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
 }

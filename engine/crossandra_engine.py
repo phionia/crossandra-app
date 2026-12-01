@@ -79,6 +79,7 @@ def load_user_config():
         "boost_mode": "BLEND_50_50",
         "holdings": {k: 0.0 for k in ("USD/JPY", "EUR/USD", "GLD", "SPY", "BTC", "ETH", "SOL", "TQQQ", "UPRO", "SHY")},
         "avg_cost": {k: 0.0 for k in ("USD/JPY", "EUR/USD", "GLD", "SPY", "BTC", "ETH", "SOL", "TQQQ", "UPRO", "SHY")},
+        "trades": [],
     }
     if os.path.exists(HOLDINGS_PATH):
         with open(HOLDINGS_PATH, "r", encoding="utf-8") as f:
@@ -359,13 +360,36 @@ def predict_fx_and_shap(pair_data, pair_bundle, use_tail_brake=True):
             ja, fn = FEATURE_JA_MAP.get(f_names[idx_i], (f_names[idx_i], lambda v: f"{v:.3f}"))
             bear_factors.append({"name": ja, "value": fn(float(raw_row[f_names[idx_i]])), "impact": round(float(contrib[idx_i]), 4)})
 
+    # ベース方向のキャリー vs トレンド内訳 (Colab版完全準拠)
+    base_last = float(pair_data["base_pos"][-1])
+    final_last = float(pos[-1])
+    mult_last = float(mult[-1])
+    z_last = float(z_mh[-1])
+    tb_last = float(tb[-1])
+    carry_c = float(0.40 * np.tanh(raw_row["Rate_Diff"] / 0.025))
+    rv20_last = max(float(raw_row["RealizedVol_20"]), 1e-6)
+    t24_last = float(np.tanh(raw_row["Slope_24"] / (rv20_last * np.sqrt(24.0))))
+    t72_last = float(np.tanh(raw_row["Slope_72"] / (rv20_last * np.sqrt(72.0))))
+    trend_c = float(0.60 * (0.45 + 0.55 * np.clip(raw_row["R2_72"], 0.0, 1.0)) * (0.5 * t24_last + 0.5 * t72_last))
+    dir_ja = "買い(ロング)" if final_last > 0.01 else ("売り(ショート)" if final_last < -0.01 else "待機(ノーポジ)")
+    ai_tone = "強気ブースト" if mult_last >= 1.05 else ("慎重・縮小ブレーキ" if mult_last <= 0.80 else "中立維持")
+
     idx_all = pair_data["dates"]
     return {
         "ret": pd.Series(ret, index=idx_all[1:]), "pos": pd.Series(pos, index=idx_all),
         "base_pos": pd.Series(pair_data["base_pos"], index=idx_all), "mult": pd.Series(mult, index=idx_all),
         "z_mh": pd.Series(z_mh, index=idx_all), "p_mh": pd.Series(p_mh, index=idx_all),
+        "p5": pd.Series(p5, index=idx_all), "p15": pd.Series(p15, index=idx_all),
         "tail_brake": pd.Series(tb, index=idx_all),
         "shap": {"bull": bull_factors, "bear": bear_factors},
+        "detail": {
+            "dir_ja": dir_ja, "ai_tone": ai_tone,
+            "base_pos": round(base_last, 2), "final_pos": round(final_last, 2),
+            "mult": round(mult_last, 2), "z_mh": round(z_last, 2),
+            "p5_pct": round(float(p5[-1]) * 100.0, 1), "p15_pct": round(float(p15[-1]) * 100.0, 1),
+            "p_mh_pct": round(float(p_mh[-1]) * 100.0, 1), "tail_brake": round(tb_last, 2),
+            "carry_contrib": round(carry_c, 2), "trend_contrib": round(trend_c, 2),
+        },
     }
 
 
@@ -423,7 +447,9 @@ def compute_crypto_4h(df_4h, target_vol=0.35):
     b7, s35 = float(h.iloc[-42:].max()), float(l.iloc[-21:].min())
     return {
         "df_4h": df_4h, "pos_vol": pos_vol, "daily_eq": daily_eq,
+        "hh42_4h": pd.Series(hh42, index=df_4h.index), "ll21_4h": pd.Series(ll21, index=df_4h.index),
         "raw_sig_now": float(raw_sig[-1]), "pos_vol_now": float(pos_vol.iloc[-1]),
+        "ema_pct": round(float(ema[-1]) * 100.0, 0),
         "price_usd": p_now, "last_bar_jst": df_4h.index[-1].tz_convert(JST).strftime("%m/%d %H:%M JST"),
         "buy_7d": b7, "stop_3_5d": s35,
         "dist_buy_pct": round((b7 / p_now - 1.0) * 100.0, 2),
@@ -543,32 +569,40 @@ def run_daily_pipeline():
         w_l = hrp_weights(sl_df.iloc[-126:], {"CRYPTO": 0.18} if inc_crypto else None) if mode_str == "HRP" else pd.Series(
             {"FX": 0.35, "GLD": 0.25, "SPY": 0.25, "CRYPTO": 0.15} if inc_crypto else {"FX": 0.40, "GLD": 0.30, "SPY": 0.30}
         )
-        pl = float(calc_vol_lev((sl_df * w_l).sum(axis=1), 0.12, min_lev=0.4, max_lev=3.5).iloc[-1])
+        pl_series = calc_vol_lev((sl_df * w_l).sum(axis=1), 0.12, min_lev=0.4, max_lev=3.5)
 
-        raw_spot = {
-            "GLD": float(gld_sl["pos"].iloc[-1]) * float(lg.iloc[-1]) * float(w_l["GLD"]) * pl,
-            "SPY": float(spy_sl["pos"].iloc[-1]) * float(ls.iloc[-1]) * float(w_l["SPY"]) * pl,
-        }
-        if inc_crypto:
-            cm = float(lc.iloc[-1]) * float(w_l["CRYPTO"]) * pl
-            raw_spot["BTC"] = 0.65 * btc_4h["pos_vol_now"] * cm
-            raw_spot["ETH"] = 0.35 * eth_4h["pos_vol_now"] * cm
-        else:
-            raw_spot["BTC"] = 0.0
-            raw_spot["ETH"] = 0.0
+        def calc_day_alloc(k_idx):
+            pl = float(pl_series.iloc[k_idx])
+            raw_spot = {
+                "GLD": float(gld_sl["pos"].iloc[k_idx]) * float(lg.iloc[k_idx]) * float(w_l["GLD"]) * pl,
+                "SPY": float(spy_sl["pos"].iloc[k_idx]) * float(ls.iloc[k_idx]) * float(w_l["SPY"]) * pl,
+            }
+            if inc_crypto:
+                cm = float(lc.iloc[k_idx]) * float(w_l["CRYPTO"]) * pl
+                b_pos_k = btc_4h["pos_vol_now"] if k_idx == -1 else float(btc_4h["pos_vol"].resample("1D").last().dropna().iloc[max(-len(btc_4h["pos_vol"]), k_idx)])
+                e_pos_k = eth_4h["pos_vol_now"] if k_idx == -1 else float(eth_4h["pos_vol"].resample("1D").last().dropna().iloc[max(-len(eth_4h["pos_vol"]), k_idx)])
+                raw_spot["BTC"] = 0.65 * b_pos_k * cm
+                raw_spot["ETH"] = 0.35 * e_pos_k * cm
+            else:
+                raw_spot["BTC"] = 0.0
+                raw_spot["ETH"] = 0.0
 
-        sp_sc = min(1.0, 1.0 / max(sum(abs(v) for v in raw_spot.values()), 1e-6))
-        alloc = {k: round(v * sp_sc, 4) for k, v in raw_spot.items()}
-        pj, pe = float(j_pred["pos"].iloc[-1]), float(e_pred["pos"].iloc[-1])
-        fm = float(lf.iloc[-1]) * float(w_l["FX"]) * pl
-        fs = min(1.0, 1.50 / max((0.85 * abs(pj) + 0.15 * abs(pe)) * fm, 1e-6))
-        alloc["USD/JPY"] = round(0.85 * pj * fm * fs, 4)
-        alloc["EUR/USD"] = round(0.15 * pe * fm * fs, 4)
-        return alloc, {k: round(float(v), 4) for k, v in w_l.items()}
+            sp_sc = min(1.0, 1.0 / max(sum(abs(v) for v in raw_spot.values()), 1e-6))
+            alloc_d = {k: round(v * sp_sc, 4) for k, v in raw_spot.items()}
+            pj, pe = float(j_pred["pos"].iloc[k_idx]), float(e_pred["pos"].iloc[k_idx])
+            fm = float(lf.iloc[k_idx]) * float(w_l["FX"]) * pl
+            fs = min(1.0, 1.50 / max((0.85 * abs(pj) + 0.15 * abs(pe)) * fm, 1e-6))
+            alloc_d["USD/JPY"] = round(0.85 * pj * fm * fs, 4)
+            alloc_d["EUR/USD"] = round(0.15 * pe * fm * fs, 4)
+            return alloc_d, pl
 
-    alloc_v2_hrp, w_hrp_map = build_v2_alloc(jpy_hrp, eur_hrp, "HRP", True)
-    alloc_v2_hrp_3a, _ = build_v2_alloc(jpy_hrp, eur_hrp, "HRP", False)
-    alloc_v2_sim, w_sim_map = build_v2_alloc(jpy_sim, eur_sim, "SIMPLE", True)
+        alloc_now, pl_now = calc_day_alloc(-1)
+        alloc_prev, _ = calc_day_alloc(-2)
+        return alloc_now, alloc_prev, {k: round(float(v), 4) for k, v in w_l.items()}, round(pl_now, 2)
+
+    alloc_v2_hrp, prev_v2_hrp, w_hrp_map, lev_v2_hrp = build_v2_alloc(jpy_hrp, eur_hrp, "HRP", True)
+    alloc_v2_hrp_3a, prev_v2_hrp_3a, w_hrp_3a_map, lev_v2_hrp_3a = build_v2_alloc(jpy_hrp, eur_hrp, "HRP", False)
+    alloc_v2_sim, prev_v2_sim, w_sim_map, lev_v2_sim = build_v2_alloc(jpy_sim, eur_sim, "SIMPLE", True)
 
     # Boost V1 計算 (米国3倍MA200 + クリプト3強4H 現物1.0x)
     qqq_s = df_live["QQQ"].astype(np.float64)
@@ -627,9 +661,53 @@ def run_daily_pipeline():
     # チャート用軽量時系列データ (スマホでヌルヌル描画!)
     tail90_fx = jpy_hrp["pos"].iloc[-90:]
     jpy90 = df_live["JPY=X"].reindex(tail90_fx.index).ffill()
-    btc90 = btc_4h["df_4h"]["Close"].resample("1D").last().dropna().iloc[-90:]
+    btc90_c = btc_4h["df_4h"]["Close"].resample("1D").last().dropna().iloc[-90:]
+    btc90_hh = btc_4h["hh42_4h"].resample("1D").last().reindex(btc90_c.index).ffill().bfill()
+    btc90_ll = btc_4h["ll21_4h"].resample("1D").last().reindex(btc90_c.index).ffill().bfill()
     qqq120 = qqq_s.iloc[-120:]
     ma120 = qqq_ma200.iloc[-120:]
+
+    # 直近5営業日の USD/JPY シグナル推移 (Colab版 ▶4 完全再現)
+    fx_recent_5d = []
+    for k in range(-5, 0):
+        d_k = jpy_hrp["pos"].index[k]
+        p_k = float(df_live["JPY=X"].reindex([d_k]).ffill().iloc[0])
+        fx_recent_5d.append({
+            "date": str(d_k.date()),
+            "price": round(p_k, 2),
+            "base_pos": round(float(jpy_hrp["base_pos"].iloc[k]), 2),
+            "p_mh_pct": round(float(jpy_hrp["p_mh"].iloc[k]) * 100.0, 1),
+            "z_mh": round(float(jpy_hrp["z_mh"].iloc[k]), 2),
+            "tail_brake": round(float(jpy_hrp["tail_brake"].iloc[k]), 2),
+            "final_pos": round(float(jpy_hrp["pos"].iloc[k]), 2),
+        })
+
+    # 直近252日 実測円建て共分散行列 (アプリ上で 1日/1ヶ月 95%VaR・年率ボラをリアルタイム算出)
+    r_jpy_fx = df_live["JPY=X"].pct_change()
+    cov_assets = ["USD/JPY", "EUR/USD", "GLD", "SPY", "TQQQ", "UPRO", "SHY", "BTC", "ETH", "SOL"]
+    ret_map = {
+        "USD/JPY": r_jpy_fx,
+        "EUR/USD": df_live["EURUSD=X"].pct_change(),
+    }
+    for tk in ("GLD", "SPY", "TQQQ", "UPRO", "SHY"):
+        ret_map[tk] = (1.0 + df_live[tk].pct_change()) * (1.0 + r_jpy_fx) - 1.0
+    for nm, res_c in (("BTC", btc_4h), ("ETH", eth_4h), ("SOL", sol_4h)):
+        c_d = res_c["df_4h"]["Close"].resample("1D").last().dropna()
+        c_d.index = c_d.index.tz_localize(None)
+        r_c = c_d.reindex(df_live.index, method="ffill").pct_change()
+        ret_map[nm] = (1.0 + r_c) * (1.0 + r_jpy_fx) - 1.0
+    cov_df = pd.DataFrame(ret_map)[cov_assets].dropna().iloc[-252:]
+    if len(cov_df) < 30:
+        cov_df = pd.DataFrame(ret_map)[cov_assets].fillna(0.0).iloc[-252:]
+    cov_mat = [[round(float(v), 8) for v in row] for row in cov_df.cov().values]
+
+    # モデル学習メタ情報 & 寿命チェック (180日超で再学習推奨)
+    jpy_meta = bundle["fx_bundles"]["USD/JPY"]
+    try:
+        train_end_dt = datetime.strptime(jpy_meta["train_end"], "%Y-%m-%d")
+        model_age_days = max(0, (datetime.now() - train_end_dt).days)
+    except Exception:
+        model_age_days = 0
 
     # 過去履歴ログ読み込み (デモ推移チャート用)
     hist_row = {
@@ -651,6 +729,14 @@ def run_daily_pipeline():
         "generated_at_jst": now_jst.strftime("%Y-%m-%d %H:%M JST"),
         "market_date": str(df_live.index[-1].date()),
         "model_saved_at": bundle["saved_at"],
+        "model_meta": {
+            "saved_at": bundle["saved_at"],
+            "train_start": jpy_meta["train_start"],
+            "train_end": jpy_meta["train_end"],
+            "age_days": model_age_days,
+            "retrain_recommended": model_age_days >= 180,
+            "crypto_source": src_c,
+        },
         "risk_state": risk_state,
         "macro": {
             "usdjpy": round(usdjpy, 2), "eurusd": round(eurusd, 4),
@@ -666,9 +752,9 @@ def run_daily_pipeline():
         "last_dates": last_dates,
         "prices": prices,
         "strategies": {
-            "v2_hrp":        {"name": "Crossandra V2 (HRP 守備)",    "alloc": alloc_v2_hrp,    "risk_weights": w_hrp_map, "mode": "V2"},
-            "v2_hrp_3a":     {"name": "Crossandra V2 (3資産 BTC無)", "alloc": alloc_v2_hrp_3a, "risk_weights": w_hrp_map, "mode": "V2"},
-            "v2_simple":     {"name": "Crossandra V2 (SIMPLE 攻め)", "alloc": alloc_v2_sim,    "risk_weights": w_sim_map, "mode": "V2"},
+            "v2_hrp":        {"name": "Crossandra V2 (HRP 守備)",    "alloc": alloc_v2_hrp,    "alloc_prev": prev_v2_hrp,    "risk_weights": w_hrp_map,    "port_lev": lev_v2_hrp,    "mode": "V2"},
+            "v2_hrp_3a":     {"name": "Crossandra V2 (3資産 BTC無)", "alloc": alloc_v2_hrp_3a, "alloc_prev": prev_v2_hrp_3a, "risk_weights": w_hrp_3a_map, "port_lev": lev_v2_hrp_3a, "mode": "V2"},
+            "v2_simple":     {"name": "Crossandra V2 (SIMPLE 攻め)", "alloc": alloc_v2_sim,    "alloc_prev": prev_v2_sim,    "risk_weights": w_sim_map,    "port_lev": lev_v2_sim,    "mode": "V2"},
             "boost_blend":   {"name": "Boost V1 (米国3x50+暗号50)",  "alloc": build_boost_alloc("BLEND_50_50"), "mode": "BOOST"},
             "boost_us3x":    {"name": "Boost V1 (米国3倍MA200のみ)", "alloc": build_boost_alloc("US3X_ONLY"),   "mode": "BOOST"},
             "boost_crypto":  {"name": "Boost V1 (暗号3強4Hのみ)",    "alloc": build_boost_alloc("CRYPTO_ONLY"), "mode": "BOOST"},
@@ -677,20 +763,31 @@ def run_daily_pipeline():
             "GLD": {"ma50": round(gld_sl["ma50"], 2), "ma150": round(gld_sl["ma150"], 2), "dist_ma50": gld_sl["dist_ma50_pct"], "dist_ma150": gld_sl["dist_ma150_pct"]},
             "SPY": {"ma50": round(spy_sl["ma50"], 2), "ma150": round(spy_sl["ma150"], 2), "dist_ma50": spy_sl["dist_ma50_pct"], "dist_ma150": spy_sl["dist_ma150_pct"]},
             "QQQ": {"ma200": round(ma200_now, 2), "dist_ma200": round((ma200_now / qqq_now - 1.0) * 100.0, 2), "risk_on": us3x_on},
-            "BTC": {"bar_jst": btc_4h["last_bar_jst"], "don": btc_4h["don_state"], "sig_pct": round(btc_4h["raw_sig_now"] * 100), "buy_7d": round(btc_4h["buy_7d"], 0), "stop_3_5d": round(btc_4h["stop_3_5d"], 0), "dist_buy": btc_4h["dist_buy_pct"], "dist_stop": btc_4h["dist_stop_pct"]},
-            "ETH": {"bar_jst": eth_4h["last_bar_jst"], "don": eth_4h["don_state"], "sig_pct": round(eth_4h["raw_sig_now"] * 100), "buy_7d": round(eth_4h["buy_7d"], 1), "stop_3_5d": round(eth_4h["stop_3_5d"], 1), "dist_buy": eth_4h["dist_buy_pct"], "dist_stop": eth_4h["dist_stop_pct"]},
-            "SOL": {"bar_jst": sol_4h["last_bar_jst"], "don": sol_4h["don_state"], "sig_pct": round(sol_4h["raw_sig_now"] * 100), "buy_7d": round(sol_4h["buy_7d"], 2), "stop_3_5d": round(sol_4h["stop_3_5d"], 2), "dist_buy": sol_4h["dist_buy_pct"], "dist_stop": sol_4h["dist_stop_pct"]},
+            "BTC": {"bar_jst": btc_4h["last_bar_jst"], "don": btc_4h["don_state"], "ema_pct": btc_4h["ema_pct"], "sig_pct": round(btc_4h["raw_sig_now"] * 100), "buy_7d": round(btc_4h["buy_7d"], 0), "stop_3_5d": round(btc_4h["stop_3_5d"], 0), "dist_buy": btc_4h["dist_buy_pct"], "dist_stop": btc_4h["dist_stop_pct"]},
+            "ETH": {"bar_jst": eth_4h["last_bar_jst"], "don": eth_4h["don_state"], "ema_pct": eth_4h["ema_pct"], "sig_pct": round(eth_4h["raw_sig_now"] * 100), "buy_7d": round(eth_4h["buy_7d"], 1), "stop_3_5d": round(eth_4h["stop_3_5d"], 1), "dist_buy": eth_4h["dist_buy_pct"], "dist_stop": eth_4h["dist_stop_pct"]},
+            "SOL": {"bar_jst": sol_4h["last_bar_jst"], "don": sol_4h["don_state"], "ema_pct": sol_4h["ema_pct"], "sig_pct": round(sol_4h["raw_sig_now"] * 100), "buy_7d": round(sol_4h["buy_7d"], 2), "stop_3_5d": round(sol_4h["stop_3_5d"], 2), "dist_buy": sol_4h["dist_buy_pct"], "dist_stop": sol_4h["dist_stop_pct"]},
         },
         "shap": {
             "USD/JPY": jpy_hrp["shap"],
             "EUR/USD": eur_hrp["shap"],
         },
+        "fx_details": {
+            "USD/JPY": jpy_hrp["detail"],
+            "EUR/USD": eur_hrp["detail"],
+        },
+        "fx_recent_5d": fx_recent_5d,
+        "cov_252d": {
+            "assets": cov_assets,
+            "matrix": cov_mat,
+        },
         "charts": {
             "fx_dates": [str(d.date()) for d in tail90_fx.index],
             "usdjpy_close": [round(float(v), 2) for v in jpy90.values],
             "usdjpy_pos": [round(float(v), 3) for v in tail90_fx.values],
-            "btc_dates": [str(d.date()) for d in btc90.index],
-            "btc_close": [round(float(v), 1) for v in btc90.values],
+            "btc_dates": [str(d.date()) for d in btc90_c.index],
+            "btc_close": [round(float(v), 1) for v in btc90_c.values],
+            "btc_hh42": [round(float(v), 1) for v in btc90_hh.values],
+            "btc_ll21": [round(float(v), 1) for v in btc90_ll.values],
             "qqq_dates": [str(d.date()) for d in qqq120.index],
             "qqq_close": [round(float(v), 2) for v in qqq120.values],
             "qqq_ma200": [round(float(v), 2) for v in ma120.values],
