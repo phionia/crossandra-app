@@ -737,7 +737,7 @@ def run_daily_pipeline():
             "train_start": jpy_meta["train_start"],
             "train_end": jpy_meta["train_end"],
             "age_days": model_age_days,
-            "retrain_recommended": model_age_days >= 180,
+            "retrain_recommended": model_age_days >= 100,
             "crypto_source": src_c,
         },
         "risk_state": risk_state,
