@@ -1,0 +1,105 @@
+# ==============================================================================
+# 毎朝自動実行 & スマホプッシュ通知 (Discord Webhook / LINE Messaging API 両対応)
+# ==============================================================================
+
+import os
+import sys
+import requests
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from engine.crossandra_engine import run_daily_pipeline, classify_trade_action
+
+
+def build_notification_message(payload, cfg):
+    strat_key = cfg.get("active_strategy", "v2_hrp")
+    if strat_key not in payload["strategies"]:
+        strat_key = "v2_hrp"
+    strat = payload["strategies"][strat_key]
+    alloc_tgt = strat["alloc"]
+    is_boost = (strat["mode"] == "BOOST")
+    cap = float(cfg.get("boost_capital_jpy", 100000) if is_boost else cfg.get("capital_jpy", 3000000))
+    th = float(cfg.get("rebalance_threshold", 0.05))
+    holdings = cfg.get("holdings", {})
+    prices = payload["prices"]
+
+    action_lines = []
+    hold_names = []
+    for asset, tgt_w in alloc_tgt.items():
+        if asset not in prices:
+            continue
+        unit_yen = prices[asset]["jpy_unit"]
+        unit_lbl = prices[asset]["unit"]
+        cur_qty = float(holdings.get(asset, 0.0))
+        cur_w = (cur_qty * unit_yen) / max(cap, 1.0)
+        tgt_qty = (tgt_w * cap) / max(unit_yen, 1e-6)
+        diff_qty = tgt_qty - cur_qty
+        diff_yen = diff_qty * unit_yen
+        code, ja_label = classify_trade_action(cur_w, tgt_w, threshold=th)
+
+        if code == "HOLD":
+            hold_names.append(asset)
+        else:
+            icon = "🔴" if code in ("CLOSE_ALL", "REVERSE") else ("🟠" if code == "TRIM" else "🟢")
+            fmt = "+.2f" if unit_lbl == "万通貨" else ("+.1f" if unit_lbl == "株" else ("+.4f" if asset == "BTC" else "+.3f"))
+            action_lines.append(f"{icon} **{asset}** {ja_label}: `{format(diff_qty, fmt)}{unit_lbl}` ({diff_yen:+,.0f}円)")
+
+    rs = payload["risk_state"]
+    rs_icon = "🟢" if rs["level"] == "ok" else ("🟡" if rs["level"] == "warn" else "🔴")
+    m = payload["macro"]
+    btc_tr = payload["triggers"]["BTC"]
+    app_url = os.environ.get("CROSSANDRA_APP_URL", "").strip()
+
+    lines = [
+        f"🌸 **{strat['name']}** ({payload['market_date']})",
+        f"状態: {rs_icon} {rs['label']} | 資金: ¥{cap:,.0f} | USD/JPY: {m['usdjpy']}円 | VIX: {m['vix']}",
+        "━━━━━━━━━━━━━━━━━━",
+    ]
+    if action_lines:
+        lines.append(f"⚡ **要アクション ({len(action_lines)}件)**")
+        lines.extend(action_lines)
+    else:
+        lines.append("✅ **本日の売買アクションなし（全銘柄 維持OK）**")
+
+    if hold_names:
+        lines.append(f"✓ 放置OK: {', '.join(hold_names)}")
+
+    lines.append("━━━━━━━━━━━━━━━━━━")
+    lines.append(f"📌 QQQ vs MA200: {m['qqq_dist_pct']:+.1f}% ({'ON' if m['us3x_on'] else '避難'}) | BTC 4H撤退: ${btc_tr['stop_3_5d']:,.0f} ({btc_tr['dist_stop']:+.1f}%)")
+    if app_url:
+        lines.append(f"📱 スマホアプリを開く: {app_url}")
+    return "\n".join(lines)
+
+
+def send_discord(message):
+    webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+    if not webhook_url:
+        return False
+    r = requests.post(webhook_url, json={"content": message}, timeout=15)
+    print(f"[Discord Notify] status={r.status_code}")
+    return r.status_code in (200, 204)
+
+
+def send_line_messaging(message):
+    token = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN", "").strip()
+    user_id = os.environ.get("LINE_USER_ID", "").strip()
+    if not token or not user_id:
+        return False
+    plain_msg = message.replace("**", "").replace("`", "")
+    r = requests.post(
+        "https://api.line.me/v2/bot/message/push",
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        json={"to": user_id, "messages": [{"type": "text", "text": plain_msg[:4900]}]},
+        timeout=15,
+    )
+    print(f"[LINE Notify] status={r.status_code}")
+    return r.status_code == 200
+
+
+if __name__ == "__main__":
+    payload, cfg = run_daily_pipeline()
+    msg = build_notification_message(payload, cfg)
+    print("\n" + msg + "\n")
+    sent_d = send_discord(msg)
+    sent_l = send_line_messaging(msg)
+    if not sent_d and not sent_l:
+        print("[INFO] 通知先環境変数 (DISCORD_WEBHOOK_URL / LINE_CHANNEL_ACCESS_TOKEN) 未設定のためコンソール出力のみ実行しました。")

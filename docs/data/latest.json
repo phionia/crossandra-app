@@ -1,0 +1,78 @@
+{
+  "generated_at_jst": "2026-12-01 07:30 JST (デモ初期データ)",
+  "market_date": "2026-12-01",
+  "model_saved_at": "2026-12-01 07:00 JST",
+  "risk_state": { "level": "ok", "label": "通常モード", "detail": "全エンジン正常稼働中" },
+  "macro": {
+    "usdjpy": 153.40, "eurusd": 1.0620, "tnx": 4.25, "irx": 4.35, "yield_curve": -0.10,
+    "vix": 15.8, "jpy_vol_ratio": 0.94, "jpy_z": 0.42, "jpy_p_mh": 54.6,
+    "jpy_tail_brake": 1.00, "jpy_mult": 1.09, "qqq_price": 518.40, "qqq_ma200": 482.10,
+    "qqq_dist_pct": 7.53, "us3x_on": true
+  },
+  "last_dates": { "JPY=X": "2026-12-01", "GLD": "2026-12-01", "SPY": "2026-12-01", "QQQ": "2026-12-01" },
+  "prices": {
+    "USD/JPY": { "usd": 153.4, "jpy_unit": 1534000, "unit": "万通貨" },
+    "EUR/USD": { "usd": 1.062, "jpy_unit": 1629108, "unit": "万通貨" },
+    "GLD":     { "usd": 248.5, "jpy_unit": 38120, "unit": "株" },
+    "SPY":     { "usd": 602.0, "jpy_unit": 92347, "unit": "株" },
+    "TQQQ":    { "usd": 82.4,  "jpy_unit": 12640, "unit": "株" },
+    "UPRO":    { "usd": 91.2,  "jpy_unit": 13990, "unit": "株" },
+    "SHY":     { "usd": 82.1,  "jpy_unit": 12594, "unit": "株" },
+    "BTC":     { "usd": 94200, "jpy_unit": 14450280, "unit": "BTC" },
+    "ETH":     { "usd": 3580,  "jpy_unit": 549172, "unit": "ETH" },
+    "SOL":     { "usd": 228.5, "jpy_unit": 35052, "unit": "SOL" }
+  },
+  "strategies": {
+    "v2_hrp":       { "name": "Crossandra V2 (HRP 守備)",    "alloc": { "USD/JPY": 0.62, "EUR/USD": -0.08, "GLD": 0.34, "SPY": 0.42, "BTC": 0.08, "ETH": 0.04 }, "mode": "V2" },
+    "v2_hrp_3a":    { "name": "Crossandra V2 (3資産 BTC無)", "alloc": { "USD/JPY": 0.68, "EUR/USD": -0.09, "GLD": 0.42, "SPY": 0.48, "BTC": 0.0,  "ETH": 0.0  }, "mode": "V2" },
+    "v2_simple":    { "name": "Crossandra V2 (SIMPLE 攻め)", "alloc": { "USD/JPY": 0.72, "EUR/USD": -0.10, "GLD": 0.32, "SPY": 0.44, "BTC": 0.10, "ETH": 0.05 }, "mode": "V2" },
+    "boost_blend":  { "name": "Boost V1 (米国3x50+暗号50)",  "alloc": { "TQQQ": 0.25, "UPRO": 0.25, "BTC": 0.18, "ETH": 0.12, "SOL": 0.12, "SHY": 0.08 }, "mode": "BOOST" },
+    "boost_us3x":   { "name": "Boost V1 (米国3倍MA200のみ)", "alloc": { "TQQQ": 0.50, "UPRO": 0.50, "BTC": 0.0,  "ETH": 0.0,  "SOL": 0.0,  "SHY": 0.0  }, "mode": "BOOST" },
+    "boost_crypto": { "name": "Boost V1 (暗号3強4Hのみ)",    "alloc": { "TQQQ": 0.0,  "UPRO": 0.0,  "BTC": 0.36, "ETH": 0.24, "SOL": 0.24, "SHY": 0.16 }, "mode": "BOOST" }
+  },
+  "triggers": {
+    "GLD": { "ma50": 241.2, "ma150": 228.5, "dist_ma50": -2.94, "dist_ma150": -8.05 },
+    "SPY": { "ma50": 584.1, "ma150": 556.0, "dist_ma50": -2.97, "dist_ma150": -7.64 },
+    "QQQ": { "ma200": 482.1, "dist_ma200": -7.00, "risk_on": true },
+    "BTC": { "bar_jst": "12/01 05:00 JST", "don": "7d=ON/14d=ON", "sig_pct": 90, "buy_7d": 96800, "stop_3_5d": 89400, "dist_buy": 2.76, "dist_stop": -5.10 },
+    "ETH": { "bar_jst": "12/01 05:00 JST", "don": "7d=ON/14d=ON", "sig_pct": 80, "buy_7d": 3720,  "stop_3_5d": 3360,  "dist_buy": 3.91, "dist_stop": -6.15 },
+    "SOL": { "bar_jst": "12/01 05:00 JST", "don": "7d=ON/14d=OFF","sig_pct": 80, "buy_7d": 245.0, "stop_3_5d": 212.0, "dist_buy": 7.22, "dist_stop": -7.22 }
+  },
+  "shap": {
+    "USD/JPY": {
+      "bull": [
+        { "name": "政策金利差(キャリー)", "value": "+3.85%", "impact": 0.068 },
+        { "name": "72日直線性R²",         "value": "0.74",   "impact": 0.041 },
+        { "name": "短期/長期ボラ比",      "value": "0.94x",  "impact": 0.025 }
+      ],
+      "bear": [
+        { "name": "金利・DXY比割安/割高", "value": "+1.12σ", "impact": -0.029 },
+        { "name": "米イールドカーブ(10Y-3M)", "value": "-0.10%", "impact": -0.014 }
+      ]
+    },
+    "EUR/USD": {
+      "bull": [{ "name": "24日トレンド傾き", "value": "-1.85%", "impact": 0.032 }],
+      "bear": [{ "name": "VIX恐怖指数", "value": "15.8", "impact": -0.011 }]
+    }
+  },
+  "charts": {
+    "fx_dates": ["11-01","11-05","11-09","11-13","11-17","11-21","11-25","11-29","12-01"],
+    "usdjpy_close": [149.2, 150.1, 149.6, 151.4, 152.0, 151.7, 152.8, 153.1, 153.4],
+    "usdjpy_pos": [0.45, 0.52, 0.48, 0.61, 0.68, 0.64, 0.72, 0.76, 0.78],
+    "btc_dates": ["11-01","11-05","11-09","11-13","11-17","11-21","11-25","11-29","12-01"],
+    "btc_close": [82500, 84100, 83200, 87900, 90400, 89100, 91800, 93500, 94200],
+    "qqq_dates": ["11-01","11-05","11-09","11-13","11-17","11-21","11-25","11-29","12-01"],
+    "qqq_close": [492, 496, 499, 504, 508, 505, 512, 516, 518.4],
+    "qqq_ma200": [472, 473, 474, 476, 477, 478, 480, 481, 482.1]
+  },
+  "history_tail": [
+    { "Date": "2026-11-29", "USDJPY": 153.1, "VIX": 16.2, "USDJPY_Z": 0.35, "QQQ_Above_MA200": 1 },
+    { "Date": "2026-12-01", "USDJPY": 153.4, "VIX": 15.8, "USDJPY_Z": 0.42, "QQQ_Above_MA200": 1 }
+  ],
+  "default_user_config": {
+    "capital_jpy": 3000000, "active_strategy": "v2_hrp", "include_crypto": true,
+    "rebalance_threshold": 0.05, "boost_capital_jpy": 100000, "boost_goal_jpy": 500000,
+    "boost_mode": "BLEND_50_50",
+    "holdings": { "USD/JPY": 1.2, "EUR/USD": 0.0, "GLD": 25, "SPY": 12, "BTC": 0.02, "ETH": 0.2, "SOL": 0.0, "TQQQ": 0.0, "UPRO": 0.0, "SHY": 0.0 }
+  }
+}

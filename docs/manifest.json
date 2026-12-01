@@ -1,0 +1,10 @@
+{
+  "name": "Crossandra Terminal",
+  "short_name": "Crossandra",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "orientation": "portrait",
+  "description": "Crossandra V2 & Boost V1 モバイル運用ターミナル"
+}

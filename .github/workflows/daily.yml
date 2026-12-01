@@ -1,0 +1,42 @@
+name: Crossandra Daily Run & Notify
+
+on:
+  schedule:
+    # 毎日 07:30 JST (= 22:30 UTC) に自動実行・スマホ通知!
+    - cron: '30 22 * * *'
+  workflow_dispatch: # GitHub画面から手動1タップ実行も可能
+
+permissions:
+  contents: write
+
+jobs:
+  daily-signal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Crossandra V2 + Boost V1 & Send Notification
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          CROSSANDRA_APP_URL: ${{ secrets.CROSSANDRA_APP_URL }}
+        run: python daily_job.py
+
+      - name: Commit updated signals & history
+        run: |
+          git config user.name "Crossandra Bot"
+          git config user.email "bot@crossandra.local"
+          git add docs/data/latest.json data/signal_history.csv models/
+          git diff --staged --quiet || git commit -m "chore: daily crossandra update $(date -u +'%Y-%m-%d')"
+          git push

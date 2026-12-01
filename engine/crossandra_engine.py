@@ -1,0 +1,705 @@
+# ==============================================================================
+# Crossandra Engine (V2 + Boost V1 統合本番バックエンド)
+#   - Google Drive不要・ローカル / GitHub Actions で自動動作
+#   - V2 (FX LightGBM + TreeSHAP + GLD/SPY + BTC/ETH 4H + HRP/SIMPLE)
+#   - Boost V1 (米国3倍MA200 + クリプト3強4H 現物1.0x)
+#   - 実保有(data/holdings.json)との差分から「全決済/一部決済/買い増し/ドテン/維持」を厳密判定
+#   - 結果を docs/data/latest.json と data/signal_history.csv へ書き出し
+# ==============================================================================
+
+import os
+import json
+import time
+import random
+import warnings
+from datetime import datetime, timedelta, timezone
+warnings.filterwarnings("ignore")
+
+import joblib
+import requests
+import numpy as np
+import pandas as pd
+import yfinance as yf
+from numpy.lib.stride_tricks import sliding_window_view
+from scipy.cluster.hierarchy import linkage
+from scipy.spatial.distance import squareform
+import lightgbm as lgb
+
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MODEL_PATH = os.path.join(ROOT_DIR, "models", "crossandra_v2_bundle.pkl")
+HOLDINGS_PATH = os.path.join(ROOT_DIR, "data", "holdings.json")
+HISTORY_CSV_PATH = os.path.join(ROOT_DIR, "data", "signal_history.csv")
+WEB_DATA_PATH = os.path.join(ROOT_DIR, "docs", "data", "latest.json")
+
+os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
+os.makedirs(os.path.dirname(HOLDINGS_PATH), exist_ok=True)
+os.makedirs(os.path.dirname(WEB_DATA_PATH), exist_ok=True)
+
+JST = timezone(timedelta(hours=9))
+random.seed(42)
+np.random.seed(42)
+
+POLICY_RATE_SCHEDULES = {
+    "JP": [
+        ("2010-01-01", 0.10), ("2016-02-16", -0.10), ("2024-03-19", 0.05),
+        ("2024-07-31", 0.25), ("2025-01-24", 0.50),
+    ],
+    "EU": [
+        ("2010-01-01", 0.25), ("2012-07-11", 0.00), ("2014-06-11", -0.10),
+        ("2015-12-09", -0.30), ("2016-03-16", -0.40), ("2019-09-18", -0.50),
+        ("2022-07-27", 0.00), ("2022-09-14", 0.75), ("2022-12-21", 2.00),
+        ("2023-03-22", 3.00), ("2023-09-20", 4.00), ("2024-06-12", 3.75),
+        ("2024-10-23", 3.25), ("2025-03-12", 2.50), ("2025-06-11", 2.00),
+    ],
+}
+
+FEATURE_JA_MAP = {
+    "Yield_Curve":       ("米イールドカーブ(10Y-3M)",    lambda v: f"{v*100:+.2f}%"),
+    "Yield_Curve_Chg20": ("イールドカーブ20日変化",      lambda v: f"{v*100:+.2f}%"),
+    "Rate_Diff":         ("政策金利差(キャリー)",        lambda v: f"{v*100:+.2f}%"),
+    "Rate_Diff_Chg20":   ("金利差20日変化",              lambda v: f"{v*100:+.2f}%"),
+    "RealizedVol_20":    ("20日実現ボラ",                lambda v: f"{v*np.sqrt(252)*100:.1f}%"),
+    "Vol_Ratio_20_60":   ("短期/長期ボラ比",             lambda v: f"{v:.2f}x"),
+    "VIX_Z":             ("VIX急騰Zスコア",              lambda v: f"{v:+.2f}σ"),
+    "VIX_Level":         ("VIX恐怖指数",                 lambda v: f"{v:.1f}"),
+    "Spread_Z":          ("金利・DXY比割安/割高",        lambda v: f"{v:+.2f}σ"),
+    "Beta_TNX_Diff":     ("米10年債感応度変化",          lambda v: f"{v:+.3f}"),
+    "Slope_24":          ("24日トレンド傾き",            lambda v: f"{v*100:+.2f}%"),
+    "R2_24":             ("24日直線性R²",                lambda v: f"{v:.2f}"),
+    "Slope_72":          ("72日トレンド傾き",            lambda v: f"{v*100:+.2f}%"),
+    "R2_72":             ("72日直線性R²",                lambda v: f"{v:.2f}"),
+    "Base_Pos":          ("ベース戦略強度",              lambda v: f"{v:+.2f}"),
+}
+
+
+def load_user_config():
+    default_cfg = {
+        "capital_jpy": 3000000, "active_strategy": "v2_hrp", "include_crypto": True,
+        "rebalance_threshold": 0.05, "boost_capital_jpy": 100000, "boost_goal_jpy": 500000,
+        "boost_mode": "BLEND_50_50",
+        "holdings": {k: 0.0 for k in ("USD/JPY", "EUR/USD", "GLD", "SPY", "BTC", "ETH", "SOL", "TQQQ", "UPRO", "SHY")},
+        "avg_cost": {k: 0.0 for k in ("USD/JPY", "EUR/USD", "GLD", "SPY", "BTC", "ETH", "SOL", "TQQQ", "UPRO", "SHY")},
+    }
+    if os.path.exists(HOLDINGS_PATH):
+        with open(HOLDINGS_PATH, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+        for k, v in default_cfg.items():
+            if k not in loaded:
+                loaded[k] = v
+            elif isinstance(v, dict):
+                for sk, sv in v.items():
+                    loaded[k].setdefault(sk, sv)
+        return loaded
+    return default_cfg
+
+
+def build_policy_rate_series(index, country_code, schedules=POLICY_RATE_SCHEDULES):
+    rate = pd.Series(np.nan, index=index, dtype=np.float64)
+    for dt_str, val in schedules[country_code]:
+        rate.loc[index >= dt_str] = val
+    return rate.ffill().bfill()
+
+
+def add_rolling_linear_fast(series, windows=(24, 72)):
+    log_price = np.log(series.clip(lower=1e-8).values.astype(np.float64))
+    n = len(log_price)
+    result = pd.DataFrame(index=series.index)
+    for w in windows:
+        x = np.arange(w, dtype=np.float64)
+        x_c = x - x.mean()
+        denom = np.sum(x_c ** 2)
+        win = sliding_window_view(log_price, w)
+        y_m = win.mean(axis=1, keepdims=True)
+        y_c = win - y_m
+        slope = (y_c @ x_c) / denom
+        y_hat = y_m + slope[:, None] * x_c[None, :]
+        ss_tot = np.sum(y_c ** 2, axis=1)
+        ss_res = np.sum((win - y_hat) ** 2, axis=1)
+        r2 = np.where(ss_tot < 1e-12, 0.0, 1.0 - ss_res / np.maximum(ss_tot, 1e-12))
+        sf, rf = np.full(n, np.nan), np.full(n, np.nan)
+        sf[w - 1:], rf[w - 1:] = slope * w, r2
+        result[f"Slope_{w}"], result[f"R2_{w}"] = sf, rf
+    return result
+
+
+def smooth_positions(raw_pos, ema_alpha=0.25, deadband=0.04, lo=-1.0, hi=1.0):
+    out = np.zeros_like(raw_pos, dtype=np.float64)
+    prev = 0.0
+    for t in range(len(raw_pos)):
+        cand = ema_alpha * raw_pos[t] + (1.0 - ema_alpha) * prev
+        if abs(cand - prev) < deadband:
+            cand = prev
+        out[t] = np.clip(cand, lo, hi)
+        prev = out[t]
+    return out
+
+
+def apply_1d_deadband(arr, deadband=0.06):
+    out = np.zeros_like(arr, dtype=np.float64)
+    cur = 0.0
+    for i, target in enumerate(arr):
+        t = 0.0 if not np.isfinite(target) else float(target)
+        if t < 1e-4 or abs(t - cur) >= deadband:
+            cur = t
+        out[i] = cur
+    return out
+
+
+def download_daily_all(start_date):
+    tickers = ["JPY=X", "EURUSD=X", "GLD", "SPY", "QQQ", "TQQQ", "UPRO", "SHY", "^TNX", "^IRX", "^VIX", "DX-Y.NYB"]
+    raw = yf.download(tickers, start=start_date, auto_adjust=True, progress=False)
+    close_raw = (raw["Close"].copy() if isinstance(raw.columns, pd.MultiIndex) else raw.copy())[tickers]
+    if getattr(close_raw.index, "tz", None) is not None:
+        close_raw.index = close_raw.index.tz_localize(None)
+    last_dates = {t: str(close_raw[t].dropna().index[-1].date()) for t in tickers if len(close_raw[t].dropna()) > 0}
+    df = close_raw.ffill().dropna()
+    return df, last_dates
+
+
+def fetch_crypto_4h_live(symbol_bin, symbol_yf, lookback_days=680):
+    try:
+        url = "https://data-api.binance.vision/api/v3/klines"
+        cur_ms = int((pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=lookback_days)).timestamp() * 1000)
+        end_ms = int(pd.Timestamp.now(tz="UTC").timestamp() * 1000)
+        rows, sess = [], requests.Session()
+        sess.headers.update({"User-Agent": "Mozilla/5.0"})
+        for _ in range(10):
+            if cur_ms >= end_ms:
+                break
+            r = sess.get(url, params={"symbol": symbol_bin, "interval": "4h", "startTime": cur_ms, "limit": 1000}, timeout=12)
+            if r.status_code != 200:
+                raise RuntimeError(f"HTTP {r.status_code}")
+            batch = r.json()
+            if not isinstance(batch, list) or not batch:
+                break
+            rows.extend(batch)
+            last_ms = int(batch[-1][0])
+            if last_ms <= cur_ms or len(batch) < 1000:
+                break
+            cur_ms = last_ms + 4 * 3600 * 1000
+            time.sleep(0.04)
+        if len(rows) < 250:
+            raise RuntimeError("Insufficient bars")
+        df = pd.DataFrame(rows, columns=["ot", "Open", "High", "Low", "Close", "Volume", "ct", "q", "tr", "tb", "tq", "ig"])
+        df.index = pd.to_datetime(df["ot"], unit="ms", utc=True)
+        for col in ("Open", "High", "Low", "Close", "Volume"):
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+        df = df[["Open", "High", "Low", "Close", "Volume"]].dropna()
+        df = df[~df.index.duplicated(keep="last")].sort_index()
+        if len(df) > 1 and (pd.Timestamp.now(tz="UTC") - df.index[-1]) < pd.Timedelta(hours=4):
+            df = df.iloc[:-1]
+        return df, "Binance 4H"
+    except Exception:
+        raw = yf.download(symbol_yf, period=f"{min(lookback_days, 720)}d", interval="1h", auto_adjust=True, progress=False)
+        if isinstance(raw.columns, pd.MultiIndex):
+            raw.columns = raw.columns.get_level_values(0)
+        if raw.index.tz is None:
+            raw.index = raw.index.tz_localize("UTC")
+        df = raw.resample("4h").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna()
+        return df, "yfinance 4H"
+
+
+def build_fx_dataset(df, pair_name, ticker, country_code, carry_sign, schedules=POLICY_RATE_SCHEDULES, window_size=60, target_ann_vol=0.10):
+    target_prc = df[ticker]
+    tnx, irx, vix, dxy = df["^TNX"].shift(1), df["^IRX"].shift(1), df["^VIX"].shift(1), df["DX-Y.NYB"].shift(1)
+    other_rate = build_policy_rate_series(df.index, country_code, schedules).shift(1)
+    rate_diff = (carry_sign * (irx - other_rate) / 100.0).clip(lower=-0.10, upper=0.15)
+    yc = (tnx - irx) / 100.0
+
+    valid_raw = pd.DataFrame({"TARGET": target_prc, "TNX": tnx, "VIX": vix, "DXY": dxy, "RATE": rate_diff, "YC": yc}).dropna()
+    log_mat = np.log(valid_raw[["TARGET", "TNX", "VIX", "DXY"]].clip(lower=1e-6))
+    y_all, X_all = log_mat["TARGET"].values, log_mat[["TNX", "VIX", "DXY"]].values
+    T, K = X_all.shape
+
+    y_win = sliding_window_view(y_all[:-1], window_size)
+    X_win = np.transpose(sliding_window_view(X_all[:-1], window_size, axis=0), (0, 2, 1))
+    X_design = np.concatenate([np.ones((X_win.shape[0], window_size, 1), dtype=np.float64), X_win], axis=2)
+    Xt = np.transpose(X_design, (0, 2, 1))
+    betas = np.linalg.solve(Xt @ X_design + 1e-6 * np.eye(K + 1)[None, :, :], Xt @ y_win[:, :, None]).squeeze(-1)
+    X_cur = np.concatenate([np.ones((T - window_size, 1)), X_all[window_size:]], axis=1)
+    spread = pd.Series(y_all[window_size:] - np.sum(betas * X_cur, axis=1), index=valid_raw.index[window_size:])
+    spread_z = (spread - spread.rolling(window_size).mean()) / spread.rolling(window_size).std().clip(lower=1e-8)
+
+    feat_df = pd.DataFrame(index=spread.index)
+    feat_df["Yield_Curve"], feat_df["Yield_Curve_Chg20"] = valid_raw["YC"], valid_raw["YC"].diff(20)
+    feat_df["Rate_Diff"], feat_df["Rate_Diff_Chg20"] = valid_raw["RATE"], valid_raw["RATE"].diff(20)
+    lr = np.log(valid_raw["TARGET"].clip(lower=1e-8)).diff()
+    rv20, rv60 = lr.rolling(20).std(), lr.rolling(60).std()
+    feat_df["RealizedVol_20"], feat_df["Vol_Ratio_20_60"] = rv20, rv20 / rv60.clip(lower=1e-6)
+    vix_ld = np.log(valid_raw["VIX"].clip(lower=1e-6)).diff()
+    feat_df["VIX_Z"] = (vix_ld - vix_ld.rolling(20).mean()) / vix_ld.rolling(20).std().clip(lower=1e-8)
+    feat_df["VIX_Level"] = valid_raw["VIX"]
+    feat_df["Spread_Z"] = spread_z
+    feat_df["Beta_TNX_Diff"] = pd.Series(betas[:, 1], index=spread.index).diff()
+    feat_df = feat_df.join(add_rolling_linear_fast(valid_raw["TARGET"], windows=(24, 72)), how="inner")
+
+    carry_sig = np.tanh(feat_df["Rate_Diff"] / 0.025)
+    tsmom_24 = np.tanh(feat_df["Slope_24"] / (feat_df["RealizedVol_20"] * np.sqrt(24.0) + 1e-6))
+    tsmom_72 = np.tanh(feat_df["Slope_72"] / (feat_df["RealizedVol_20"] * np.sqrt(72.0) + 1e-6))
+    raw_dir = 0.40 * carry_sig + 0.60 * (0.45 + 0.55 * feat_df["R2_72"].clip(0.0, 1.0)) * (0.50 * tsmom_24 + 0.50 * tsmom_72)
+    vol_scalar = ((target_ann_vol / np.sqrt(252.0)) / feat_df["RealizedVol_20"].clip(lower=0.0025)).clip(0.35, 1.40)
+    crash_brake = (1.0 - 0.35 * (feat_df["Vol_Ratio_20_60"] - 1.30).clip(lower=0.0)).clip(0.35, 1.0) * (1.0 - 0.02 * (feat_df["VIX_Level"] - 28.0).clip(lower=0.0)).clip(0.40, 1.0)
+
+    valid_idx = feat_df.dropna().index
+    feat_df = feat_df.loc[valid_idx]
+    base_pos = smooth_positions(np.clip((raw_dir * vol_scalar * crash_brake).loc[valid_idx].values, -1.0, 1.0), ema_alpha=0.25, deadband=0.04)
+    feat_df["Base_Pos"] = base_pos
+
+    dd = valid_raw.index.to_series().diff().dt.days.shift(-1).fillna(1.0).clip(1.0, 5.0)
+    prc_s, rate_s = valid_raw.loc[valid_idx, "TARGET"], valid_raw.loc[valid_idx, "RATE"]
+
+    def fwd_pnl(h):
+        return (pd.Series(base_pos, index=valid_idx) * ((prc_s.shift(-h) - prc_s) / prc_s + rate_s * (h / 252.0))).values.astype(np.float32)
+
+    return {
+        "pair": pair_name, "dates": valid_idx, "feat_df": feat_df,
+        "features_raw": feat_df.values.astype(np.float32), "feature_names": list(feat_df.columns),
+        "base_pos": base_pos.astype(np.float32), "prices": prc_s.values.astype(np.float32),
+        "rate_diff": rate_s.values.astype(np.float32), "day_deltas": dd.loc[valid_idx].values.astype(np.float32),
+        "vix_z": feat_df["VIX_Z"].values.astype(np.float32), "meta_h5": fwd_pnl(5), "meta_h15": fwd_pnl(15),
+    }
+
+
+def fit_single_pair(pair_data, train_years=5, seeds=(42, 123, 777, 2024, 999)):
+    dates = pair_data["dates"]
+    end_dt = dates[-1]
+    mask = (dates >= end_dt - pd.DateOffset(years=train_years)) & (dates <= end_dt)
+    X_raw = pair_data["features_raw"][mask]
+    mean, std = X_raw.mean(axis=0, keepdims=True), np.maximum(X_raw.std(axis=0, keepdims=True), 1e-6)
+    X_norm = np.clip((X_raw - mean) / std, -5.0, 5.0).astype(np.float32)
+    pnl5, pnl15 = pair_data["meta_h5"][mask], pair_data["meta_h15"][mask]
+
+    def train_clfs(h, pnl_arr):
+        X_s, p_s = X_norm[:-h], pnl_arr[:-h]
+        v = np.isfinite(p_s)
+        X_s, y_s = X_s[v], (p_s[v] > 0.0).astype(np.int32)
+        models, tr_ps = [], []
+        for s in seeds:
+            clf = lgb.LGBMClassifier(
+                n_estimators=120, learning_rate=0.03, max_depth=3, num_leaves=7,
+                min_child_samples=60, subsample=0.8, subsample_freq=1, colsample_bytree=0.7,
+                reg_alpha=1.0, reg_lambda=15.0, random_state=s, verbose=-1
+            )
+            clf.fit(X_s, y_s)
+            models.append(clf)
+            tr_ps.append(clf.predict_proba(X_s)[:, 1])
+        p_tr = np.mean(tr_ps, axis=0)
+        return models, float(np.mean(p_tr)), max(float(np.std(p_tr)), 0.05)
+
+    m5, p5m, p5s = train_clfs(5, pnl5)
+    m15, p15m, p15s = train_clfs(15, pnl15)
+    X5, p5 = X_norm[:-5], pnl5[:-5]
+    v5 = np.isfinite(p5)
+    q10 = lgb.LGBMRegressor(
+        objective="quantile", alpha=0.10, n_estimators=100, learning_rate=0.03,
+        max_depth=3, num_leaves=7, min_child_samples=60, subsample=0.8,
+        colsample_bytree=0.7, reg_lambda=15.0, random_state=42, verbose=-1
+    )
+    q10.fit(X5[v5], p5[v5])
+    q_tr = q10.predict(X5[v5])
+    return {
+        "pair": pair_data["pair"], "train_start": str(dates[mask][0].date()), "train_end": str(dates[mask][-1].date()),
+        "feature_names": pair_data["feature_names"], "mean": mean, "std": std,
+        "models_h5": m5, "p5_stats": (p5m, p5s), "models_h15": m15, "p15_stats": (p15m, p15s),
+        "q10_reg": q10, "q10_stats": (float(np.mean(q_tr)), max(float(np.std(q_tr)), 1e-4)),
+    }
+
+
+def train_and_save_fx_bundle(train_years=5):
+    start_fetch = (datetime.now() - timedelta(days=(train_years + 2) * 365)).strftime("%Y-%m-%d")
+    df, _ = download_daily_all(start_fetch)
+    bundle = {
+        "model_name": "Crossandra_V2", "version": "2.1.0",
+        "saved_at": datetime.now(JST).strftime("%Y-%m-%d %H:%M JST"),
+        "policy_rate_schedules": POLICY_RATE_SCHEDULES,
+        "fx_bundles": {
+            "USD/JPY": fit_single_pair(build_fx_dataset(df, "USD/JPY", "JPY=X", "JP", +1), train_years),
+            "EUR/USD": fit_single_pair(build_fx_dataset(df, "EUR/USD", "EURUSD=X", "EU", -1), train_years),
+        },
+    }
+    joblib.dump(bundle, MODEL_PATH, compress=3)
+    print(f"[Model Saved] {MODEL_PATH}")
+    return bundle
+
+
+def predict_fx_and_shap(pair_data, pair_bundle, use_tail_brake=True):
+    X_norm = np.clip((pair_data["features_raw"] - pair_bundle["mean"]) / pair_bundle["std"], -5.0, 5.0).astype(np.float32)
+    p5 = np.mean([m.predict_proba(X_norm)[:, 1] for m in pair_bundle["models_h5"]], axis=0)
+    p15 = np.mean([m.predict_proba(X_norm)[:, 1] for m in pair_bundle["models_h15"]], axis=0)
+    z5 = (p5 - pair_bundle["p5_stats"][0]) / pair_bundle["p5_stats"][1]
+    z15 = (p15 - pair_bundle["p15_stats"][0]) / pair_bundle["p15_stats"][1]
+    p_mh, z_mh = 0.5 * p5 + 0.5 * p15, 0.5 * z5 + 0.5 * z15
+    q10_z = (pair_bundle["q10_reg"].predict(X_norm) - pair_bundle["q10_stats"][0]) / pair_bundle["q10_stats"][1]
+    tb = np.clip(1.0 + 0.25 * np.minimum(q10_z + 0.50, 0.0), 0.40, 1.0) if use_tail_brake else np.ones_like(z_mh)
+    mult = smooth_positions(np.clip(np.where(z_mh >= 0.0, 0.90 + 0.45 * z_mh, 0.90 + 0.65 * z_mh) * tb, 0.0, 1.35), ema_alpha=0.25, deadband=0.04, lo=0.0, hi=1.35)
+    pos = np.clip(pair_data["base_pos"] * mult, -1.0, 1.0)
+
+    prices, rd, dd, vz = pair_data["prices"].astype(np.float64), pair_data["rate_diff"].astype(np.float64), pair_data["day_deltas"].astype(np.float64), pair_data["vix_z"].astype(np.float64)
+    n = len(prices) - 1
+    pu = pos[:n]
+    pp = np.concatenate([[0.0], pu[:-1]])
+    ret = pu * ((prices[1:] - prices[:-1]) / prices[:-1]) + pu * (rd[:n] / 365.0) * dd[:n] - np.abs(pu) * (0.002 / 365.0) * dd[:n] - np.abs(pu - pp) * 0.00015 * (1.0 + 0.5 * np.clip(vz[:n], 0.0, 4.0))
+
+    # TreeSHAP 要因分解 (最新日)
+    X_last = X_norm[-1:]
+    f_names = pair_bundle["feature_names"]
+    nf = len(f_names)
+    c5 = np.mean([np.asarray(m.booster_.predict(X_last, pred_contrib=True), dtype=np.float64).reshape(-1)[:nf] for m in pair_bundle["models_h5"]], axis=0)
+    c15 = np.mean([np.asarray(m.booster_.predict(X_last, pred_contrib=True), dtype=np.float64).reshape(-1)[:nf] for m in pair_bundle["models_h15"]], axis=0)
+    contrib = 0.5 * c5 + 0.5 * c15
+    raw_row = pair_data["feat_df"].iloc[-1]
+    order = np.argsort(contrib)[::-1]
+    bull_factors, bear_factors = [], []
+    for idx_i in order:
+        if contrib[idx_i] > 0.002 and len(bull_factors) < 3:
+            ja, fn = FEATURE_JA_MAP.get(f_names[idx_i], (f_names[idx_i], lambda v: f"{v:.3f}"))
+            bull_factors.append({"name": ja, "value": fn(float(raw_row[f_names[idx_i]])), "impact": round(float(contrib[idx_i]), 4)})
+    for idx_i in order[::-1]:
+        if contrib[idx_i] < -0.002 and len(bear_factors) < 3:
+            ja, fn = FEATURE_JA_MAP.get(f_names[idx_i], (f_names[idx_i], lambda v: f"{v:.3f}"))
+            bear_factors.append({"name": ja, "value": fn(float(raw_row[f_names[idx_i]])), "impact": round(float(contrib[idx_i]), 4)})
+
+    idx_all = pair_data["dates"]
+    return {
+        "ret": pd.Series(ret, index=idx_all[1:]), "pos": pd.Series(pos, index=idx_all),
+        "base_pos": pd.Series(pair_data["base_pos"], index=idx_all), "mult": pd.Series(mult, index=idx_all),
+        "z_mh": pd.Series(z_mh, index=idx_all), "p_mh": pd.Series(p_mh, index=idx_all),
+        "tail_brake": pd.Series(tb, index=idx_all),
+        "shap": {"bull": bull_factors, "bear": bear_factors},
+    }
+
+
+def build_etf_sleeve(df, ticker, core_weight=0.45, use_vix_brake=False):
+    prc = df[ticker].astype(np.float64)
+    vix = df["^VIX"].shift(1).ffill()
+    lr = np.log(prc / prc.shift(1))
+    vr = lr.rolling(20).std() / lr.rolling(60).std().clip(lower=1e-6)
+    ma50, ma150 = prc.rolling(50).mean(), prc.rolling(150).mean()
+    tsig = 0.5 * (prc > ma50).astype(float) + 0.5 * (prc > ma150).astype(float)
+    vb = (1.0 - 0.35 * (vr - 1.35).clip(lower=0.0)).clip(0.30, 1.0)
+    xb = (1.0 - 0.02 * (vix - 28.0).clip(lower=0.0)).clip(0.35, 1.0) if use_vix_brake else pd.Series(1.0, index=df.index)
+    raw = np.where(tsig == 0.0, np.minimum((core_weight + (1.0 - core_weight) * tsig) * vb * xb, 0.15), (core_weight + (1.0 - core_weight) * tsig) * vb * xb)
+    valid = pd.Series(raw, index=df.index).dropna()
+    pos = pd.Series(smooth_positions(valid.values, ema_alpha=0.20, deadband=0.05, lo=0.0, hi=1.0), index=valid.index)
+    ret = (pos.shift(1) * prc.pct_change().reindex(pos.index) - pos.diff().abs().shift(1) * 0.0003).dropna()
+    p_now = float(prc.iloc[-1])
+    return {
+        "ret": ret, "pos": pos, "price": p_now,
+        "ma50": float(ma50.iloc[-1]), "ma150": float(ma150.iloc[-1]),
+        "dist_ma50_pct": round((float(ma50.iloc[-1]) / p_now - 1.0) * 100.0, 2),
+        "dist_ma150_pct": round((float(ma150.iloc[-1]) / p_now - 1.0) * 100.0, 2),
+    }
+
+
+def compute_crypto_4h(df_4h, target_vol=0.35):
+    c, h, l = df_4h["Close"].astype(np.float64), df_4h["High"].astype(np.float64), df_4h["Low"].astype(np.float64)
+    vol42 = np.log(c / c.shift(1)).rolling(42).std() * np.sqrt(6 * 365)
+    hh42, ll21 = h.shift(1).rolling(42).max().values, l.shift(1).rolling(21).min().values
+    hh84, ll42 = h.shift(1).rolling(84).max().values, l.shift(1).rolling(42).min().values
+    cv, st1, st2 = c.values, np.zeros(len(c)), np.zeros(len(c))
+    s1 = s2 = 0.0
+    for i in range(1, len(c)):
+        if np.isfinite(hh42[i]) and np.isfinite(ll21[i]):
+            if cv[i] > hh42[i]: s1 = 1.0
+            elif cv[i] < ll21[i]: s1 = 0.0
+        if np.isfinite(hh84[i]) and np.isfinite(ll42[i]):
+            if cv[i] > hh84[i]: s2 = 1.0
+            elif cv[i] < ll42[i]: s2 = 0.0
+        st1[i], st2[i] = s1, s2
+
+    ema = (
+        0.30 * (c.ewm(span=18, adjust=False).mean() > c.ewm(span=54, adjust=False).mean()).astype(float).values
+        + 0.40 * (c.ewm(span=36, adjust=False).mean() > c.ewm(span=120, adjust=False).mean()).astype(float).values
+        + 0.30 * (c.ewm(span=72, adjust=False).mean() > c.ewm(span=240, adjust=False).mean()).astype(float).values
+    )
+    raw_sig = 0.50 * (0.5 * st1 + 0.5 * st2) + 0.50 * ema
+    vol_sc = np.clip(target_vol / np.maximum(vol42.values, 0.18), 0.25, 1.0)
+    pos_vol = pd.Series(apply_1d_deadband(raw_sig * vol_sc, deadband=0.06), index=df_4h.index)
+    net_4h = (pos_vol.shift(1).fillna(0.0) * c.pct_change() - pos_vol.diff().abs().shift(1).fillna(0.0) * 0.0010).dropna()
+    daily_eq = (1.0 + net_4h).resample("1D").prod().cumprod()
+    daily_eq.index = daily_eq.index.tz_localize(None)
+
+    p_now = float(c.iloc[-1])
+    b7, s35 = float(h.iloc[-42:].max()), float(l.iloc[-21:].min())
+    return {
+        "df_4h": df_4h, "pos_vol": pos_vol, "daily_eq": daily_eq,
+        "raw_sig_now": float(raw_sig[-1]), "pos_vol_now": float(pos_vol.iloc[-1]),
+        "price_usd": p_now, "last_bar_jst": df_4h.index[-1].tz_convert(JST).strftime("%m/%d %H:%M JST"),
+        "buy_7d": b7, "stop_3_5d": s35,
+        "dist_buy_pct": round((b7 / p_now - 1.0) * 100.0, 2),
+        "dist_stop_pct": round((s35 / p_now - 1.0) * 100.0, 2),
+        "don_state": f"7d={'ON' if st1[-1]>0 else 'OFF'}/14d={'ON' if st2[-1]>0 else 'OFF'}",
+    }
+
+
+def hrp_weights(ret_win, max_caps=None):
+    cov = ret_win.cov()
+    corr = ret_win.corr().fillna(0.0).clip(-1.0, 1.0)
+    dist = np.sqrt(np.clip(0.5 * (1.0 - corr.values), 0.0, 1.0))
+    np.fill_diagonal(dist, 0.0)
+    link = linkage(squareform(dist, checks=False), method="single").astype(int)
+    sort_ix = pd.Series([link[-1, 0], link[-1, 1]])
+    num_items = link[-1, 3]
+    while sort_ix.max() >= num_items:
+        sort_ix.index = range(0, sort_ix.shape[0] * 2, 2)
+        df0 = sort_ix[sort_ix >= num_items]
+        i, j = df0.index, df0.values - num_items
+        sort_ix[i] = link[j, 0]
+        sort_ix = pd.concat([sort_ix, pd.Series(link[j, 1], index=i + 1)]).sort_index()
+        sort_ix.index = range(sort_ix.shape[0])
+    sort_ix = sort_ix.tolist()
+    w = pd.Series(1.0, index=sort_ix, dtype=np.float64)
+    clusters = [sort_ix]
+    while clusters:
+        clusters = [c[s:e] for c in clusters for s, e in ((0, len(c) // 2), (len(c) // 2, len(c))) if len(c) > 1]
+        for i in range(0, len(clusters), 2):
+            c0, c1 = clusters[i], clusters[i + 1]
+            def cvar(items):
+                sub = cov.iloc[items, items]
+                ivp = 1.0 / np.maximum(np.diag(sub), 1e-10)
+                ivp /= ivp.sum()
+                return float(ivp @ sub.values @ ivp)
+            v0, v1 = cvar(c0), cvar(c1)
+            alpha = 1.0 - v0 / max(v0 + v1, 1e-12)
+            w[c0] *= alpha; w[c1] *= (1.0 - alpha)
+    out = pd.Series(w.values, index=ret_win.columns[w.index]).reindex(ret_win.columns)
+    if max_caps:
+        for col, cap in max_caps.items():
+            if col in out.index:
+                out[col] = min(out[col], cap)
+    return out / out.sum()
+
+
+def calc_vol_lev(s, target_vol=0.08, lookback=60, min_lev=0.1, max_lev=2.5):
+    rv = s.rolling(lookback, min_periods=20).std() * np.sqrt(252.0)
+    fb = float(s.iloc[:60].std() * np.sqrt(252.0)) if len(s) >= 60 else target_vol
+    return (target_vol / rv.fillna(max(fb, 0.02)).clip(lower=0.015)).clip(min_lev, max_lev)
+
+
+def classify_trade_action(cur_w, tgt_w, threshold=0.05):
+    """実保有比率 vs 推奨比率から明確な『決済/ドテン/買い増し/維持』を判定"""
+    diff = tgt_w - cur_w
+    if abs(cur_w) > 0.01 and abs(tgt_w) < 0.01:
+        return "CLOSE_ALL", "全決済 (撤退)"
+    if cur_w * tgt_w < -0.0005:
+        return "REVERSE", "ドテン決済＆反転"
+    if abs(diff) < threshold:
+        return "HOLD", "維持 (放置OK)"
+    if cur_w == 0.0:
+        return ("OPEN_LONG", "新規買い") if tgt_w > 0 else ("OPEN_SHORT", "新規売り")
+    if abs(tgt_w) < abs(cur_w):
+        return "TRIM", "一部決済 (縮小)"
+    return "ADD", "買い増し (拡大)" if tgt_w > 0 else "売り増し (拡大)"
+
+
+def run_daily_pipeline():
+    if not os.path.exists(MODEL_PATH):
+        bundle = train_and_save_fx_bundle(train_years=5)
+    else:
+        bundle = joblib.load(MODEL_PATH)
+
+    cfg = load_user_config()
+    now_jst = datetime.now(JST)
+    start_fetch = (datetime.now() - timedelta(days=900)).strftime("%Y-%m-%d")
+    df_live, last_dates = download_daily_all(start_fetch)
+    schedules = bundle["policy_rate_schedules"]
+
+    jpy_data = build_fx_dataset(df_live, "USD/JPY", "JPY=X", "JP", +1, schedules)
+    eur_data = build_fx_dataset(df_live, "EUR/USD", "EURUSD=X", "EU", -1, schedules)
+    jpy_hrp = predict_fx_and_shap(jpy_data, bundle["fx_bundles"]["USD/JPY"], use_tail_brake=True)
+    eur_hrp = predict_fx_and_shap(eur_data, bundle["fx_bundles"]["EUR/USD"], use_tail_brake=True)
+    jpy_sim = predict_fx_and_shap(jpy_data, bundle["fx_bundles"]["USD/JPY"], use_tail_brake=False)
+    eur_sim = predict_fx_and_shap(eur_data, bundle["fx_bundles"]["EUR/USD"], use_tail_brake=False)
+
+    gld_sl = build_etf_sleeve(df_live, "GLD", core_weight=0.45, use_vix_brake=False)
+    spy_sl = build_etf_sleeve(df_live, "SPY", core_weight=0.50, use_vix_brake=True)
+
+    df_btc, src_c = fetch_crypto_4h_live("BTCUSDT", "BTC-USD", 680)
+    df_eth, _ = fetch_crypto_4h_live("ETHUSDT", "ETH-USD", 680)
+    df_sol, _ = fetch_crypto_4h_live("SOLUSDT", "SOL-USD", 240)
+    btc_4h = compute_crypto_4h(df_btc)
+    eth_4h = compute_crypto_4h(df_eth)
+    sol_4h = compute_crypto_4h(df_sol)
+
+    # V2 スリーブ計算 (HRP & SIMPLE 両方を事前計算してUIで即切替!)
+    def build_v2_alloc(j_pred, e_pred, mode_str, inc_crypto):
+        idx_b = j_pred["ret"].index.intersection(e_pred["ret"].index).intersection(gld_sl["ret"].index).intersection(spy_sl["ret"].index)
+        r_b = btc_4h["daily_eq"].reindex(idx_b, method="ffill").dropna().pct_change().dropna()
+        r_e = eth_4h["daily_eq"].reindex(idx_b, method="ffill").dropna().pct_change().dropna()
+        idx = idx_b.intersection(r_b.index).intersection(r_e.index) if inc_crypto else idx_b
+        r_crp = (0.65 * r_b.reindex(idx).fillna(0.0) + 0.35 * r_e.reindex(idx).fillna(0.0)) if inc_crypto else pd.Series(0.0, index=idx)
+        r_fx = 0.85 * j_pred["ret"].reindex(idx) + 0.15 * e_pred["ret"].reindex(idx)
+
+        lf = calc_vol_lev(r_fx, 0.08, max_lev=2.5)
+        lg = calc_vol_lev(gld_sl["ret"].reindex(idx), 0.08, max_lev=1.2)
+        ls = calc_vol_lev(spy_sl["ret"].reindex(idx), 0.08, max_lev=1.2)
+        lc = calc_vol_lev(r_crp, 0.08, min_lev=0.10, max_lev=0.60) if inc_crypto else pd.Series(0.0, index=idx)
+
+        cols = ["FX", "GLD", "SPY", "CRYPTO"] if inc_crypto else ["FX", "GLD", "SPY"]
+        sl_df = pd.DataFrame({
+            "FX": r_fx * lf.shift(1).bfill(), "GLD": gld_sl["ret"].reindex(idx) * lg.shift(1).bfill(),
+            "SPY": spy_sl["ret"].reindex(idx) * ls.shift(1).bfill(), "CRYPTO": r_crp * lc.shift(1).bfill(),
+        }, index=idx)[cols]
+        w_l = hrp_weights(sl_df.iloc[-126:], {"CRYPTO": 0.18} if inc_crypto else None) if mode_str == "HRP" else pd.Series(
+            {"FX": 0.35, "GLD": 0.25, "SPY": 0.25, "CRYPTO": 0.15} if inc_crypto else {"FX": 0.40, "GLD": 0.30, "SPY": 0.30}
+        )
+        pl = float(calc_vol_lev((sl_df * w_l).sum(axis=1), 0.12, min_lev=0.4, max_lev=3.5).iloc[-1])
+
+        raw_spot = {
+            "GLD": float(gld_sl["pos"].iloc[-1]) * float(lg.iloc[-1]) * float(w_l["GLD"]) * pl,
+            "SPY": float(spy_sl["pos"].iloc[-1]) * float(ls.iloc[-1]) * float(w_l["SPY"]) * pl,
+        }
+        if inc_crypto:
+            cm = float(lc.iloc[-1]) * float(w_l["CRYPTO"]) * pl
+            raw_spot["BTC"] = 0.65 * btc_4h["pos_vol_now"] * cm
+            raw_spot["ETH"] = 0.35 * eth_4h["pos_vol_now"] * cm
+        else:
+            raw_spot["BTC"] = 0.0
+            raw_spot["ETH"] = 0.0
+
+        sp_sc = min(1.0, 1.0 / max(sum(abs(v) for v in raw_spot.values()), 1e-6))
+        alloc = {k: round(v * sp_sc, 4) for k, v in raw_spot.items()}
+        pj, pe = float(j_pred["pos"].iloc[-1]), float(e_pred["pos"].iloc[-1])
+        fm = float(lf.iloc[-1]) * float(w_l["FX"]) * pl
+        fs = min(1.0, 1.50 / max((0.85 * abs(pj) + 0.15 * abs(pe)) * fm, 1e-6))
+        alloc["USD/JPY"] = round(0.85 * pj * fm * fs, 4)
+        alloc["EUR/USD"] = round(0.15 * pe * fm * fs, 4)
+        return alloc, {k: round(float(v), 4) for k, v in w_l.items()}
+
+    alloc_v2_hrp, w_hrp_map = build_v2_alloc(jpy_hrp, eur_hrp, "HRP", True)
+    alloc_v2_hrp_3a, _ = build_v2_alloc(jpy_hrp, eur_hrp, "HRP", False)
+    alloc_v2_sim, w_sim_map = build_v2_alloc(jpy_sim, eur_sim, "SIMPLE", True)
+
+    # Boost V1 計算 (米国3倍MA200 + クリプト3強4H 現物1.0x)
+    qqq_s = df_live["QQQ"].astype(np.float64)
+    qqq_ma200 = qqq_s.rolling(200).mean()
+    qqq_now, ma200_now = float(qqq_s.iloc[-1]), float(qqq_ma200.iloc[-1])
+    us3x_on = qqq_now > ma200_now
+
+    def build_boost_alloc(bmode):
+        wu = 1.0 if bmode == "US3X_ONLY" else (0.0 if bmode == "CRYPTO_ONLY" else 0.50)
+        wc = 1.0 - wu
+        a = {"TQQQ": 0.0, "UPRO": 0.0, "BTC": 0.0, "ETH": 0.0, "SOL": 0.0, "SHY": 0.0}
+        if wu > 0:
+            if us3x_on:
+                a["TQQQ"] = round(wu * 0.50, 4)
+                a["UPRO"] = round(wu * 0.50, 4)
+            else:
+                a["SHY"] += wu
+        if wc > 0:
+            used = 0.0
+            for nm, cw, res_c in (("BTC", 0.40, btc_4h), ("ETH", 0.30, eth_4h), ("SOL", 0.30, sol_4h)):
+                val = wc * cw * res_c["raw_sig_now"]
+                a[nm] = round(val, 4)
+                used += val
+            a["SHY"] = round(a["SHY"] + max(0.0, wc - used), 4)
+        return a
+
+    usdjpy = float(df_live["JPY=X"].iloc[-1])
+    eurusd = float(df_live["EURUSD=X"].iloc[-1])
+    prices = {
+        "USD/JPY": {"usd": round(usdjpy, 3), "jpy_unit": round(usdjpy * 10000.0, 2), "unit": "万通貨"},
+        "EUR/USD": {"usd": round(eurusd, 4), "jpy_unit": round(eurusd * usdjpy * 10000.0, 2), "unit": "万通貨"},
+        "GLD":     {"usd": round(gld_sl["price"], 2), "jpy_unit": round(gld_sl["price"] * usdjpy, 1), "unit": "株"},
+        "SPY":     {"usd": round(spy_sl["price"], 2), "jpy_unit": round(spy_sl["price"] * usdjpy, 1), "unit": "株"},
+        "TQQQ":    {"usd": round(float(df_live["TQQQ"].iloc[-1]), 2), "jpy_unit": round(float(df_live["TQQQ"].iloc[-1]) * usdjpy, 1), "unit": "株"},
+        "UPRO":    {"usd": round(float(df_live["UPRO"].iloc[-1]), 2), "jpy_unit": round(float(df_live["UPRO"].iloc[-1]) * usdjpy, 1), "unit": "株"},
+        "SHY":     {"usd": round(float(df_live["SHY"].iloc[-1]), 2), "jpy_unit": round(float(df_live["SHY"].iloc[-1]) * usdjpy, 1), "unit": "株"},
+        "BTC":     {"usd": round(btc_4h["price_usd"], 1), "jpy_unit": round(btc_4h["price_usd"] * usdjpy, 0), "unit": "BTC"},
+        "ETH":     {"usd": round(eth_4h["price_usd"], 2), "jpy_unit": round(eth_4h["price_usd"] * usdjpy, 0), "unit": "ETH"},
+        "SOL":     {"usd": round(sol_4h["price_usd"], 2), "jpy_unit": round(sol_4h["price_usd"] * usdjpy, 0), "unit": "SOL"},
+    }
+
+    # リスク状態判定
+    vix_now = float(df_live["^VIX"].iloc[-1])
+    tnx_now, irx_now = float(df_live["^TNX"].iloc[-1]), float(df_live["^IRX"].iloc[-1])
+    jpy_vr = float(jpy_data["feat_df"]["Vol_Ratio_20_60"].iloc[-1])
+    jpy_z = float(jpy_hrp["z_mh"].iloc[-1])
+    jpy_tb = float(jpy_hrp["tail_brake"].iloc[-1])
+
+    if vix_now >= 28.0 or jpy_tb < 0.75 or jpy_vr >= 1.50:
+        risk_state = {"level": "danger", "label": "警戒モード", "detail": "テールブレーキ／ボラ警戒発動中"}
+    elif vix_now >= 20.0 or jpy_z < -0.5 or jpy_vr >= 1.25:
+        risk_state = {"level": "warn", "label": "やや警戒", "detail": "FX確信度低下・控えめ運用中"}
+    else:
+        risk_state = {"level": "ok", "label": "通常モード", "detail": "全エンジン正常稼働中"}
+
+    # チャート用軽量時系列データ (スマホでヌルヌル描画!)
+    tail90_fx = jpy_hrp["pos"].iloc[-90:]
+    jpy90 = df_live["JPY=X"].reindex(tail90_fx.index).ffill()
+    btc90 = btc_4h["df_4h"]["Close"].resample("1D").last().dropna().iloc[-90:]
+    qqq120 = qqq_s.iloc[-120:]
+    ma120 = qqq_ma200.iloc[-120:]
+
+    # 過去履歴ログ読み込み (デモ推移チャート用)
+    hist_row = {
+        "Date": str(df_live.index[-1].date()), "Run_JST": now_jst.strftime("%Y-%m-%d %H:%M"),
+        "USDJPY": round(usdjpy, 3), "VIX": round(vix_now, 2), "USDJPY_Z": round(jpy_z, 3),
+        "QQQ_Above_MA200": int(us3x_on), "BTC_USD": round(btc_4h["price_usd"], 1),
+        "W_USDJPY": alloc_v2_hrp["USD/JPY"], "W_GLD": alloc_v2_hrp["GLD"],
+        "W_SPY": alloc_v2_hrp["SPY"], "W_BTC": alloc_v2_hrp["BTC"], "W_ETH": alloc_v2_hrp["ETH"],
+    }
+    new_df = pd.DataFrame([hist_row])
+    if os.path.exists(HISTORY_CSV_PATH):
+        old_df = pd.read_csv(HISTORY_CSV_PATH)
+        hist_df = pd.concat([old_df[old_df["Date"] != hist_row["Date"]], new_df], ignore_index=True).tail(365)
+    else:
+        hist_df = new_df
+    hist_df.to_csv(HISTORY_CSV_PATH, index=False)
+
+    payload = {
+        "generated_at_jst": now_jst.strftime("%Y-%m-%d %H:%M JST"),
+        "market_date": str(df_live.index[-1].date()),
+        "model_saved_at": bundle["saved_at"],
+        "risk_state": risk_state,
+        "macro": {
+            "usdjpy": round(usdjpy, 2), "eurusd": round(eurusd, 4),
+            "tnx": round(tnx_now, 2), "irx": round(irx_now, 2),
+            "yield_curve": round(tnx_now - irx_now, 2), "vix": round(vix_now, 1),
+            "jpy_vol_ratio": round(jpy_vr, 2), "jpy_z": round(jpy_z, 2),
+            "jpy_p_mh": round(float(jpy_hrp["p_mh"].iloc[-1]) * 100.0, 1),
+            "jpy_tail_brake": round(jpy_tb, 2), "jpy_mult": round(float(jpy_hrp["mult"].iloc[-1]), 2),
+            "qqq_price": round(qqq_now, 2), "qqq_ma200": round(ma200_now, 2),
+            "qqq_dist_pct": round((qqq_now / ma200_now - 1.0) * 100.0, 2),
+            "us3x_on": us3x_on,
+        },
+        "last_dates": last_dates,
+        "prices": prices,
+        "strategies": {
+            "v2_hrp":        {"name": "Crossandra V2 (HRP 守備)",    "alloc": alloc_v2_hrp,    "risk_weights": w_hrp_map, "mode": "V2"},
+            "v2_hrp_3a":     {"name": "Crossandra V2 (3資産 BTC無)", "alloc": alloc_v2_hrp_3a, "risk_weights": w_hrp_map, "mode": "V2"},
+            "v2_simple":     {"name": "Crossandra V2 (SIMPLE 攻め)", "alloc": alloc_v2_sim,    "risk_weights": w_sim_map, "mode": "V2"},
+            "boost_blend":   {"name": "Boost V1 (米国3x50+暗号50)",  "alloc": build_boost_alloc("BLEND_50_50"), "mode": "BOOST"},
+            "boost_us3x":    {"name": "Boost V1 (米国3倍MA200のみ)", "alloc": build_boost_alloc("US3X_ONLY"),   "mode": "BOOST"},
+            "boost_crypto":  {"name": "Boost V1 (暗号3強4Hのみ)",    "alloc": build_boost_alloc("CRYPTO_ONLY"), "mode": "BOOST"},
+        },
+        "triggers": {
+            "GLD": {"ma50": round(gld_sl["ma50"], 2), "ma150": round(gld_sl["ma150"], 2), "dist_ma50": gld_sl["dist_ma50_pct"], "dist_ma150": gld_sl["dist_ma150_pct"]},
+            "SPY": {"ma50": round(spy_sl["ma50"], 2), "ma150": round(spy_sl["ma150"], 2), "dist_ma50": spy_sl["dist_ma50_pct"], "dist_ma150": spy_sl["dist_ma150_pct"]},
+            "QQQ": {"ma200": round(ma200_now, 2), "dist_ma200": round((ma200_now / qqq_now - 1.0) * 100.0, 2), "risk_on": us3x_on},
+            "BTC": {"bar_jst": btc_4h["last_bar_jst"], "don": btc_4h["don_state"], "sig_pct": round(btc_4h["raw_sig_now"] * 100), "buy_7d": round(btc_4h["buy_7d"], 0), "stop_3_5d": round(btc_4h["stop_3_5d"], 0), "dist_buy": btc_4h["dist_buy_pct"], "dist_stop": btc_4h["dist_stop_pct"]},
+            "ETH": {"bar_jst": eth_4h["last_bar_jst"], "don": eth_4h["don_state"], "sig_pct": round(eth_4h["raw_sig_now"] * 100), "buy_7d": round(eth_4h["buy_7d"], 1), "stop_3_5d": round(eth_4h["stop_3_5d"], 1), "dist_buy": eth_4h["dist_buy_pct"], "dist_stop": eth_4h["dist_stop_pct"]},
+            "SOL": {"bar_jst": sol_4h["last_bar_jst"], "don": sol_4h["don_state"], "sig_pct": round(sol_4h["raw_sig_now"] * 100), "buy_7d": round(sol_4h["buy_7d"], 2), "stop_3_5d": round(sol_4h["stop_3_5d"], 2), "dist_buy": sol_4h["dist_buy_pct"], "dist_stop": sol_4h["dist_stop_pct"]},
+        },
+        "shap": {
+            "USD/JPY": jpy_hrp["shap"],
+            "EUR/USD": eur_hrp["shap"],
+        },
+        "charts": {
+            "fx_dates": [str(d.date()) for d in tail90_fx.index],
+            "usdjpy_close": [round(float(v), 2) for v in jpy90.values],
+            "usdjpy_pos": [round(float(v), 3) for v in tail90_fx.values],
+            "btc_dates": [str(d.date()) for d in btc90.index],
+            "btc_close": [round(float(v), 1) for v in btc90.values],
+            "qqq_dates": [str(d.date()) for d in qqq120.index],
+            "qqq_close": [round(float(v), 2) for v in qqq120.values],
+            "qqq_ma200": [round(float(v), 2) for v in ma120.values],
+        },
+        "history_tail": hist_df.tail(20).to_dict(orient="records"),
+        "default_user_config": cfg,
+    }
+
+    with open(WEB_DATA_PATH, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    print(f"[Web Data Updated] {WEB_DATA_PATH}")
+    return payload, cfg
