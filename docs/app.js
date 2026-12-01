@@ -77,6 +77,7 @@ let ACTIVE_HOLD_SUB = "positions";
 let ACTIVE_TRADE_FILTER = "ALL";
 let ACTIVE_CHART1 = "usdjpy";
 let ACTIVE_SHAP_PAIR = "USD/JPY";
+let ACTIVE_PERF_PERIOD = "r1m";
 let PENDING_EXEC = null;
 
 function fmtYen(v, signed = false) {
@@ -941,7 +942,88 @@ function renderStressTest(items, cap) {
 }
 
 // ==================== Tab 3: Analytics ====================
+function renderMarketAnalytics() {
+  const an = DATA.analytics;
+  const perfEl = document.getElementById("assetPerfList");
+  const battleTableEl = document.getElementById("stratBattleTable");
+  const featEl = document.getElementById("fxFeaturesGrid");
+
+  if (!an) {
+    perfEl.innerHTML = `<div class="card-meta">GitHub Actions (Crossandra Daily Run) を1回実行すると、全11銘柄の騰落率ランキングが表示されます</div>`;
+    battleTableEl.innerHTML = `<div class="card-meta">GitHub Actions 実行後に直近1年の戦略パフォーマンス比較グラフが表示されます</div>`;
+    featEl.innerHTML = `<div class="card-meta">GitHub Actions 実行後にAIの15特徴量データが表示されます</div>`;
+    return;
+  }
+
+  // 1. Asset Performance Ranking (Sorted by selected period descending)
+  const list = (an.asset_performance || []).slice().sort((a, b) => (b[ACTIVE_PERF_PERIOD] || 0) - (a[ACTIVE_PERF_PERIOD] || 0));
+  const maxAbs = Math.max(1, ...list.map((r) => Math.abs(r[ACTIVE_PERF_PERIOD] || 0)));
+  perfEl.innerHTML = list.map((r, i) => {
+    const val = Number(r[ACTIVE_PERF_PERIOD] || 0);
+    const up = val >= 0;
+    const barW = Math.min(100, (Math.abs(val) / maxAbs) * 100);
+    return `
+      <div class="perf-row">
+        <div class="perf-row-top">
+          <span><strong>#${i + 1} ${r.asset}</strong> <span class="acct-tag">${ACCOUNT_MAP[r.asset] || "指数"}</span></span>
+          <span class="mono ${up ? "accent-green" : "accent-red"}"><strong>${up ? "+" : ""}${val.toFixed(2)}%</strong></span>
+        </div>
+        <div class="perf-bar-track"><div class="perf-bar-fill ${up ? "up" : "dn"}" style="width:${barW.toFixed(1)}%"></div></div>
+        <div class="perf-sub-nums">
+          <span>1D:${r.r1d >= 0 ? "+" : ""}${r.r1d}% · 1W:${r.r1w >= 0 ? "+" : ""}${r.r1w}% · 1Y:${r.r1y >= 0 ? "+" : ""}${r.r1y}%</span>
+          <span>高値比DD: ${r.dd1y}%</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  // 2. 1-Year Strategy Performance Battle
+  const bp = an.strategy_perf_1y;
+  if (bp && bp.v2_hrp?.curve?.length >= 2) {
+    renderAreaChart("stratBattleSvg", bp.v2_hrp.curve, {
+      stroke: "#34D399",
+      refs: [
+        { values: bp.spy.curve, color: "#E4E4E7" },
+        { values: bp.tqqq.curve, color: "#60A5FA" },
+        { values: bp.btc.curve, color: "#F59E0B" },
+      ],
+      fmtAxis: (v) => v.toFixed(0),
+    });
+    const rows = [
+      { name: "🟢 Crossandra V2 (HRP)", d: bp.v2_hrp },
+      { name: "⚪ SPY (米国株1x)", d: bp.spy },
+      { name: "🔵 TQQQ (米国3倍)", d: bp.tqqq },
+      { name: "🟠 BTC (現物)", d: bp.btc },
+    ];
+    battleTableEl.innerHTML = `
+      <table class="mini-table">
+        <thead><tr><th>戦略 / 銘柄</th><th>1年リターン</th><th>最大DD</th><th>Sharpe</th></tr></thead>
+        <tbody>
+          ${rows.map((x) => `
+            <tr>
+              <td>${x.name}</td>
+              <td class="${x.d.ret_1y >= 0 ? "accent-green" : "accent-red"}"><strong>${x.d.ret_1y >= 0 ? "+" : ""}${x.d.ret_1y.toFixed(1)}%</strong></td>
+              <td class="accent-red">${x.d.max_dd.toFixed(1)}%</td>
+              <td>${x.d.sharpe >= 0 ? "+" : ""}${x.d.sharpe.toFixed(2)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
+  // 3. AI 15 Macro & Trend Features Monitor
+  const feats = an.fx_features_snapshot || [];
+  featEl.innerHTML = feats.map((f) => `
+    <div class="feat-item">
+      <div class="feat-name">${f.name}</div>
+      <div class="feat-val">${f.display}</div>
+    </div>
+  `).join("");
+}
+
 function renderAnalytics() {
+  renderMarketAnalytics();
   const ch = DATA.charts;
   const usdjpy = LIVE_QUOTES.usdjpy || DATA.macro.usdjpy;
   const explainEl = document.getElementById("chart1Explain");
@@ -1444,6 +1526,21 @@ function wireEvents() {
       try { await pushHoldingsToGitHub(); } catch (_) {}
       showToast("tradeToast", "取引を削除し、保有数を再計算しました");
     }
+  });
+
+  // Analytics Sub-tabs & Period Pills
+  document.getElementById("analyticsSubPills").addEventListener("click", (e) => {
+    if (!e.target.matches(".pill")) return;
+    const sub = e.target.dataset.asub;
+    document.querySelectorAll("#analyticsSubPills .pill").forEach((p) => p.classList.toggle("active", p === e.target));
+    document.querySelectorAll(".asub-panel").forEach((sp) => sp.classList.toggle("active", sp.id === `asub-${sub}`));
+  });
+
+  document.getElementById("perfPeriodPills").addEventListener("click", (e) => {
+    if (!e.target.matches(".pill")) return;
+    ACTIVE_PERF_PERIOD = e.target.dataset.period;
+    document.querySelectorAll("#perfPeriodPills .pill").forEach((p) => p.classList.toggle("active", p === e.target));
+    renderMarketAnalytics();
   });
 
   // Analytics Pills

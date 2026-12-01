@@ -1102,3 +1102,87 @@ html, body {
 .toggle-row strong {
   color: var(--text);
 }
+
+
+/* ==================== Analytics Sub-Panels & Performance Ranking ==================== */
+.asub-panel {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.asub-panel.active {
+  display: flex;
+}
+
+.perf-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.perf-row {
+  background: var(--card-2);
+  border: 1px solid #1E1E24;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.perf-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+
+.perf-bar-track {
+  height: 5px;
+  background: #1D1D24;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.perf-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+}
+
+.perf-bar-fill.up { background: var(--green); }
+.perf-bar-fill.dn { background: var(--red); }
+
+.perf-sub-nums {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.feat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.feat-item {
+  background: var(--card-2);
+  border: 1px solid #1E1E24;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.feat-name {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.feat-val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}

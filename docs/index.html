@@ -271,74 +271,126 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 3: 分析 (Charts with Clear Guides, 5D Table, SHAP, Triggers, Freshness) ==================== -->
+      <!-- ==================== TAB 3: 分析 (Performance Ranking, 1Y Strategy Battle, AI 15 Features, Triggers) ==================== -->
       <section id="tab-analytics" class="tab-panel">
-        <!-- Chart 1: Market Price / Switch Lines -->
-        <div class="card">
-          <div class="card-head">
-            <span id="chart1Title" class="card-label">USD/JPY (90D)</span>
-            <span id="chart1Range" class="card-meta mono">--</span>
-          </div>
-          <div class="pill-row" id="chart1Pills">
-            <button class="pill active" data-c1="usdjpy">USD/JPY</button>
-            <button class="pill" data-c1="btc">BTC 4Hチャネル</button>
-            <button class="pill" data-c1="qqq">QQQ / MA200</button>
-          </div>
-          <div id="chart1Svg" class="chart-box"></div>
-          <div id="chart1Foot" class="chart-foot mono">--</div>
-          <div id="chart1Explain" class="chart-explain">--</div>
+        <!-- Sub-view Switcher inside 分析 Tab -->
+        <div class="pill-row subtab-bar" id="analyticsSubPills">
+          <button class="pill active" data-asub="market">🔥 騰落・比較</button>
+          <button class="pill" data-asub="ai">🧠 AI・15指標</button>
+          <button class="pill" data-asub="triggers">🎯 トリガー・鮮度</button>
         </div>
 
-        <!-- Chart 2: Signal / ML Position -->
-        <div class="card">
-          <div class="card-head">
-            <span class="card-label">FX ML POSITION &amp; CONFIDENCE</span>
-            <span id="chart2Range" class="card-meta mono">--</span>
+        <!-- ASUB 1: Market Movers, 1Y Strategy Comparison & Charts -->
+        <div id="asub-market" class="asub-panel active">
+          <!-- Asset Performance Ranking (What's going up / down!) -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">MARKET PERFORMANCE RANKING</span>
+              <span class="card-meta">騰落率ランキング</span>
+            </div>
+            <div class="pill-row" id="perfPeriodPills">
+              <button class="pill" data-period="r1d">1日</button>
+              <button class="pill" data-period="r1w">1週間</button>
+              <button class="pill active" data-period="r1m">1ヶ月</button>
+              <button class="pill" data-period="r3m">3ヶ月</button>
+              <button class="pill" data-period="r1y">1年</button>
+            </div>
+            <div id="assetPerfList" class="perf-rank-list"></div>
           </div>
-          <div id="chart2Svg" class="chart-box"></div>
-          <div id="chart2Foot" class="chart-foot mono">--</div>
-          <div class="chart-explain">💡 AI（LightGBM）が毎日判定するUSD/JPYの推奨強度（-1.0〜+1.0）。プラスはドル買い、マイナスはドル売り、0付近は警戒ブレーキによる様子見を示します。</div>
+
+          <!-- 1-Year Strategy Performance Battle -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">1Y STRATEGY BATTLE (INDEX=100)</span>
+              <span class="card-meta">V2 vs SPY vs TQQQ vs BTC</span>
+            </div>
+            <div id="stratBattleSvg" class="chart-box"></div>
+            <div id="stratBattleTable" class="mini-table-wrap" style="margin-top:8px;"></div>
+            <div class="chart-explain">💡 直近1年の累積リターン推移比較（緑: Crossandra V2 HRP / 白破線: SPY / 青破線: TQQQ / 橙破線: BTC）。暴落時の下がりにくさ(MaxDD)と効率(Sharpe)を比較できます。</div>
+          </div>
+
+          <!-- Chart 1: Market Price / Switch Lines -->
+          <div class="card">
+            <div class="card-head">
+              <span id="chart1Title" class="card-label">USD/JPY (90D)</span>
+              <span id="chart1Range" class="card-meta mono">--</span>
+            </div>
+            <div class="pill-row" id="chart1Pills">
+              <button class="pill active" data-c1="usdjpy">USD/JPY</button>
+              <button class="pill" data-c1="btc">BTC 4Hチャネル</button>
+              <button class="pill" data-c1="qqq">QQQ / MA200</button>
+            </div>
+            <div id="chart1Svg" class="chart-box"></div>
+            <div id="chart1Foot" class="chart-foot mono">--</div>
+            <div id="chart1Explain" class="chart-explain">--</div>
+          </div>
         </div>
 
-        <!-- Recent 5 Trading Days USD/JPY Signal Table -->
-        <div class="card">
-          <div class="card-head">
-            <span class="card-label">RECENT 5D FX SIGNAL (USD/JPY)</span>
-            <span class="card-meta">直近5営業日推移</span>
+        <!-- ASUB 2: AI Position, 5D Table, TreeSHAP & 15 Features Monitor -->
+        <div id="asub-ai" class="asub-panel">
+          <!-- Chart 2: Signal / ML Position -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">FX ML POSITION &amp; CONFIDENCE</span>
+              <span id="chart2Range" class="card-meta mono">--</span>
+            </div>
+            <div id="chart2Svg" class="chart-box"></div>
+            <div id="chart2Foot" class="chart-foot mono">--</div>
+            <div class="chart-explain">💡 AI（LightGBM）が毎日判定するUSD/JPYの推奨強度（-1.0〜+1.0）。プラスはドル買い、マイナスはドル売り、0付近は警戒ブレーキによる様子見を示します。</div>
           </div>
-          <div id="fxRecent5dTable" class="mini-table-wrap"></div>
+
+          <!-- Recent 5 Trading Days USD/JPY Signal Table -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">RECENT 5D FX SIGNAL (USD/JPY)</span>
+              <span class="card-meta">直近5営業日推移</span>
+            </div>
+            <div id="fxRecent5dTable" class="mini-table-wrap"></div>
+          </div>
+
+          <!-- TreeSHAP AI Explainability + FX Detail Breakdown -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">AI DECISION FACTORS (TREESHAP)</span>
+              <span class="card-meta">LightGBM根拠 &amp; 内訳</span>
+            </div>
+            <div class="pill-row" id="shapPairPills">
+              <button class="pill active" data-pair="USD/JPY">USD/JPY</button>
+              <button class="pill" data-pair="EUR/USD">EUR/USD</button>
+            </div>
+            <div id="fxDetailSummary" class="fx-detail-box"></div>
+            <div id="shapContainer" class="shap-container"></div>
+          </div>
+
+          <!-- All 15 AI Input Features Monitor -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">AI 15 MACRO &amp; TREND FEATURES</span>
+              <span class="card-meta">LightGBM入力生データ</span>
+            </div>
+            <div id="fxFeaturesGrid" class="feat-grid"></div>
+          </div>
         </div>
 
-        <!-- TreeSHAP AI Explainability + FX Detail Breakdown -->
-        <div class="card">
-          <div class="card-head">
-            <span class="card-label">AI DECISION FACTORS (TREESHAP)</span>
-            <span class="card-meta">LightGBM根拠 &amp; 内訳</span>
+        <!-- ASUB 3: Price Triggers & Data Freshness -->
+        <div id="asub-triggers" class="asub-panel">
+          <!-- Price Triggers -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">PRICE TRIGGERS &amp; STOP LEVELS</span>
+              <span class="card-meta">突破・撤退距離 (円目安)</span>
+            </div>
+            <div id="triggerList" class="trigger-list"></div>
           </div>
-          <div class="pill-row" id="shapPairPills">
-            <button class="pill active" data-pair="USD/JPY">USD/JPY</button>
-            <button class="pill" data-pair="EUR/USD">EUR/USD</button>
-          </div>
-          <div id="fxDetailSummary" class="fx-detail-box"></div>
-          <div id="shapContainer" class="shap-container"></div>
-        </div>
 
-        <!-- Price Triggers -->
-        <div class="card">
-          <div class="card-head">
-            <span class="card-label">PRICE TRIGGERS &amp; STOP LEVELS</span>
-            <span class="card-meta">突破・撤退距離 (円目安)</span>
+          <!-- Data Freshness & Model Health -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">DATA FRESHNESS &amp; MODEL HEALTH</span>
+              <span id="modelAgeBadge" class="card-meta">--</span>
+            </div>
+            <div id="freshnessContainer" class="freshness-box"></div>
           </div>
-          <div id="triggerList" class="trigger-list"></div>
-        </div>
-
-        <!-- Data Freshness & Model Health -->
-        <div class="card">
-          <div class="card-head">
-            <span class="card-label">DATA FRESHNESS &amp; MODEL HEALTH</span>
-            <span id="modelAgeBadge" class="card-meta">--</span>
-          </div>
-          <div id="freshnessContainer" class="freshness-box"></div>
         </div>
       </section>
 

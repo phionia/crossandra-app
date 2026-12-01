@@ -601,11 +601,12 @@ def run_daily_pipeline():
 
         alloc_now, pl_now = calc_day_alloc(-1)
         alloc_prev, _ = calc_day_alloc(-2)
-        return alloc_now, alloc_prev, {k: round(float(v), 4) for k, v in w_l.items()}, round(pl_now, 2)
+        port_daily_ret = (sl_df * w_l).sum(axis=1) * pl_series.shift(1).bfill()
+        return alloc_now, alloc_prev, {k: round(float(v), 4) for k, v in w_l.items()}, round(pl_now, 2), port_daily_ret
 
-    alloc_v2_hrp, prev_v2_hrp, w_hrp_map, lev_v2_hrp = build_v2_alloc(jpy_hrp, eur_hrp, "HRP", True)
-    alloc_v2_hrp_3a, prev_v2_hrp_3a, w_hrp_3a_map, lev_v2_hrp_3a = build_v2_alloc(jpy_hrp, eur_hrp, "HRP", False)
-    alloc_v2_sim, prev_v2_sim, w_sim_map, lev_v2_sim = build_v2_alloc(jpy_sim, eur_sim, "SIMPLE", True)
+    alloc_v2_hrp, prev_v2_hrp, w_hrp_map, lev_v2_hrp, ret_v2_hrp = build_v2_alloc(jpy_hrp, eur_hrp, "HRP", True)
+    alloc_v2_hrp_3a, prev_v2_hrp_3a, w_hrp_3a_map, lev_v2_hrp_3a, _ = build_v2_alloc(jpy_hrp, eur_hrp, "HRP", False)
+    alloc_v2_sim, prev_v2_sim, w_sim_map, lev_v2_sim, _ = build_v2_alloc(jpy_sim, eur_sim, "SIMPLE", True)
 
     # Boost V1 計算 (米国3倍MA200 + クリプト3強4H 現物1.0x)
     qqq_s = df_live["QQQ"].astype(np.float64)
@@ -704,13 +705,81 @@ def run_daily_pipeline():
         cov_df = pd.DataFrame(ret_map)[cov_assets].fillna(0.0).iloc[-252:]
     cov_mat = [[round(float(v), 8) for v in row] for row in cov_df.cov().values]
 
-    # モデル学習メタ情報 & 寿命チェック (180日超で再学習推奨)
+    # モデル学習メタ情報 & 寿命チェック (100日超で再学習推奨)
     jpy_meta = bundle["fx_bundles"]["USD/JPY"]
     try:
         train_end_dt = datetime.strptime(jpy_meta["train_end"], "%Y-%m-%d")
         model_age_days = max(0, (datetime.now() - train_end_dt).days)
     except Exception:
         model_age_days = 0
+
+    # ★ 解析データ①: 全銘柄の騰落率・モメンタムヒートマップ (1D / 1W / 1M / 3M / 1Y / 1Y高値比DD)
+    def calc_series_perf(name, s_prc):
+        s_clean = s_prc.dropna().astype(np.float64)
+        if len(s_clean) < 2:
+            return {"asset": name, "r1d": 0.0, "r1w": 0.0, "r1m": 0.0, "r3m": 0.0, "r1y": 0.0, "dd1y": 0.0}
+        now_v = float(s_clean.iloc[-1])
+        def ret_lb(n_bars):
+            if len(s_clean) <= n_bars:
+                base_v = float(s_clean.iloc[0])
+            else:
+                base_v = float(s_clean.iloc[-1 - n_bars])
+            return round((now_v / max(base_v, 1e-9) - 1.0) * 100.0, 2)
+        peak_1y = float(s_clean.iloc[-min(len(s_clean), 252):].max())
+        dd_1y = round((now_v / max(peak_1y, 1e-9) - 1.0) * 100.0, 2)
+        return {"asset": name, "r1d": ret_lb(1), "r1w": ret_lb(5), "r1m": ret_lb(21), "r3m": ret_lb(63), "r1y": ret_lb(252), "dd1y": dd_1y}
+
+    btc_d_s = btc_4h["df_4h"]["Close"].resample("1D").last().dropna()
+    eth_d_s = eth_4h["df_4h"]["Close"].resample("1D").last().dropna()
+    sol_d_s = sol_4h["df_4h"]["Close"].resample("1D").last().dropna()
+    asset_performance = [
+        calc_series_perf("USD/JPY", df_live["JPY=X"]),
+        calc_series_perf("EUR/USD", df_live["EURUSD=X"]),
+        calc_series_perf("GLD", df_live["GLD"]),
+        calc_series_perf("SPY", df_live["SPY"]),
+        calc_series_perf("QQQ", df_live["QQQ"]),
+        calc_series_perf("TQQQ", df_live["TQQQ"]),
+        calc_series_perf("UPRO", df_live["UPRO"]),
+        calc_series_perf("SHY", df_live["SHY"]),
+        calc_series_perf("BTC", btc_d_s),
+        calc_series_perf("ETH", eth_d_s),
+        calc_series_perf("SOL", sol_d_s),
+    ]
+
+    # ★ 解析データ②: 直近1年 戦略パフォーマンス対決 (Crossandra V2 HRP vs SPY vs TQQQ vs BTC)
+    idx_1y = ret_v2_hrp.index[-min(len(ret_v2_hrp), 252):]
+    def summarize_curve(ret_s):
+        r = ret_s.reindex(idx_1y).fillna(0.0).astype(np.float64)
+        eq = (1.0 + r).cumprod() * 100.0
+        tot = round(float(eq.iloc[-1] - 100.0), 2)
+        dd = (eq / eq.cummax() - 1.0) * 100.0
+        mdd = round(float(dd.min()), 2)
+        vol = float(r.std() * np.sqrt(252.0))
+        sharpe = round(float((r.mean() * 252.0) / max(vol, 1e-6)), 2)
+        # グラフ用に最大60点へ軽量間引き
+        step = max(1, len(eq) // 60)
+        pts = [round(float(v), 2) for v in eq.iloc[::step].values]
+        if pts[-1] != round(float(eq.iloc[-1]), 2):
+            pts.append(round(float(eq.iloc[-1]), 2))
+        return {"ret_1y": tot, "max_dd": mdd, "sharpe": sharpe, "curve": pts}
+
+    btc_ret_1d = btc_d_s.copy()
+    btc_ret_1d.index = btc_ret_1d.index.tz_localize(None)
+    strategy_perf_1y = {
+        "dates": [str(d.date()) for d in idx_1y[::max(1, len(idx_1y) // 60)]],
+        "v2_hrp": summarize_curve(ret_v2_hrp),
+        "spy":    summarize_curve(df_live["SPY"].pct_change()),
+        "tqqq":   summarize_curve(df_live["TQQQ"].pct_change()),
+        "btc":    summarize_curve(btc_ret_1d.reindex(df_live.index, method="ffill").pct_change()),
+    }
+
+    # ★ 解析データ③: AI入力15特徴量フルモニター (USD/JPY 最新値)
+    jpy_raw_last = jpy_data["feat_df"].iloc[-1]
+    fx_features_snapshot = []
+    for fn in jpy_data["feature_names"]:
+        ja_lbl, fmt_fn = FEATURE_JA_MAP.get(fn, (fn, lambda v: f"{v:.3f}"))
+        val = float(jpy_raw_last[fn])
+        fx_features_snapshot.append({"key": fn, "name": ja_lbl, "display": fmt_fn(val), "raw": round(val, 5)})
 
     # 過去履歴ログ読み込み (デモ推移チャート用)
     hist_row = {
@@ -782,6 +851,11 @@ def run_daily_pipeline():
         "cov_252d": {
             "assets": cov_assets,
             "matrix": cov_mat,
+        },
+        "analytics": {
+            "asset_performance": asset_performance,
+            "strategy_perf_1y": strategy_perf_1y,
+            "fx_features_snapshot": fx_features_snapshot,
         },
         "charts": {
             "fx_dates": [str(d.date()) for d in tail90_fx.index],
