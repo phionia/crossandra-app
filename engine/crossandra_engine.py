@@ -8,6 +8,8 @@
 # ==============================================================================
 
 import os
+import io
+import csv
 import json
 import time
 import random
@@ -42,7 +44,7 @@ np.random.seed(42)
 POLICY_RATE_SCHEDULES = {
     "JP": [
         ("2010-01-01", 0.10), ("2016-02-16", -0.10), ("2024-03-19", 0.05),
-        ("2024-07-31", 0.25), ("2025-01-24", 0.50),
+        ("2024-07-31", 0.25), ("2025-01-24", 0.50), ("2026-11-24", 1.25),
     ],
     "EU": [
         ("2010-01-01", 0.25), ("2012-07-11", 0.00), ("2014-06-11", -0.10),
@@ -50,8 +52,52 @@ POLICY_RATE_SCHEDULES = {
         ("2022-07-27", 0.00), ("2022-09-14", 0.75), ("2022-12-21", 2.00),
         ("2023-03-22", 3.00), ("2023-09-20", 4.00), ("2024-06-12", 3.75),
         ("2024-10-23", 3.25), ("2025-03-12", 2.50), ("2025-06-11", 2.00),
+        ("2026-11-24", 2.50),
     ],
 }
+
+
+def fetch_bis_policy_rate_schedules(start_date="2010-01-01"):
+    """BIS(国際決済銀行)公式APIから日本(JP)・ユーロ圏(XM)の日次政策金利を自動取得 (失敗時は内蔵テーブルへフォールバック)"""
+    schedules = {k: list(v) for k, v in POLICY_RATE_SCHEDULES.items()}
+    fetched_ok = []
+    for code, bis_area in (("JP", "JP"), ("EU", "XM")):
+        try:
+            url = f"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.{bis_area}?startPeriod={start_date}&format=csv"
+            r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+            if r.status_code != 200:
+                continue
+            rows = list(csv.reader(io.StringIO(r.text)))
+            if len(rows) < 2:
+                continue
+            hdr = rows[0]
+            t_idx = hdr.index("TIME_PERIOD")
+            v_idx = hdr.index("OBS_VALUE")
+            parsed = []
+            for row in rows[1:]:
+                if len(row) <= max(t_idx, v_idx) or not row[v_idx]:
+                    continue
+                try:
+                    parsed.append((row[t_idx], float(row[v_idx])))
+                except ValueError:
+                    continue
+            if not parsed:
+                continue
+            parsed.sort(key=lambda x: x[0])
+            # 変更点のみ抽出してコンパクトなスケジュールへ変換
+            compact = []
+            last_val = None
+            for dt_s, val in parsed:
+                if last_val is None or abs(val - last_val) > 1e-6:
+                    compact.append((dt_s, val))
+                    last_val = val
+            if compact:
+                schedules[code] = compact
+                fetched_ok.append(code)
+        except Exception:
+            continue
+    source = "BIS公式API自動取得" if len(fetched_ok) == 2 else ("BIS一部取得+内蔵" if fetched_ok else "内蔵テーブル")
+    return schedules, source
 
 FEATURE_JA_MAP = {
     "Yield_Curve":       ("米イールドカーブ(10Y-3M)",    lambda v: f"{v*100:+.2f}%"),
@@ -312,17 +358,19 @@ def fit_single_pair(pair_data, train_years=5, seeds=(42, 123, 777, 2024, 999)):
 def train_and_save_fx_bundle(train_years=5):
     start_fetch = (datetime.now() - timedelta(days=(train_years + 2) * 365)).strftime("%Y-%m-%d")
     df, _ = download_daily_all(start_fetch)
+    schedules, rate_src = fetch_bis_policy_rate_schedules(start_date="2010-01-01")
     bundle = {
-        "model_name": "Crossandra_V2", "version": "2.1.0",
+        "model_name": "Crossandra_V2", "version": "2.2.0",
         "saved_at": datetime.now(JST).strftime("%Y-%m-%d %H:%M JST"),
-        "policy_rate_schedules": POLICY_RATE_SCHEDULES,
+        "policy_rate_schedules": schedules,
+        "policy_rate_source": rate_src,
         "fx_bundles": {
-            "USD/JPY": fit_single_pair(build_fx_dataset(df, "USD/JPY", "JPY=X", "JP", +1), train_years),
-            "EUR/USD": fit_single_pair(build_fx_dataset(df, "EUR/USD", "EURUSD=X", "EU", -1), train_years),
+            "USD/JPY": fit_single_pair(build_fx_dataset(df, "USD/JPY", "JPY=X", "JP", +1, schedules), train_years),
+            "EUR/USD": fit_single_pair(build_fx_dataset(df, "EUR/USD", "EURUSD=X", "EU", -1, schedules), train_years),
         },
     }
     joblib.dump(bundle, MODEL_PATH, compress=3)
-    print(f"[Model Saved] {MODEL_PATH}")
+    print(f"[Model Saved] {MODEL_PATH} (Policy Rates: {rate_src})")
     return bundle
 
 
@@ -531,7 +579,9 @@ def run_daily_pipeline():
     now_jst = datetime.now(JST)
     start_fetch = (datetime.now() - timedelta(days=900)).strftime("%Y-%m-%d")
     df_live, last_dates = download_daily_all(start_fetch)
-    schedules = bundle["policy_rate_schedules"]
+    schedules, policy_rate_src = fetch_bis_policy_rate_schedules(start_date="2010-01-01")
+    jp_rate_now = float(schedules["JP"][-1][1])
+    eu_rate_now = float(schedules["EU"][-1][1])
 
     jpy_data = build_fx_dataset(df_live, "USD/JPY", "JPY=X", "JP", +1, schedules)
     eur_data = build_fx_dataset(df_live, "EUR/USD", "EURUSD=X", "EU", -1, schedules)
@@ -808,6 +858,9 @@ def run_daily_pipeline():
             "age_days": model_age_days,
             "retrain_recommended": model_age_days >= 100,
             "crypto_source": src_c,
+            "policy_rate_source": policy_rate_src,
+            "jp_policy_rate": jp_rate_now,
+            "eu_policy_rate": eu_rate_now,
         },
         "risk_state": risk_state,
         "macro": {

@@ -1173,6 +1173,7 @@ function renderAnalytics() {
     <div class="mono" style="font-size:11px; color:var(--muted);">
       モデル保存: ${mm.saved_at || DATA.model_saved_at || "--"} ${mm.train_start ? `| 学習期間: ${mm.train_start} 〜 ${mm.train_end}` : ""}
     </div>
+    ${mm.policy_rate_source ? `<div class="mono" style="font-size:11px; color:var(--green);">政策金利 (${mm.policy_rate_source}): 日銀 ${mm.jp_policy_rate}% / ECB ${mm.eu_policy_rate}%</div>` : ""}
     <div class="mono" style="font-size:11px; color:var(--text);">配分ウェイト: ${rwStr}</div>
     <div class="fresh-grid">
       ${keysShow.map((k) => `<div class="fresh-chip"><span>${k}</span>${ld[k] || "--"}</div>`).join("")}
