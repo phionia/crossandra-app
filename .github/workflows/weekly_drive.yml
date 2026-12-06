@@ -28,6 +28,6 @@ jobs:
         run: |
           git config user.name "Crossandra Bot"
           git config user.email "bot@crossandra.local"
-          git add data/live_paper_signal_log.csv data/crossandra_v3_signal_history.csv data/signal_history.csv docs/data/latest.json models/crossandra_v2_bundle.pkl
+          git add data/live_paper_signal_log.csv data/crossandra_v3_signal_history.csv data/signal_history.csv data/paper_portfolio.json data/paper_trades.csv data/paper_equity.csv docs/data/latest.json models/crossandra_v2_bundle.pkl
           git diff --staged --quiet || git commit -m "chore: weekly V3.0 data & Drive backup sync"
           git push

@@ -96,7 +96,8 @@ let DATA = null;
 let STATE = null;
 let LIVE_QUOTES = { usdjpy: null, eurusd: null, btc: null, eth: null, sol: null, updatedAt: null, source: "" };
 let ACTIVE_FILTER = "all";
-let ACTIVE_HOLD_SUB = "positions";
+let ACTIVE_HOLD_SUB = "autobot";
+let ACTIVE_PAPER_BOT = "v3_grand_master";
 let ACTIVE_TRADE_FILTER = "ALL";
 let ACTIVE_CHART1 = "usdjpy";
 let ACTIVE_SHAP_PAIR = "USD/JPY";
@@ -717,7 +718,8 @@ function renderAll() {
     `;
   }
 
-  // Tab 2 Sub-views (Active Holdings / Trade History & Tax / VaR & Stress)
+  // Tab 2 Sub-views (Auto Bot / Active Holdings / Trade History & Tax / VaR & Stress)
+  renderAutoPaperBot();
   renderHoldingsClean(items);
   renderTaxChecker(trStats);
   renderTradeHistory();
@@ -729,6 +731,114 @@ function renderAll() {
 
   // Tab 4: Settings & Logs
   renderSettingsAndLogs();
+}
+
+// ==================== Tab 2 Sub 0: Automated Paper Trading Bot Monitor ====================
+function renderAutoPaperBot() {
+  const bots = DATA.paper_bots || {};
+  const b = bots[ACTIVE_PAPER_BOT];
+  const kpiEl = document.getElementById("botKpiGrid");
+  const posEl = document.getElementById("botPositionsTable");
+  const trEl = document.getElementById("botTradesList");
+  const footEl = document.getElementById("botEquityFoot");
+
+  if (!b) {
+    kpiEl.innerHTML = `<div class="kpi-item" style="grid-column:span 2;"><div class="kpi-sub">自動ペーパートレード待機中</div><div class="kpi-val" style="font-size:13px;">次回Actions実行から毎朝自動売買＆記録を開始します</div></div>`;
+    posEl.innerHTML = `<div class="card-meta">初回実行待ち</div>`;
+    trEl.innerHTML = `<div class="card-meta">まだ自動約定履歴はありません</div>`;
+    footEl.textContent = "緑線: 自動売買ボット / 白破線: SPY(円建て)放置比較";
+    return;
+  }
+
+  document.getElementById("botUpdatedMeta").textContent = `開始 ${b.started_at} · 最終 ${b.last_date}`;
+  const retCls = b.ret_pct >= 0 ? "accent-green" : "accent-red";
+  const ddCls = b.dd_pct <= -38 ? "accent-red" : (b.dd_pct <= -25 ? "accent-amber" : "accent-green");
+  const alphaCls = b.alpha_vs_spy_pct >= 0 ? "accent-green" : "accent-red";
+
+  kpiEl.innerHTML = `
+    <div class="kpi-item">
+      <div class="kpi-sub">仮想総資産 (元本 ${fmtYen(b.initial_capital)})</div>
+      <div class="kpi-val mono">${fmtYen(b.equity_jpy)}</div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-sub">トータル損益 (対SPY ${b.alpha_vs_spy_pct >= 0 ? "+" : ""}${b.alpha_vs_spy_pct}%)</div>
+      <div class="kpi-val mono ${retCls}">${fmtYen(b.total_pnl_jpy, true)} (${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%)</div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-sub">現在ドローダウン (停止 -38%)</div>
+      <div class="kpi-val mono ${ddCls}">${b.dd_pct.toFixed(2)}%</div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-sub">累計コスト · FXスワップ</div>
+      <div class="kpi-val mono" style="font-size:13px;">-${fmtYen(b.total_cost_jpy)} / ${fmtYen(b.total_swap_jpy, true)}</div>
+    </div>
+  `;
+
+  // Equity Curve vs SPY Benchmark
+  const curve = b.equity_curve || [];
+  const eqPts = curve.length >= 2 ? curve.map((p) => p.equity) : [b.initial_capital, b.equity_jpy];
+  const bnPts = curve.length >= 2 ? curve.map((p) => p.bench) : [b.initial_capital, b.initial_capital];
+  renderAreaChart("botEquitySvg", eqPts, {
+    stroke: b.ret_pct >= 0 ? "#34D399" : "#F87171",
+    refs: [{ values: bnPts, color: "#A1A1AA" }],
+    height: 125,
+    fmtAxis: (v) => `${(v / 1e4).toFixed(1)}万`,
+  });
+  footEl.innerHTML = `緑線: ボット (${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%) · 白破線: SPY放置 (${b.bench_ret_pct >= 0 ? "+" : ""}${b.bench_ret_pct}%) · <span class="${alphaCls}">超過α ${b.alpha_vs_spy_pct >= 0 ? "+" : ""}${b.alpha_vs_spy_pct}%</span> · 現金 ${fmtYen(b.cash_jpy)}`;
+
+  // Active Positions Table
+  const positions = b.positions || [];
+  document.getElementById("botPosCount").textContent = `${positions.length}銘柄`;
+  if (positions.length === 0) {
+    posEl.innerHTML = `<div class="card-meta">現在フルキャッシュ待機中</div>`;
+  } else {
+    posEl.innerHTML = `
+      <table class="mini-table">
+        <thead><tr><th>銘柄</th><th>数量</th><th>平均単価</th><th>現在値</th><th>含み損益</th></tr></thead>
+        <tbody>
+          ${positions.map((p) => `
+            <tr>
+              <td><strong>${p.asset}</strong></td>
+              <td>${p.qty}${p.unit}</td>
+              <td>${p.avg_cost}</td>
+              <td>${p.cur_price}</td>
+              <td class="${p.pnl_jpy >= 0 ? "accent-green" : "accent-red"}"><strong>${fmtYen(p.pnl_jpy, true)}</strong></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
+  // Recent Auto-Executed Trades
+  const trades = b.recent_trades || [];
+  document.getElementById("botTradesCount").textContent = `直近${trades.length}件 (本日 ${b.trades_today}件)`;
+  if (trades.length === 0) {
+    trEl.innerHTML = `<div class="card-meta">まだ自動約定履歴はありません</div>`;
+  } else {
+    trEl.innerHTML = trades.map((t) => {
+      const isBuy = t.side === "BUY";
+      const pnlStr = t.realized_pnl_jpy ? ` · 実現 <strong class="${t.realized_pnl_jpy >= 0 ? "accent-green" : "accent-red"}">${fmtYen(t.realized_pnl_jpy, true)}</strong>` : "";
+      return `
+        <div class="trade-card">
+          <div class="trade-card-top">
+            <div class="act-name-wrap">
+              <span class="act-asset">${t.asset}</span>
+              <span class="badge ${isBuy ? "add" : "close"}">${isBuy ? "自動買" : "自動売"}</span>
+            </div>
+            <span class="card-meta mono">${t.date}</span>
+          </div>
+          <div class="trade-card-mid mono">
+            <span>${t.qty}${t.unit} @ ${t.exec_price}</span>
+            <span>${fmtYen(t.notional_jpy)}</span>
+          </div>
+          <div class="trade-card-foot mono">
+            <span>現実コスト: -${fmtYen(t.cost_jpy)}${pnlStr}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
 }
 
 // ==================== Tab 2: Clean Holdings (Only Held Shown!) ====================
@@ -1474,6 +1584,14 @@ function wireEvents() {
     ACTIVE_HOLD_SUB = e.target.dataset.hsub;
     document.querySelectorAll("#holdingsSubPills .pill").forEach((p) => p.classList.toggle("active", p === e.target));
     document.querySelectorAll(".sub-panel").forEach((sp) => sp.classList.toggle("active", sp.id === `hsub-${ACTIVE_HOLD_SUB}`));
+  });
+
+  // Paper Bot Selector Pills
+  document.getElementById("paperBotPills").addEventListener("click", (e) => {
+    if (!e.target.matches(".pill")) return;
+    ACTIVE_PAPER_BOT = e.target.dataset.bot;
+    document.querySelectorAll("#paperBotPills .pill").forEach((p) => p.classList.toggle("active", p === e.target));
+    renderAutoPaperBot();
   });
 
   // Strategy Selector

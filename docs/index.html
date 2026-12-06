@@ -135,17 +135,52 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 2: 保有 (Holdings + Trade History + Tax + VaR) ==================== -->
+      <!-- ==================== TAB 2: 保有 (Auto Paper Bot + Holdings + Trade History + Tax + VaR) ==================== -->
       <section id="tab-holdings" class="tab-panel">
         <!-- Sub-view Switcher inside 保有 Tab -->
         <div class="pill-row subtab-bar" id="holdingsSubPills">
-          <button class="pill active" data-hsub="positions">💼 保有ポジション</button>
-          <button class="pill" data-hsub="history">📝 取引履歴・税金</button>
+          <button class="pill active" data-hsub="autobot">🤖 自動売買</button>
+          <button class="pill" data-hsub="positions">💼 手動保有</button>
+          <button class="pill" data-hsub="history">📝 履歴・税金</button>
           <button class="pill" data-hsub="risk">🛡️ リスク診断</button>
         </div>
 
+        <!-- SUB 0: Automated Paper Trading Bot Monitor -->
+        <div id="hsub-autobot" class="sub-panel active">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">AUTO PAPER-TRADING BOT (LIVE SIM)</span>
+              <span id="botUpdatedMeta" class="card-meta mono">毎朝07:30自動約定</span>
+            </div>
+            <div class="pill-row" id="paperBotPills">
+              <button class="pill active" data-bot="v3_grand_master">V3.0 グランド(300万)</button>
+              <button class="pill" data-bot="v3_hrp14_small">14本HRP(200万)</button>
+              <button class="pill" data-bot="boost_blend">Boost V1(10万)</button>
+            </div>
+            <div id="botKpiGrid" class="kpi-grid"></div>
+            <div id="botEquitySvg" class="chart-box-sm" style="margin-top:10px;"></div>
+            <div id="botEquityFoot" class="chart-foot mono">--</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">BOT ACTIVE POSITIONS</span>
+              <span id="botPosCount" class="card-meta">0銘柄</span>
+            </div>
+            <div id="botPositionsTable" class="mini-table-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">AUTO-EXECUTED TRADES LOG</span>
+              <span id="botTradesCount" class="card-meta">0件</span>
+            </div>
+            <div id="botTradesList" class="trade-list"></div>
+          </div>
+        </div>
+
         <!-- SUB 1: Active Positions (Only Held Assets Shown!) -->
-        <div id="hsub-positions" class="sub-panel active">
+        <div id="hsub-positions" class="sub-panel">
           <div class="card">
             <div class="card-head">
               <span id="holdingsCardTitle" class="card-label">MY ACTIVE HOLDINGS (DEMO)</span>

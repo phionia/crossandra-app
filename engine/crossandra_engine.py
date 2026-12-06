@@ -1030,6 +1030,14 @@ def run_daily_pipeline():
         "default_user_config": cfg,
     }
 
+    # ★ 自動ペーパートレード（仮想自動売買ボット3体）を実行＆ペイロードへ格納
+    try:
+        from engine.paper_trader import run_paper_trading_step
+        payload["paper_bots"] = run_paper_trading_step(payload)
+    except Exception as e:
+        print(f"[WARN] Paper trader skipped: {e}")
+        payload["paper_bots"] = {}
+
     with open(WEB_DATA_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
     print(f"[Web Data Updated] {WEB_DATA_PATH}")

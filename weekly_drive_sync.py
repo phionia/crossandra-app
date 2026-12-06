@@ -150,6 +150,15 @@ def run_weekly_sync():
             "mimeType": "application/json",
         },
     ]
+    for fname in ("paper_trades.csv", "paper_equity.csv"):
+        fpath = DATA_DIR / fname
+        if fpath.exists():
+            files_payload.append({
+                "folder": "StockML_Lab/masters",
+                "filename": fname,
+                "content": fpath.read_text(encoding="utf-8-sig"),
+                "mimeType": "text/csv",
+            })
     upload_to_gdrive_webhook(files_payload)
 
 
