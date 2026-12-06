@@ -1,0 +1,4 @@
+﻿timestamp_jst,date,bot_key,equity_jpy,equity_after_tax_jpy,ret_pct,dd_pct,bench_spy_jpy,bench_ret_pct,trades_count,total_cost_jpy,exec_summary
+2026-12-06 16:28 JST,2026-12-04,v3_grand_master,2996092.0,2996092.0,-0.13,-0.13,3000000.0,0.0,8,3909.0,約定 8件 (初回ポートフォリオ構築)
+2026-12-06 16:28 JST,2026-12-04,v3_hrp14_small,1998583.0,1998583.0,-0.07,-0.07,2000000.0,0.0,19,1417.0,約定 19件 (初回ポートフォリオ構築)
+2026-12-06 16:28 JST,2026-12-04,boost_blend,99833.0,99833.0,-0.17,-0.17,100000.0,0.0,1,167.0,約定 1件 (初回ポートフォリオ構築)
