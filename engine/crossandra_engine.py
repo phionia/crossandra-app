@@ -113,8 +113,10 @@ FEATURE_JA_MAP = {
     "Slope_24":          ("24日トレンド傾き",            lambda v: f"{v*100:+.2f}%"),
     "R2_24":             ("24日直線性R²",                lambda v: f"{v:.2f}"),
     "Slope_72":          ("72日トレンド傾き",            lambda v: f"{v*100:+.2f}%"),
-    "R2_72":             ("72日直線性R²",                lambda v: f"{v:.2f}"),
+    "R2_72":             ("72日トレンド直線性R²",        lambda v: f"{v:.2f}"),
     "Base_Pos":          ("ベース戦略強度",              lambda v: f"{v:+.2f}"),
+    "Credit_Z":          ("米社債クレジットZ(HYG/LQD)",  lambda v: f"{v:+.2f}σ"),
+    "Credit_Chg20":      ("社債クレジット20日変化",      lambda v: f"{v*100:+.2f}%"),
 }
 
 
@@ -196,7 +198,7 @@ def apply_1d_deadband(arr, deadband=0.06):
 
 
 def download_daily_all(start_date):
-    tickers = ["JPY=X", "EURUSD=X", "GLD", "SPY", "QQQ", "TQQQ", "UPRO", "SHY", "^TNX", "^IRX", "^VIX", "DX-Y.NYB"]
+    tickers = ["JPY=X", "EURUSD=X", "GLD", "SPY", "QQQ", "TQQQ", "UPRO", "SHY", "HYG", "LQD", "^TNX", "^IRX", "^VIX", "DX-Y.NYB"]
     raw = yf.download(tickers, start=start_date, auto_adjust=True, progress=False)
     close_raw = (raw["Close"].copy() if isinstance(raw.columns, pd.MultiIndex) else raw.copy())[tickers]
     if getattr(close_raw.index, "tz", None) is not None:
@@ -283,6 +285,13 @@ def build_fx_dataset(df, pair_name, ticker, country_code, carry_sign, schedules=
     feat_df["Beta_TNX_Diff"] = pd.Series(betas[:, 1], index=spread.index).diff()
     feat_df = feat_df.join(add_rolling_linear_fast(valid_raw["TARGET"], windows=(24, 72)), how="inner")
 
+    # V2.1 追加2特徴 (HYG/LQD クレジットスプレッド・.shift(1)完全ゼロリーク)
+    hyg_lqd = np.log((df["HYG"].shift(1) / df["LQD"].shift(1).clip(lower=1e-6)).clip(lower=1e-6))
+    credit_z = (hyg_lqd - hyg_lqd.rolling(60).mean()) / hyg_lqd.rolling(60).std().clip(lower=1e-6)
+    credit_chg20 = hyg_lqd.diff(20)
+    feat_df["Credit_Z"] = credit_z.reindex(feat_df.index).ffill().fillna(0.0)
+    feat_df["Credit_Chg20"] = credit_chg20.reindex(feat_df.index).ffill().fillna(0.0)
+
     carry_sig = np.tanh(feat_df["Rate_Diff"] / 0.025)
     tsmom_24 = np.tanh(feat_df["Slope_24"] / (feat_df["RealizedVol_20"] * np.sqrt(24.0) + 1e-6))
     tsmom_72 = np.tanh(feat_df["Slope_72"] / (feat_df["RealizedVol_20"] * np.sqrt(72.0) + 1e-6))
@@ -320,7 +329,8 @@ def fit_single_pair(pair_data, train_years=5, seeds=(42, 123, 777, 2024, 999)):
     pnl5, pnl15 = pair_data["meta_h5"][mask], pair_data["meta_h15"][mask]
 
     def train_clfs(h, pnl_arr):
-        X_s, p_s = X_norm[:-h], pnl_arr[:-h]
+        embargo = max(h, 15)  # 厳格15営業日エンバーゴ
+        X_s, p_s = X_norm[:-embargo], pnl_arr[:-embargo]
         v = np.isfinite(p_s)
         X_s, y_s = X_s[v], (p_s[v] > 0.0).astype(np.int32)
         models, tr_ps = [], []
@@ -338,7 +348,7 @@ def fit_single_pair(pair_data, train_years=5, seeds=(42, 123, 777, 2024, 999)):
 
     m5, p5m, p5s = train_clfs(5, pnl5)
     m15, p15m, p15s = train_clfs(15, pnl15)
-    X5, p5 = X_norm[:-5], pnl5[:-5]
+    X5, p5 = X_norm[:-15], pnl5[:-15]
     v5 = np.isfinite(p5)
     q10 = lgb.LGBMRegressor(
         objective="quantile", alpha=0.10, n_estimators=100, learning_rate=0.03,
@@ -574,6 +584,10 @@ def run_daily_pipeline():
         bundle = train_and_save_fx_bundle(train_years=5)
     else:
         bundle = joblib.load(MODEL_PATH)
+        # 旧15特徴モデルだった場合は自動で17特徴 (HYG/LQD Credit対応 V3.0) へ再学習アップグレード
+        if len(bundle.get("fx_bundles", {}).get("USD/JPY", {}).get("feature_names", [])) < 17:
+            print("[Auto-Upgrade] 旧15特徴モデルを検出 → V3.0 17特徴(Credit_Z/Chg20対応)へ自動再学習します...")
+            bundle = train_and_save_fx_bundle(train_years=5)
 
     cfg = load_user_config()
     now_jst = datetime.now(JST)
@@ -847,6 +861,55 @@ def run_daily_pipeline():
         hist_df = new_df
     hist_df.to_csv(HISTORY_CSV_PATH, index=False)
 
+    # ★ Crossandra V3.0 4軸物理装甲・CTA_NE6_VT12・厳選14本因果HRP・MOT・FX V3ルール統合
+    from engine.v3_armors_and_hrp import run_v3_macro_bundle
+    v3_bundle = run_v3_macro_bundle()
+    arm = v3_bundle["armors"]
+    cta_vt12 = v3_bundle["cta_vt12"]
+    hrp14 = v3_bundle["hrp14"]
+    fx_r3 = v3_bundle["fx_v3_rules"]
+
+    # V3.0 拡張ETF価格を prices へマージ
+    for tk, p_usd in v3_bundle.get("extra_prices_usd", {}).items():
+        if tk not in prices:
+            prices[tk] = {"usd": round(float(p_usd), 2), "jpy_unit": round(float(p_usd) * usdjpy, 1), "unit": "株"}
+
+    # FX Crossandra V3.0 ポジション計算 (V2.1 17特徴 + G10_Carry + 月末実需 + COT極端)
+    v21_jpy_pos = float(jpy_hrp["pos"].iloc[-1])
+    v21_eur_pos = float(eur_hrp["pos"].iloc[-1])
+    v3_fx_simple_jpy = float(np.clip(0.65 * v21_jpy_pos + 0.35 * fx_r3["g10_carry_sig"], -1.0, 1.0))
+    v3_fx_full_jpy = float(np.clip(
+        0.70 * v21_jpy_pos + 0.30 * fx_r3["g10_carry_sig"] + 0.25 * fx_r3["eom_sig"] + 0.20 * fx_r3["cot_sig"],
+        -1.0, 1.0,
+    ))
+
+    # V3.0 グランドマスター実効配分 (4軸物理装甲 × MOT外殻ブレーキ × CTA_NE6_VT12 + FX V3.0 Return Stacking 1.5x)
+    w_outer = arm["w_mot"]
+    w_us_eff = round(0.65 * arm["w_us_final"] * w_outer, 4)   # US大型35% + US中小型30% の実効枠
+    w_jp_eff = round(0.15 * arm["w_er_n225"] * w_outer, 4)    # JP大型/PEAD 15% の実効枠
+    w_cta_eff = round(0.20 * w_outer, 4)                      # 第4の柱 CTA_NE6_VT12 20%
+    alloc_v3_gm = {
+        "SPY": round(w_us_eff * 0.55, 4),
+        "IWM": round(w_us_eff * 0.45, 4),
+        "EWJ": w_jp_eff,
+    }
+    for tk, cw in cta_vt12["weights"].items():
+        if tk == "JPY_CASH":
+            continue
+        alloc_v3_gm[tk] = round(alloc_v3_gm.get(tk, 0.0) + w_cta_eff * cw, 4)
+    # FX V3.0 フル版を Return Stacking (上限1.50倍) で上乗せ
+    alloc_v3_gm["USD/JPY"] = round(v3_fx_full_jpy * 1.25, 4)
+    alloc_v3_gm["EUR/USD"] = round(v21_eur_pos * 0.25, 4)
+
+    # 第3エンジン: 厳選14本因果HRP (ETFネッティング × MOT外殻)
+    alloc_v3_hrp14 = {tk: round(w * w_outer, 4) for tk, w in hrp14["net_alloc"].items() if tk in prices}
+
+    # FX専用 Crossandra V3.0 フル版
+    alloc_v3_fx = {
+        "USD/JPY": round(v3_fx_full_jpy * 1.30, 4),
+        "EUR/USD": round(v21_eur_pos * 0.20, 4),
+    }
+
     payload = {
         "generated_at_jst": now_jst.strftime("%Y-%m-%d %H:%M JST"),
         "market_date": str(df_live.index[-1].date()),
@@ -861,6 +924,7 @@ def run_daily_pipeline():
             "policy_rate_source": policy_rate_src,
             "jp_policy_rate": jp_rate_now,
             "eu_policy_rate": eu_rate_now,
+            "engine_version": "Crossandra V3.0 (17-Feat Credit + 4-Axis Physics Armor + 14-HRP + MOT)",
         },
         "risk_state": risk_state,
         "macro": {
@@ -877,12 +941,36 @@ def run_daily_pipeline():
         "last_dates": last_dates,
         "prices": prices,
         "strategies": {
+            "v3_grand_master": {"name": "★Crossandra V3.0 グランドマスター (4軸装甲+MOT)", "alloc": alloc_v3_gm, "mode": "V3"},
+            "v3_hrp14_small":  {"name": "★V3.0 第3エンジン: 厳選14本因果HRP (ETF合算)", "alloc": alloc_v3_hrp14, "mode": "V3"},
+            "v3_fx_full":      {"name": "★Crossandra V3.0 FXフル (17特徴+Carry+月末+COT)", "alloc": alloc_v3_fx, "mode": "V3"},
             "v2_hrp":        {"name": "Crossandra V2 (HRP 守備)",    "alloc": alloc_v2_hrp,    "alloc_prev": prev_v2_hrp,    "risk_weights": w_hrp_map,    "port_lev": lev_v2_hrp,    "mode": "V2"},
             "v2_hrp_3a":     {"name": "Crossandra V2 (3資産 BTC無)", "alloc": alloc_v2_hrp_3a, "alloc_prev": prev_v2_hrp_3a, "risk_weights": w_hrp_3a_map, "port_lev": lev_v2_hrp_3a, "mode": "V2"},
             "v2_simple":     {"name": "Crossandra V2 (SIMPLE 攻め)", "alloc": alloc_v2_sim,    "alloc_prev": prev_v2_sim,    "risk_weights": w_sim_map,    "port_lev": lev_v2_sim,    "mode": "V2"},
             "boost_blend":   {"name": "Boost V1 (米国3x50+暗号50)",  "alloc": build_boost_alloc("BLEND_50_50"), "mode": "BOOST"},
             "boost_us3x":    {"name": "Boost V1 (米国3倍MA200のみ)", "alloc": build_boost_alloc("US3X_ONLY"),   "mode": "BOOST"},
             "boost_crypto":  {"name": "Boost V1 (暗号3強4Hのみ)",    "alloc": build_boost_alloc("CRYPTO_ONLY"), "mode": "BOOST"},
+        },
+        "v3": {
+            "armors": arm,
+            "cta_vt12": cta_vt12,
+            "hrp14": hrp14,
+            "fx_v3_rules": fx_r3,
+            "fx_v3_positions": {
+                "v21_jpy": round(v21_jpy_pos, 3),
+                "v3_simple_jpy": round(v3_fx_simple_jpy, 3),
+                "v3_full_jpy": round(v3_fx_full_jpy, 3),
+                "v21_eur": round(v21_eur_pos, 3),
+            },
+            "governance": {
+                "freeze_start": "2026-12-06",
+                "freeze_end": "2027-06-06",
+                "dd_warn_pct": -25.0,
+                "dd_stop_pct": -38.0,
+                "conservative_cagr": "13%〜18%",
+                "conservative_sharpe": "0.75〜1.10",
+                "conservative_dd": "-35%〜-46%",
+            },
         },
         "triggers": {
             "GLD": {"ma50": round(gld_sl["ma50"], 2), "ma150": round(gld_sl["ma150"], 2), "dist_ma50": gld_sl["dist_ma50_pct"], "dist_ma150": gld_sl["dist_ma150_pct"]},

@@ -17,9 +17,31 @@ const ACCOUNT_MAP = {
   "EUR/USD": "国内FX",
   "GLD": "新NISA",
   "SPY": "新NISA",
+  "IWM": "特定/NISA",
+  "EWJ": "特定/NISA",
   "TQQQ": "特定口座",
   "UPRO": "特定口座",
   "SHY": "待機債",
+  "SLV": "CTA/ETF",
+  "DBC": "CTA/ETF",
+  "TLT": "CTA/ETF",
+  "IEF": "CTA/ETF",
+  "EFA": "HRP14",
+  "EEM": "HRP14",
+  "EWH": "HRP14",
+  "VNQ": "HRP14",
+  "DVY": "HRP14",
+  "BRK-B": "HRP14",
+  "LQD": "HRP14",
+  "HYG": "HRP14",
+  "USO": "HRP14",
+  "XLK": "セクター",
+  "XLF": "セクター",
+  "XLE": "セクター",
+  "XLV": "セクター",
+  "XLI": "セクター",
+  "XLP": "セクター",
+  "XLU": "セクター",
   "BTC": "仮想通貨",
   "ETH": "仮想通貨",
   "SOL": "仮想通貨",
@@ -28,17 +50,18 @@ const ACCOUNT_MAP = {
 const ASSET_CATEGORY = {
   "USD/JPY": "FX",
   "EUR/USD": "FX",
-  "GLD": "ETF",
-  "SPY": "ETF",
-  "TQQQ": "ETF",
-  "UPRO": "ETF",
-  "SHY": "ETF",
   "BTC": "CRYPTO",
   "ETH": "CRYPTO",
   "SOL": "CRYPTO",
 };
 
-const ALL_ASSETS = ["USD/JPY", "EUR/USD", "GLD", "SPY", "TQQQ", "UPRO", "BTC", "ETH", "SOL", "SHY"];
+const CORE_ASSETS = ["USD/JPY", "EUR/USD", "GLD", "SPY", "TQQQ", "UPRO", "BTC", "ETH", "SOL", "SHY"];
+const ALL_ASSETS = [
+  "USD/JPY", "EUR/USD", "SPY", "IWM", "EWJ", "GLD", "SLV", "DBC", "TLT", "IEF", "SHY",
+  "TQQQ", "UPRO", "BTC", "ETH", "SOL",
+  "EFA", "EEM", "EWH", "VNQ", "DVY", "BRK-B", "LQD", "HYG", "USO",
+  "XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "XLU",
+];
 
 const STRESS_SCENARIOS = [
   {
@@ -233,7 +256,8 @@ function saveLocalState() {
 }
 
 function getActiveStrat() {
-  const key = STATE.active_strategy in DATA.strategies ? STATE.active_strategy : "v2_hrp";
+  const fallback = "v3_grand_master" in DATA.strategies ? "v3_grand_master" : "v2_hrp";
+  const key = STATE.active_strategy in DATA.strategies ? STATE.active_strategy : fallback;
   return { key, ...DATA.strategies[key] };
 }
 
@@ -670,7 +694,18 @@ function renderAll() {
   const fxSafeMargin = Math.max(fxReqMargin * 3.0, cap * 0.18);
 
   const guideEl = document.getElementById("accountGuideNote");
-  if (st.mode === "V2") {
+  if (st.mode === "V3" && DATA.v3) {
+    const arm = DATA.v3.armors;
+    const hrp = DATA.v3.hrp14;
+    const hedgeYen = st.key === "v3_hrp14_small" ? cap * (hrp.usd_hedge_frac || 0) * (arm.w_mot || 1) : 0;
+    guideEl.innerHTML = `
+      <div><strong>[Crossandra V3.0 4軸物理装甲]</strong> 米国装甲: <strong>${arm.w_us_final.toFixed(2)}</strong> (SPD ${arm.w_spd.toFixed(2)} / Koop ${arm.w_koop.toFixed(2)} / H_VR ${arm.w_hurst_vr.toFixed(2)} / NFCI ${arm.w_nfci.toFixed(2)}) · 最外殻MOT: <strong>${arm.w_mot.toFixed(2)}</strong></div>
+      <div>${st.key === "v3_hrp14_small"
+        ? `<strong>[為替ヘッジ保険目安]</strong> H2/H7/H10相当 USD/JPY売ヘッジ: <strong>${(hrp.usd_hedge_frac * 100).toFixed(1)}%</strong> (${fmtYen(hedgeYen)})`
+        : `<strong>[V3.0 証拠金＆退避]</strong> 現物枠 ${(spotSum * 100).toFixed(1)}% · 装甲退避キャッシュ <strong>${fmtYen(cashPct * cap)}</strong> (${(cashPct * 100).toFixed(1)}%) · FX実レバ <strong>${fxLev.toFixed(2)}倍</strong>`
+      }</div>
+    `;
+  } else if (st.mode === "V2") {
     guideEl.innerHTML = `
       <div><strong>[日本口座配分ガイド]</strong> 新NISA(GLD+SPY): <strong>${fmtYen(nisaYen)}</strong> · 仮想通貨現物: <strong>${fmtYen(cryptoYen)}</strong> · 現金クッション: <strong>${fmtYen(cashPct * cap)}</strong> (${(cashPct * 100).toFixed(1)}%)</div>
       <div><strong>[国内FX25倍証拠金]</strong> 実レバ合計: <strong>${fxLev.toFixed(2)}倍</strong> · 最低証拠金: ${fmtYen(fxReqMargin)} · 鉄壁安全目安(維持率300%+): <strong>${fmtYen(fxSafeMargin)}</strong></div>
@@ -746,7 +781,7 @@ function renderHoldingsClean(items) {
   });
 
   const activeItems = fullItems.filter((it) => Math.abs(it.curQty) > 1e-6);
-  const zeroItems = fullItems.filter((it) => Math.abs(it.curQty) <= 1e-6);
+  const zeroItems = fullItems.filter((it) => Math.abs(it.curQty) <= 1e-6 && (CORE_ASSETS.includes(it.asset) || byAsset[it.asset]));
 
   const activeEl = document.getElementById("activeHoldingsList");
   if (activeItems.length === 0) {
@@ -800,7 +835,10 @@ function renderTaxChecker(trStats) {
 
 function renderTradeHistory() {
   const trades = getActiveTrades().slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  const filtered = trades.filter((t) => ACTIVE_TRADE_FILTER === "ALL" || ASSET_CATEGORY[t.asset] === ACTIVE_TRADE_FILTER);
+  const filtered = trades.filter((t) => {
+    const cat = ASSET_CATEGORY[t.asset] || "ETF";
+    return ACTIVE_TRADE_FILTER === "ALL" || cat === ACTIVE_TRADE_FILTER;
+  });
   document.getElementById("tradeCountMeta").textContent = `${filtered.length}件 / 全${trades.length}件`;
 
   const listEl = document.getElementById("tradeHistoryList");
@@ -1012,7 +1050,7 @@ function renderMarketAnalytics() {
     `;
   }
 
-  // 3. AI 15 Macro & Trend Features Monitor
+  // 3. AI 17 Macro & Credit Features Monitor
   const feats = an.fx_features_snapshot || [];
   featEl.innerHTML = feats.map((f) => `
     <div class="feat-item">
@@ -1022,7 +1060,145 @@ function renderMarketAnalytics() {
   `).join("");
 }
 
+function renderV3Analytics() {
+  const v3 = DATA.v3;
+  const armorGrid = document.getElementById("v3ArmorGrid");
+  const fxGrid = document.getElementById("v3FxGrid");
+  const ctaBox = document.getElementById("v3CtaBox");
+  const hrpNetEl = document.getElementById("v3HrpNetTable");
+  const hrpSlEl = document.getElementById("v3HrpSleevesTable");
+  const govBox = document.getElementById("v3GovernanceBox");
+
+  if (!v3) {
+    const waitHtml = `<div class="var-row"><div class="var-title">GitHub Actions (Crossandra Daily Run) を1回実行すると V3.0 4軸物理装甲・14本HRP・FX V3.0 データが自動表示されます</div></div>`;
+    armorGrid.innerHTML = waitHtml;
+    fxGrid.innerHTML = waitHtml;
+    ctaBox.innerHTML = `<div class="card-meta">Actions実行待ち</div>`;
+    hrpNetEl.innerHTML = "";
+    hrpSlEl.innerHTML = "";
+    govBox.innerHTML = waitHtml;
+    return;
+  }
+
+  const arm = v3.armors;
+  const badgeColor = (w) => (w >= 0.85 ? "accent-green" : (w >= 0.65 ? "accent-amber" : "accent-red"));
+  document.getElementById("v3ArmorFinalBadge").textContent = `4軸装甲 ${arm.w_us_final.toFixed(2)} · MOT ${arm.w_mot.toFixed(2)}`;
+  armorGrid.innerHTML = `
+    <div class="var-row">
+      <div class="var-title">① SPD多様体 リーマン距離 (5資産 20日 vs 252日)</div>
+      <div class="var-vals"><span>距離Z: <strong>${arm.spd_z >= 0 ? "+" : ""}${arm.spd_z}σ</strong></span><span class="${badgeColor(arm.w_spd)}">倍率 ${arm.w_spd.toFixed(2)}x</span></div>
+    </div>
+    <div class="var-row">
+      <div class="var-title">② クープマン作用素 EDMD (振動/相転移 2軸)</div>
+      <div class="var-vals"><span>振 ${arm.koop_osc.toFixed(2)} / 転 ${arm.koop_trn.toFixed(2)}</span><span class="${badgeColor(arm.w_koop)}">倍率 ${arm.w_koop.toFixed(2)}x</span></div>
+    </div>
+    <div class="var-row">
+      <div class="var-title">③ 分散比 Hurst H_VR (90日レンジブレーキ)</div>
+      <div class="var-vals"><span>H_VR: <strong>${arm.hurst_spy.toFixed(3)}</strong></span><span class="${badgeColor(arm.w_hurst_vr)}">倍率 ${arm.w_hurst_vr.toFixed(2)}x</span></div>
+    </div>
+    <div class="var-row">
+      <div class="var-title">④ FRED 連銀金融ストレス (NFCI+STLFSI4 · 5日ラグ)</div>
+      <div class="var-vals"><span>Stress: <strong>${arm.fed_stress >= 0 ? "+" : ""}${arm.fed_stress}</strong></span><span class="${badgeColor(arm.w_nfci)}">倍率 ${arm.w_nfci.toFixed(2)}x</span></div>
+    </div>
+    <div class="var-row">
+      <div class="var-title">最外殻 MOT相関崩壊ブレーキ (v_act/v_sum) ＆ 日本株ER20</div>
+      <div class="var-vals"><span class="${badgeColor(arm.w_mot)}">MOT ${arm.w_mot.toFixed(2)}x (${arm.mot_collapse})</span><span class="card-meta">N225 ER20: ${arm.w_er_n225.toFixed(2)}x · TV18目安: ${arm.tv18_mult}x</span></div>
+    </div>
+    <div class="var-row">
+      <div class="var-title">参考2軸装甲 min(HYG/LQD CreditSmooth, VIX/VIX3M)</div>
+      <div class="var-vals"><span>CreditZ ${arm.credit_z >= 0 ? "+" : ""}${arm.credit_z} · VIX比 ${arm.vix_ratio}</span><span class="card-meta">2軸倍率 ${arm.w_armor_2axis.toFixed(2)}x</span></div>
+    </div>
+  `;
+
+  // FX Crossandra V3.0
+  const fxp = v3.fx_v3_positions;
+  const fxr = v3.fx_v3_rules;
+  document.getElementById("v3FxPosBadge").textContent = `フル版 ${fxp.v3_full_jpy >= 0 ? "+" : ""}${fxp.v3_full_jpy.toFixed(2)}`;
+  fxGrid.innerHTML = `
+    <div class="var-row">
+      <div class="var-title">V3.0 フル版 (70% V2.1 + 30% Carry + 25% 月末 + 20% COT)</div>
+      <div class="var-vals"><span class="${fxp.v3_full_jpy >= 0 ? "accent-green" : "accent-red"}">USD/JPY: <strong>${fxp.v3_full_jpy >= 0 ? "+" : ""}${fxp.v3_full_jpy.toFixed(2)}</strong></span><span class="card-meta">シンプル版: ${fxp.v3_simple_jpy >= 0 ? "+" : ""}${fxp.v3_simple_jpy.toFixed(2)}</span></div>
+    </div>
+    <div class="var-row">
+      <div class="var-title">① V2.1 17特徴LGBM (Credit_Z/Chg20 + Q10ブレーキ)</div>
+      <div class="var-vals"><span>USD/JPY: ${fxp.v21_jpy >= 0 ? "+" : ""}${fxp.v21_jpy.toFixed(2)}</span><span class="card-meta">EUR/USD: ${fxp.v21_eur >= 0 ? "+" : ""}${fxp.v21_eur.toFixed(2)}</span></div>
+    </div>
+    <div class="var-row">
+      <div class="var-title">② G10 Carry × Credit / ③ 月末実需 (SPY−EWJ) / ④ CFTC COT</div>
+      <div class="var-vals"><span>Carry ${fxr.g10_carry_sig.toFixed(1)} · 月末 ${fxr.eom_sig >= 0 ? "+" : ""}${fxr.eom_sig.toFixed(2)}</span><span class="card-meta">COT: ${fxr.cot_status}</span></div>
+    </div>
+  `;
+
+  // CTA_NE6_VT12 & 14-Sleeve HRP Netting
+  const cta = v3.cta_vt12;
+  const hrp = v3.hrp14;
+  document.getElementById("v3HrpVolBadge").textContent = `14本HRP 20日Vol ${hrp.vol20_pct}%`;
+  const ctaMomStr = Object.entries(cta.mom60).map(([k, v]) => `${k}:${v >= 0 ? "+" : ""}${v}%`).join(" / ");
+  const ctaAllocStr = Object.entries(cta.weights).map(([k, v]) => `<strong>${k} ${(v * 100).toFixed(1)}%</strong>`).join(" · ");
+  ctaBox.innerHTML = `
+    <div><strong>[第4の柱 CTA_NE6_VT12 今週の発注]</strong> ${ctaAllocStr}</div>
+    <div class="mono" style="font-size:10.5px; color:var(--muted); margin-top:4px;">60日Mom: ${ctaMomStr} · USDJPY60d: ${cta.fx_mom60_pct >= 0 ? "+" : ""}${cta.fx_mom60_pct}%</div>
+    <div class="mono" style="font-size:10.5px; color:var(--amber); margin-top:4px;">14本HRP 為替ヘッジ保険(H2/H7/H10) USD/JPY売目安: ${(hrp.usd_hedge_frac * 100).toFixed(1)}%</div>
+  `;
+
+  const cap = getActiveCapital();
+  const netRows = Object.entries(hrp.net_alloc || {});
+  hrpNetEl.innerHTML = `
+    <table class="mini-table">
+      <thead><tr><th>ETF / FX (14本合算)</th><th>比率</th><th>金額目安</th></tr></thead>
+      <tbody>
+        ${netRows.map(([tk, w]) => `
+          <tr>
+            <td><strong>${tk}</strong> <span class="acct-tag">${ACCOUNT_MAP[tk] || "ETF"}</span></td>
+            <td>${(w * 100).toFixed(1)}%</td>
+            <td>${fmtYen(cap * w)}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+
+  const slRows = Object.entries(hrp.sleeve_weights || {});
+  hrpSlEl.innerHTML = `
+    <table class="mini-table">
+      <thead><tr><th>厳選14スリーブ (因果252日HRP)</th><th>配分比率</th></tr></thead>
+      <tbody>
+        ${slRows.map(([nm, w]) => `<tr><td>${nm}</td><td>${(w * 100).toFixed(1)}%</td></tr>`).join("")}
+      </tbody>
+    </table>
+  `;
+
+  // Live Governance & DD Protocol
+  const gov = v3.governance || {};
+  const freezeEnd = new Date(`${gov.freeze_end || "2027-06-06"}T00:00:00`);
+  const remDays = Math.max(0, Math.ceil((freezeEnd - new Date()) / 86400000));
+  const eqHist = getActiveEquityHistory();
+  let curDdPct = 0;
+  if (eqHist.length >= 2) {
+    const peak = Math.max(...eqHist.map((p) => p.equity));
+    const lastEq = eqHist[eqHist.length - 1].equity;
+    curDdPct = peak > 0 ? ((lastEq / peak) - 1) * 100 : 0;
+  }
+  const ddCls = curDdPct <= (gov.dd_stop_pct || -38) ? "accent-red" : (curDdPct <= (gov.dd_warn_pct || -25) ? "accent-amber" : "accent-green");
+  document.getElementById("v3FreezeBadge").textContent = remDays > 0 ? `ロジック凍結 残${remDays}日` : "凍結期間満了";
+  govBox.innerHTML = `
+    <div class="var-row">
+      <div class="var-title">ロジック変更禁止期間 (事前登録ガバナンス)</div>
+      <div class="var-vals"><span>${gov.freeze_start} 〜 ${gov.freeze_end}</span><span class="accent-green">残 ${remDays}日</span></div>
+    </div>
+    <div class="var-row">
+      <div class="var-title">現在ドローダウン vs 撤退トリガー (警告 -25% / 強制縮小 -38%)</div>
+      <div class="var-vals"><span class="${ddCls}">現在DD: <strong>${curDdPct.toFixed(2)}%</strong></span><span class="card-meta">${curDdPct <= -38 ? "🚨 強制50%縮小" : (curDdPct <= -25 ? "⚠️ 緊急点検" : "✓ 安全圏内")}</span></div>
+    </div>
+    <div class="var-row">
+      <div class="var-title">実運用保守目安 (生存者・多重検定割引後)</div>
+      <div class="var-vals"><span>CAGR ${gov.conservative_cagr} · SR ${gov.conservative_sharpe}</span><span class="card-meta">想定DD ${gov.conservative_dd}</span></div>
+    </div>
+  `;
+}
+
 function renderAnalytics() {
+  renderV3Analytics();
   renderMarketAnalytics();
   const ch = DATA.charts;
   const usdjpy = LIVE_QUOTES.usdjpy || DATA.macro.usdjpy;

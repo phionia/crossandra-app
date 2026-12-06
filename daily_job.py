@@ -77,6 +77,12 @@ def build_notification_message(payload, cfg):
 
     lines.append("━━━━━━━━━━━━━━━━━━")
     lines.append(f"📌 QQQ vs MA200: {m['qqq_dist_pct']:+.1f}% ({'ON' if m['us3x_on'] else '避難'}) | BTC 4H撤退: ${btc_tr['stop_3_5d']:,.0f} ({btc_tr['dist_stop']:+.1f}%)")
+    v3 = payload.get("v3")
+    if v3:
+        arm = v3["armors"]
+        fxp = v3["fx_v3_positions"]
+        lines.append(f"🛡️ V3.0 4軸装甲: {arm['w_us_final']:.2f} (SPD:{arm['w_spd']:.2f} / Koop:{arm['w_koop']:.2f} / H_VR:{arm['w_hurst_vr']:.2f} / NFCI:{arm['w_nfci']:.2f}) | MOT:{arm['w_mot']:.2f}")
+        lines.append(f"💱 FX V3.0 USD/JPY: {fxp['v3_full_jpy']:+.2f} (V2.1:{fxp['v21_jpy']:+.2f} / Carry:{v3['fx_v3_rules']['g10_carry_sig']:.1f} / COT:{v3['fx_v3_rules']['cot_z']:+.1f})")
     if app_url:
         lines.append(f"📱 スマホアプリを開く: {app_url}")
     return "\n".join(lines), bool(urgent_reasons)
