@@ -120,7 +120,14 @@ function fmtQty(asset, qty, signed = false) {
 }
 
 function priceUnitLabel(asset) {
-  return asset === "USD/JPY" ? "円" : "USD";
+  if (asset === "USD/JPY" || asset.endsWith(".T") || DATA?.prices?.[asset]?.currency === "JPY") return "円";
+  return "USD";
+}
+
+function assetDisplayName(asset) {
+  const nm = DATA?.prices?.[asset]?.name;
+  if (nm && asset.endsWith(".T")) return `${asset.slice(0, -2)} ${nm}`;
+  return asset;
 }
 
 function isDemoMode() {
@@ -150,6 +157,9 @@ function getActiveEquityHistory() {
 
 function getLivePrice(asset) {
   const base = DATA?.prices?.[asset] || { usd: 0, jpy_unit: 1, unit: "" };
+  if (asset.endsWith(".T") || base.currency === "JPY") {
+    return { quote: Number(base.jpy_unit || base.usd || 0), jpy_unit: Number(base.jpy_unit || base.usd || 0), unit: base.unit || "株" };
+  }
   const usdjpy = LIVE_QUOTES.usdjpy || DATA?.macro?.usdjpy || 150;
   const eurusd = LIVE_QUOTES.eurusd || DATA?.macro?.eurusd || 1.08;
   if (asset === "USD/JPY") return { quote: usdjpy, jpy_unit: usdjpy * 10000, unit: "万通貨" };
@@ -166,17 +176,20 @@ function calcUnrealizedPnlJpy(asset, qty, avgCost) {
   if (Math.abs(q) < 1e-8 || c <= 0) return { pnlJpy: 0, pnlPct: 0, hasCost: false };
   const p = getLivePrice(asset);
   const usdjpy = LIVE_QUOTES.usdjpy || DATA?.macro?.usdjpy || 150;
+  const isJpyStock = asset.endsWith(".T") || DATA?.prices?.[asset]?.currency === "JPY";
   let pnlJpy = 0;
   if (asset === "USD/JPY") {
     pnlJpy = q * 10000 * (p.quote - c);
   } else if (asset === "EUR/USD") {
     pnlJpy = q * 10000 * (p.quote - c) * usdjpy;
+  } else if (isJpyStock) {
+    pnlJpy = q * (p.quote - c);
   } else {
     pnlJpy = q * (p.quote - c) * usdjpy;
   }
   const costBasisJpy = asset === "USD/JPY"
     ? Math.abs(q) * 10000 * c
-    : (asset === "EUR/USD" ? Math.abs(q) * 10000 * c * usdjpy : Math.abs(q) * c * usdjpy);
+    : (asset === "EUR/USD" ? Math.abs(q) * 10000 * c * usdjpy : (isJpyStock ? Math.abs(q) * c : Math.abs(q) * c * usdjpy));
   const pnlPct = costBasisJpy > 0 ? (pnlJpy / costBasisJpy) * 100 : 0;
   return { pnlJpy, pnlPct, hasCost: true };
 }
@@ -546,12 +559,15 @@ function renderAll() {
   // Trade Analysis for Realized PnL & Tax
   const trStats = analyzeTradesAndPositions(trades);
 
-  // Build Action Cards
+  // Build Action Cards (Include JP stocks dynamically when selected!)
   const assetSet = new Set(Object.keys(st.alloc));
   Object.entries(holdings).forEach(([a, q]) => {
     if (Math.abs(Number(q || 0)) > 1e-6 && DATA.prices[a]) assetSet.add(a);
   });
-  const orderedAssets = ALL_ASSETS.filter((a) => assetSet.has(a));
+  const orderedAssets = [
+    ...ALL_ASSETS.filter((a) => assetSet.has(a)),
+    ...Array.from(assetSet).filter((a) => !ALL_ASSETS.includes(a) && DATA.prices[a]).sort(),
+  ];
 
   let actionCount = 0;
   let closeCount = 0;
@@ -665,8 +681,8 @@ function renderAll() {
         <div class="act-card ${it.act.cardClass}">
           <div class="act-top">
             <div class="act-name-wrap">
-              <span class="act-asset">${it.asset}</span>
-              <span class="acct-tag">${ACCOUNT_MAP[it.asset] || "口座"}</span>
+              <span class="act-asset">${assetDisplayName(it.asset)}</span>
+              <span class="acct-tag">${ACCOUNT_MAP[it.asset] || (it.asset.endsWith(".T") ? "日本株" : "口座")}</span>
               ${deltaHtml}
             </div>
             <span class="badge ${it.act.badge}">${it.act.label}</span>
@@ -705,6 +721,12 @@ function renderAll() {
         ? `<strong>[為替ヘッジ保険目安]</strong> H2/H7/H10相当 USD/JPY売ヘッジ: <strong>${(hrp.usd_hedge_frac * 100).toFixed(1)}%</strong> (${fmtYen(hedgeYen)})`
         : `<strong>[V3.0 証拠金＆退避]</strong> 現物枠 ${(spotSum * 100).toFixed(1)}% · 装甲退避キャッシュ <strong>${fmtYen(cashPct * cap)}</strong> (${(cashPct * 100).toFixed(1)}%) · FX実レバ <strong>${fxLev.toFixed(2)}倍</strong>`
       }</div>
+    `;
+  } else if (st.mode === "JP_SHORT" && DATA.jp_short) {
+    const js = DATA.jp_short;
+    guideEl.innerHTML = `
+      <div><strong>[日本株 短期スイング×6大テーマ (翌朝09:00寄り成行)]</strong> 投資率 <strong>${js.invested_pct}%</strong> / 円現金 <strong>${js.cash_pct}%</strong> (デッドバンド ±1.5%)</div>
+      <div>日経225: <strong>¥${js.n225_close.toLocaleString()}</strong> (MA100${js.n225_above_ma100 ? "上" : "下"} · H_VR ${js.n225_hurst_vr} · Vol20 ${js.n225_vol20_pct}%)</div>
     `;
   } else if (st.mode === "V2") {
     guideEl.innerHTML = `
@@ -798,7 +820,7 @@ function renderAutoPaperBot() {
         <tbody>
           ${positions.map((p) => `
             <tr>
-              <td><strong>${p.asset}</strong></td>
+              <td><strong>${assetDisplayName(p.asset)}</strong></td>
               <td>${p.qty}${p.unit}</td>
               <td>${p.avg_cost}</td>
               <td>${p.cur_price}</td>
@@ -823,7 +845,7 @@ function renderAutoPaperBot() {
         <div class="trade-card">
           <div class="trade-card-top">
             <div class="act-name-wrap">
-              <span class="act-asset">${t.asset}</span>
+              <span class="act-asset">${assetDisplayName(t.asset)}</span>
               <span class="badge ${isBuy ? "add" : "close"}">${isBuy ? "自動買" : "自動売"}</span>
             </div>
             <span class="card-meta mono">${t.date}</span>
@@ -1307,8 +1329,103 @@ function renderV3Analytics() {
   `;
 }
 
+function renderJpAndTdnet() {
+  const js = DATA.jp_short;
+  const td = DATA.tdnet;
+  const macroBox = document.getElementById("jpMacroBox");
+  const ordersEl = document.getElementById("jpOrdersTable");
+  const newEntEl = document.getElementById("jpNewEntriesBox");
+  const themesEl = document.getElementById("jpThemesGrid");
+  const tdListEl = document.getElementById("tdnetList");
+
+  if (!js) {
+    macroBox.innerHTML = `<div class="card-meta">次回Actions実行後に日本株短期6エンジン・6大テーマデータが表示されます</div>`;
+    ordersEl.innerHTML = "";
+    newEntEl.innerHTML = "";
+    themesEl.innerHTML = `<div class="var-row"><div class="var-title">Actions実行待ち</div></div>`;
+  } else {
+    document.getElementById("jpShortMeta").textContent = `${js.data_date} · 投資率 ${js.invested_pct}%`;
+    macroBox.innerHTML = `
+      <div><strong>日経225 ¥${js.n225_close.toLocaleString()}</strong> (MA100${js.n225_above_ma100 ? "上 🟢" : "下 🔴"} · H_VR ${js.n225_hurst_vr} · Vol20 ${js.n225_vol20_pct}%)</div>
+      <div class="mono" style="font-size:11px; color:var(--muted); margin-top:4px;">大型30銘柄スイング60% (ST25/12/30/34) + 6大テーマ連想買い40% (TH6/TH5) · 円現金 ${js.cash_pct}%</div>
+    `;
+
+    const cap = Number(STATE.capital_jpy || 3000000);
+    const orders = js.orders || [];
+    ordersEl.innerHTML = orders.length ? `
+      <table class="mini-table">
+        <thead><tr><th>銘柄</th><th>現在値</th><th>目標</th><th>100株目安</th><th>前回比</th><th>判定</th></tr></thead>
+        <tbody>
+          ${orders.map((o) => {
+            const amt = cap * o.weight;
+            const sh100 = o.price_jpy > 0 ? Math.floor((amt / o.price_jpy) / 100) * 100 : 0;
+            const actCls = o.action === "BUY" ? "accent-green" : (o.action === "SELL" ? "accent-red" : "card-meta");
+            return `
+              <tr>
+                <td><strong>${o.code}</strong> ${o.name}</td>
+                <td>¥${Math.round(o.price_jpy).toLocaleString()}</td>
+                <td>${(o.weight * 100).toFixed(1)}%</td>
+                <td>${sh100}株</td>
+                <td>${o.diff_weight >= 0 ? "+" : ""}${(o.diff_weight * 100).toFixed(1)}%</td>
+                <td class="${actCls}"><strong>${o.action}</strong></td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    ` : `<div class="card-meta">該当発注なし（フルキャッシュ待機）</div>`;
+
+    const entries = Object.entries(js.today_new_entries || {});
+    newEntEl.innerHTML = entries.map(([ename, arr]) => `
+      <div class="var-row">
+        <div class="var-title">${ename}</div>
+        <div style="font-size:11.5px; color:var(--text);">${arr.length ? arr.join(" / ") : "新規点火なし"}</div>
+      </div>
+    `).join("");
+
+    themesEl.innerHTML = (js.themes || []).map((th) => `
+      <div class="var-row">
+        <div class="var-title">${th.theme} ${th.is_burst ? '<span class="badge add">★連想バースト</span>' : ""}</div>
+        <div class="var-vals">
+          <span class="${th.rel5_pct >= 0 ? "accent-green" : "accent-red"}">5日超過 ${th.rel5_pct >= 0 ? "+" : ""}${th.rel5_pct}%</span>
+          <span class="card-meta">出来高 ${th.burst_pct}% · 報道 ${th.news_per_day >= 0 ? `${th.news_per_day}件/日` : "--"}</span>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  if (!td) {
+    document.getElementById("tdnetMeta").textContent = "待機中";
+    tdListEl.innerHTML = `<div class="trade-card"><div class="card-meta">次回Actions実行後に東証TDnet一次材料（PDF解析付）が表示されます</div></div>`;
+  } else {
+    document.getElementById("tdnetMeta").textContent = `${td.scan_date} · ${td.hits_count}件 / 全${td.scanned_total}開示`;
+    const hits = td.hits || [];
+    tdListEl.innerHTML = hits.length ? hits.map((h) => {
+      const tierCls = h.tier === "S-TIER" ? "close" : (h.tier === "A-TIER" ? "add" : "trim");
+      const linkHtml = h.pdf_url ? `<a href="${h.pdf_url}" target="_blank" rel="noopener noreferrer" class="mini-btn" style="text-decoration:none;">📄 PDFを開く</a>` : "";
+      return `
+        <div class="trade-card">
+          <div class="trade-card-top">
+            <div class="act-name-wrap">
+              <span class="act-asset">${h.code} ${h.name}</span>
+              <span class="badge ${tierCls}">${h.tier} (${h.score})</span>
+            </div>
+            <span class="card-meta mono">${h.time}</span>
+          </div>
+          <div style="font-size:12px; color:var(--text); margin:4px 0;">${h.title}</div>
+          <div class="trade-card-foot">
+            <span class="mono" style="font-size:10.5px;">${h.tags}${h.pdf_note ? ` | ${h.pdf_note}` : ""}</span>
+            ${linkHtml}
+          </div>
+        </div>
+      `;
+    }).join("") : `<div class="trade-card"><div class="card-meta">高スコア一次好材料なし (最低スコア22)</div></div>`;
+  }
+}
+
 function renderAnalytics() {
   renderV3Analytics();
+  renderJpAndTdnet();
   renderMarketAnalytics();
   const ch = DATA.charts;
   const usdjpy = LIVE_QUOTES.usdjpy || DATA.macro.usdjpy;

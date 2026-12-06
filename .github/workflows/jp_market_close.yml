@@ -1,0 +1,35 @@
+name: JP Market Close (Short-Term 6-Engine & TDnet Radar)
+
+on:
+  schedule:
+    # 平日 15:45 JST (= 06:45 UTC) 日本株大引け後に翌朝09:00発注票＆当日TDnet好材料を自動更新
+    - cron: '45 6 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  jp-close-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - run: pip install -r requirements.txt
+      - name: Run JP Short-Term 6-Engine, TDnet Radar & Paper Bots
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          CROSSANDRA_APP_URL: ${{ secrets.CROSSANDRA_APP_URL }}
+        run: python daily_job.py
+      - name: Commit updated JP signals, TDnet logs & paper trades
+        run: |
+          git config user.name "Crossandra Bot"
+          git config user.email "bot@crossandra.local"
+          git add docs/data/latest.json data/ models/
+          git diff --staged --quiet || git commit -m "chore: JP market close short-term & TDnet update $(date -u +'%Y-%m-%d')"
+          git push

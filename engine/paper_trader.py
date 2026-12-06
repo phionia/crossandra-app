@@ -53,6 +53,16 @@ BOT_SPECS = {
         "fx_deadband": 0.05,
         "crypto_deadband": 0.06,
         "apply_hrp_fx_hedge": False,
+        "daily_stock_exec": False,
+    },
+    "jp_short_term": {
+        "label": "日本株 短期スイング(300万)",
+        "initial_capital": 3_000_000.0,
+        "etf_deadband": 0.015,   # 02_JP_Short_Term_Dashboard 仕様準拠 (±1.5%)
+        "fx_deadband": 0.04,
+        "crypto_deadband": 0.06,
+        "apply_hrp_fx_hedge": False,
+        "daily_stock_exec": True,  # 3-5日短期スイングのため毎営業日執行
     },
 }
 
@@ -65,11 +75,21 @@ def _is_crypto(asset: str) -> bool:
     return asset in ("BTC", "ETH", "SOL")
 
 
+def _is_jpy_stock(asset: str, prices: Dict = None) -> bool:
+    if asset.endswith(".T"):
+        return True
+    if prices and prices.get(asset, {}).get("currency") == "JPY":
+        return True
+    return False
+
+
 def _cost_rate(asset: str, vix: float) -> float:
     """現実的な片道コスト率 (スプレッド+手数料+VIX連動スリッページ)"""
     vix_mult = 1.0 + max(0.0, (vix - 20.0) / 15.0)
     if _is_fx(asset):
         return 0.0002 * vix_mult
+    if _is_jpy_stock(asset):
+        return 0.0010 * vix_mult  # 日本株: 片道10bps (SBI/楽天無料+スリッページ)
     if _is_crypto(asset):
         return 0.0015 * vix_mult
     return 0.0015 * vix_mult
@@ -83,6 +103,8 @@ def _position_pnl_jpy(asset: str, qty: float, avg_cost_quote: float, prices: Dic
         return qty * 10000.0 * (cur_quote - avg_cost_quote)
     if asset == "EUR/USD":
         return qty * 10000.0 * (cur_quote - avg_cost_quote) * usdjpy
+    if _is_jpy_stock(asset, prices):
+        return qty * (cur_quote - avg_cost_quote)
     return qty * (cur_quote - avg_cost_quote) * usdjpy
 
 
@@ -276,6 +298,12 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                         skipped_reasons.add("暗号4Hデッドバンド内")
                         continue
                     exec_reason = "暗号4Hシグナル即時執行"
+                elif spec.get("daily_stock_exec"):
+                    # 日本株短期スイング(3-5日): 毎営業日±1.5%デッドバンドで即時執行
+                    if not need_close_all and abs(tgt_w - cur_w) < spec["etf_deadband"]:
+                        skipped_reasons.add("短期スイングDB±1.5%内")
+                        continue
+                    exec_reason = "日本株短期スイング日次執行"
                 else:
                     # 株式・ETF・CTA・14本HRP: 平常時は週1回(週初)のみ執行 / 緊急装甲やMA200切替時は即時割り込み!
                     if bot_key == "boost_blend" and us3x_switched and asset in ("TQQQ", "UPRO", "SHY"):
@@ -312,6 +340,8 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                         realized_jpy = sgn * closed_abs * 10000.0 * (exec_quote - cur_avg)
                     elif asset == "EUR/USD":
                         realized_jpy = sgn * closed_abs * 10000.0 * (exec_quote - cur_avg) * usdjpy
+                    elif _is_jpy_stock(asset, prices):
+                        realized_jpy = sgn * closed_abs * (exec_quote - cur_avg)
                     else:
                         realized_jpy = sgn * closed_abs * (exec_quote - cur_avg) * usdjpy
 

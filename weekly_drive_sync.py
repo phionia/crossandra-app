@@ -150,7 +150,7 @@ def run_weekly_sync():
             "mimeType": "application/json",
         },
     ]
-    for fname in ("paper_trades.csv", "paper_equity.csv"):
+    for fname in ("paper_trades.csv", "paper_equity.csv", "jp_short_term_signal_log.csv", "tdnet_catalyst_log.csv"):
         fpath = DATA_DIR / fname
         if fpath.exists():
             files_payload.append({

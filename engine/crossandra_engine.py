@@ -926,6 +926,28 @@ def run_daily_pipeline():
         "EUR/USD": round(v21_eur_pos * 0.20, 4),
     }
 
+    # ★ 日本株 短期高頻度スイング×6大テーマ (02) ＆ 東証TDnet一次材料レーダー (03)
+    try:
+        from engine.jp_short_and_tdnet import run_jp_short_term_engine, run_tdnet_catalyst_scan
+        jp_short = run_jp_short_term_engine(check_news=True, save_log=True)
+        for tk, p_jpy in jp_short.get("jp_prices_jpy", {}).items():
+            prices[tk] = {
+                "usd": round(float(p_jpy), 1), "jpy_unit": round(float(p_jpy), 1),
+                "unit": "株", "currency": "JPY", "name": jp_short["jp_names"].get(tk, tk),
+            }
+        alloc_jp_short = jp_short.get("net_weights", {})
+    except Exception as e:
+        print(f"[WARN] JP short-term engine skipped: {e}")
+        jp_short = None
+        alloc_jp_short = {}
+
+    try:
+        from engine.jp_short_and_tdnet import run_tdnet_catalyst_scan
+        tdnet_res = run_tdnet_catalyst_scan(min_score=22, parse_pdf=True, lookback_days=4)
+    except Exception as e:
+        print(f"[WARN] TDnet radar skipped: {e}")
+        tdnet_res = None
+
     payload = {
         "generated_at_jst": now_jst.strftime("%Y-%m-%d %H:%M JST"),
         "market_date": str(df_live.index[-1].date()),
@@ -959,6 +981,7 @@ def run_daily_pipeline():
         "strategies": {
             "v3_grand_master": {"name": "★Crossandra V3.0 グランドマスター (4軸装甲+MOT)", "alloc": alloc_v3_gm, "mode": "V3"},
             "v3_hrp14_small":  {"name": "★V3.0 第3エンジン: 厳選14本因果HRP (ETF合算)", "alloc": alloc_v3_hrp14, "mode": "V3"},
+            "jp_short_term":   {"name": "★日本株 短期スイング×6大テーマ (翌朝09:00発注票)", "alloc": alloc_jp_short, "mode": "JP_SHORT"},
             "v3_fx_full":      {"name": "★Crossandra V3.0 FXフル (17特徴+Carry+月末+COT)", "alloc": alloc_v3_fx, "mode": "V3"},
             "v2_hrp":        {"name": "Crossandra V2 (HRP 守備)",    "alloc": alloc_v2_hrp,    "alloc_prev": prev_v2_hrp,    "risk_weights": w_hrp_map,    "port_lev": lev_v2_hrp,    "mode": "V2"},
             "v2_hrp_3a":     {"name": "Crossandra V2 (3資産 BTC無)", "alloc": alloc_v2_hrp_3a, "alloc_prev": prev_v2_hrp_3a, "risk_weights": w_hrp_3a_map, "port_lev": lev_v2_hrp_3a, "mode": "V2"},
@@ -988,6 +1011,8 @@ def run_daily_pipeline():
                 "conservative_dd": "-35%〜-46%",
             },
         },
+        "jp_short": jp_short,
+        "tdnet": tdnet_res,
         "triggers": {
             "GLD": {"ma50": round(gld_sl["ma50"], 2), "ma150": round(gld_sl["ma150"], 2), "dist_ma50": gld_sl["dist_ma50_pct"], "dist_ma150": gld_sl["dist_ma150_pct"]},
             "SPY": {"ma50": round(spy_sl["ma50"], 2), "ma150": round(spy_sl["ma150"], 2), "dist_ma50": spy_sl["dist_ma50_pct"], "dist_ma150": spy_sl["dist_ma150_pct"]},

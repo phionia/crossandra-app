@@ -86,6 +86,16 @@ def build_notification_message(payload, cfg):
     pb = payload.get("paper_bots", {}).get("v3_grand_master")
     if pb:
         lines.append(f"🤖 自動売買ボット(V3.0): ¥{pb['equity_jpy']:,.0f} ({pb['ret_pct']:+.2f}% / DD {pb['dd_pct']:.2f}% / 対SPY {pb['alpha_vs_spy_pct']:+.2f}% / 本日約定 {pb['trades_today']}件)")
+    pb_jp = payload.get("paper_bots", {}).get("jp_short_term")
+    if pb_jp:
+        lines.append(f"🇯🇵 日本株短期ボット: ¥{pb_jp['equity_jpy']:,.0f} ({pb_jp['ret_pct']:+.2f}% / 本日約定 {pb_jp['trades_today']}件)")
+    td = payload.get("tdnet")
+    if td and td.get("new_hits"):
+        top_td = [h for h in td["new_hits"] if h["score"] >= 30][:4]
+        if top_td:
+            lines.append("⚡ **TDnet一次好材料 (新規検知)**")
+            for h in top_td:
+                lines.append(f"  ・[{h['tier']} {h['score']}] {h['code']} {h['name']} ({h['tags']}) {h['pdf_note']}")
     if app_url:
         lines.append(f"📱 スマホアプリを開く: {app_url}")
     return "\n".join(lines), bool(urgent_reasons)
