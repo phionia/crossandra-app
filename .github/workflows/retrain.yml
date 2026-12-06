@@ -1,12 +1,10 @@
-name: Crossandra Quarterly FX Model Retrain
+name: Crossandra Semi-Annual FX Model Retrain
 
 on:
   schedule:
-    # 3ヶ月ごと (1月・4月・7月・10月の1日 06:00 JST = 前日21:00 UTC) にFX LightGBMモデルを自動再学習
+    # 半年ごと (1月1日・7月1日 06:00 JST = 前日21:00 UTC) にFX LightGBMモデルを自動再学習
     - cron: '0 21 31 12 *'
-    - cron: '0 21 31 3 *'
     - cron: '0 21 30 6 *'
-    - cron: '0 21 30 9 *'
   workflow_dispatch:
 
 permissions:

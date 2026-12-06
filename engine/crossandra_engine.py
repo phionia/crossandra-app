@@ -919,7 +919,7 @@ def run_daily_pipeline():
             "train_start": jpy_meta["train_start"],
             "train_end": jpy_meta["train_end"],
             "age_days": model_age_days,
-            "retrain_recommended": model_age_days >= 100,
+            "retrain_recommended": model_age_days >= 180,
             "crypto_source": src_c,
             "policy_rate_source": policy_rate_src,
             "jp_policy_rate": jp_rate_now,

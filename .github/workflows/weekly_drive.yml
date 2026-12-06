@@ -1,0 +1,33 @@
+name: Crossandra Weekly Data & Google Drive Sync
+
+on:
+  schedule:
+    # 毎週日曜 07:00 JST (= 土曜 22:00 UTC) に自動で週次データ取得＆Google Driveアップロード
+    - cron: '0 22 * * 6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  weekly_sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - run: pip install -r requirements.txt
+      - name: Run Weekly Data Sync & Upload to Google Drive
+        env:
+          GDRIVE_WEBHOOK_URL: ${{ secrets.GDRIVE_WEBHOOK_URL }}
+          GDRIVE_WEBHOOK_SECRET: ${{ secrets.GDRIVE_WEBHOOK_SECRET }}
+        run: python weekly_drive_sync.py
+      - name: Commit updated weekly CSV logs & web data
+        run: |
+          git config user.name "Crossandra Bot"
+          git config user.email "bot@crossandra.local"
+          git add data/live_paper_signal_log.csv data/crossandra_v3_signal_history.csv data/signal_history.csv docs/data/latest.json models/crossandra_v2_bundle.pkl
+          git diff --staged --quiet || git commit -m "chore: weekly V3.0 data & Drive backup sync"
+          git push
