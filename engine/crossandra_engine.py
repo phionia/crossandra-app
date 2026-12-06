@@ -199,10 +199,26 @@ def apply_1d_deadband(arr, deadband=0.06):
 
 def download_daily_all(start_date):
     tickers = ["JPY=X", "EURUSD=X", "GLD", "SPY", "QQQ", "TQQQ", "UPRO", "SHY", "HYG", "LQD", "^TNX", "^IRX", "^VIX", "DX-Y.NYB"]
-    raw = yf.download(tickers, start=start_date, auto_adjust=True, progress=False)
-    close_raw = (raw["Close"].copy() if isinstance(raw.columns, pd.MultiIndex) else raw.copy())[tickers]
+    raw = yf.download(tickers, start=start_date, auto_adjust=True, progress=False, threads=False)
+    close_raw = (raw["Close"].copy() if isinstance(raw.columns, pd.MultiIndex) else raw.copy())
     if getattr(close_raw.index, "tz", None) is not None:
         close_raw.index = close_raw.index.tz_localize(None)
+    # 欠損ティッカーがあれば個別リトライ (DX-Y.NYB失敗時はUUPで代替)
+    for t in tickers:
+        if t not in close_raw.columns or close_raw[t].dropna().empty:
+            for cand in ([t, "UUP"] if t == "DX-Y.NYB" else [t]):
+                try:
+                    time.sleep(0.5)
+                    r_one = yf.download(cand, start=start_date, auto_adjust=True, progress=False, threads=False)
+                    s_one = r_one["Close"].squeeze() if isinstance(r_one.columns, pd.MultiIndex) else r_one["Close"]
+                    if getattr(s_one.index, "tz", None) is not None:
+                        s_one.index = s_one.index.tz_localize(None)
+                    if not s_one.dropna().empty:
+                        close_raw[t] = s_one
+                        break
+                except Exception:
+                    continue
+    close_raw = close_raw[tickers]
     last_dates = {t: str(close_raw[t].dropna().index[-1].date()) for t in tickers if len(close_raw[t].dropna()) > 0}
     df = close_raw.ffill().dropna()
     return df, last_dates

@@ -419,10 +419,21 @@ def compute_fx_v3_rules(m: pd.DataFrame, credit_z: float) -> Dict:
 def run_v3_macro_bundle() -> Dict:
     """4軸物理装甲・CTA_NE6_VT12・厳選14本因果HRP・MOT・FX V3ルール3本を一括計算"""
     start_dt = (datetime.now() - timedelta(days=750)).strftime("%Y-%m-%d")
-    raw = yf.download(V3_TICKERS, start=start_dt, auto_adjust=True, progress=False)
+    raw = yf.download(V3_TICKERS, start=start_dt, auto_adjust=True, progress=False, threads=False)
     close = raw["Close"].copy() if isinstance(raw.columns, pd.MultiIndex) else raw.copy()
     if getattr(close.index, "tz", None) is not None:
         close.index = close.index.tz_localize(None)
+    for t in V3_TICKERS:
+        if t not in close.columns or close[t].dropna().empty:
+            try:
+                r_one = yf.download(t, start=start_dt, auto_adjust=True, progress=False, threads=False)
+                s_one = r_one["Close"].squeeze() if isinstance(r_one.columns, pd.MultiIndex) else r_one["Close"]
+                if getattr(s_one.index, "tz", None) is not None:
+                    s_one.index = s_one.index.tz_localize(None)
+                if not s_one.dropna().empty:
+                    close[t] = s_one
+            except Exception:
+                continue
     m = close.ffill().dropna(subset=["SPY", "TLT", "HYG", "GLD", "JPY=X"]).ffill().bfill()
 
     # 従来2軸装甲 (参考併記)
