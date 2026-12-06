@@ -757,7 +757,7 @@ function renderAutoPaperBot() {
 
   kpiEl.innerHTML = `
     <div class="kpi-item">
-      <div class="kpi-sub">仮想総資産 (元本 ${fmtYen(b.initial_capital)})</div>
+      <div class="kpi-sub">仮想総資産 (税引後 ${fmtYen(b.equity_after_tax_jpy ?? b.equity_jpy)})</div>
       <div class="kpi-val mono">${fmtYen(b.equity_jpy)}</div>
     </div>
     <div class="kpi-item">
@@ -765,7 +765,7 @@ function renderAutoPaperBot() {
       <div class="kpi-val mono ${retCls}">${fmtYen(b.total_pnl_jpy, true)} (${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%)</div>
     </div>
     <div class="kpi-item">
-      <div class="kpi-sub">現在ドローダウン (停止 -38%)</div>
+      <div class="kpi-sub">現在DD (${b.governance_status === "BREAKER_50%" ? "🚨50%縮小中" : (b.governance_status === "WARN_DD25" ? "⚠️警戒" : "正常")})</div>
       <div class="kpi-val mono ${ddCls}">${b.dd_pct.toFixed(2)}%</div>
     </div>
     <div class="kpi-item">
@@ -784,7 +784,7 @@ function renderAutoPaperBot() {
     height: 125,
     fmtAxis: (v) => `${(v / 1e4).toFixed(1)}万`,
   });
-  footEl.innerHTML = `緑線: ボット (${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%) · 白破線: SPY放置 (${b.bench_ret_pct >= 0 ? "+" : ""}${b.bench_ret_pct}%) · <span class="${alphaCls}">超過α ${b.alpha_vs_spy_pct >= 0 ? "+" : ""}${b.alpha_vs_spy_pct}%</span> · 現金 ${fmtYen(b.cash_jpy)}`;
+  footEl.innerHTML = `執行判定: <strong>${b.last_exec_summary || "稼働中"}</strong><br />緑線: ボット (${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%) · 白破線: SPY放置 (${b.bench_ret_pct >= 0 ? "+" : ""}${b.bench_ret_pct}%) · <span class="${alphaCls}">超過α ${b.alpha_vs_spy_pct >= 0 ? "+" : ""}${b.alpha_vs_spy_pct}%</span> · 現金 ${fmtYen(b.cash_jpy)}`;
 
   // Active Positions Table
   const positions = b.positions || [];
@@ -833,7 +833,7 @@ function renderAutoPaperBot() {
             <span>${fmtYen(t.notional_jpy)}</span>
           </div>
           <div class="trade-card-foot mono">
-            <span>現実コスト: -${fmtYen(t.cost_jpy)}${pnlStr}</span>
+            <span>${t.reason ? `理由: ${t.reason} · ` : ""}コスト: -${fmtYen(t.cost_jpy)}${pnlStr}</span>
           </div>
         </div>
       `;
