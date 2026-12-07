@@ -146,18 +146,31 @@
           <button class="pill" data-hsub="risk">🛡️ リスク診断</button>
         </div>
 
-        <!-- SUB 0: Automated Paper Trading Bot Monitor -->
+        <!-- SUB 0: Automated Paper Trading Bot Monitor (8 Independent Models) -->
         <div id="hsub-autobot" class="sub-panel active">
+          <!-- All 8 Models Live Leaderboard -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">🏆 8 MODELS LIVE LEADERBOARD</span>
+              <span class="card-meta">タップで下の詳細を切替</span>
+            </div>
+            <div id="botLeaderboardTable" class="mini-table-wrap"></div>
+          </div>
+
           <div class="card">
             <div class="card-head">
               <span class="card-label">AUTO PAPER-TRADING BOT (LIVE SIM)</span>
-              <span id="botUpdatedMeta" class="card-meta mono">毎朝07:30自動約定</span>
+              <span id="botUpdatedMeta" class="card-meta mono">自動約定</span>
             </div>
             <div class="pill-row" id="paperBotPills">
               <button class="pill active" data-bot="v3_grand_master">V3.0 グランド</button>
               <button class="pill" data-bot="v3_hrp14_small">14本HRP</button>
+              <button class="pill" data-bot="v3_fx_full">FX V3.0</button>
+              <button class="pill" data-bot="v2_hrp">旧V2 HRP</button>
               <button class="pill" data-bot="jp_short_term">日本株短期</button>
-              <button class="pill" data-bot="boost_blend">Boost V1</button>
+              <button class="pill" data-bot="boost_blend">Boost混合</button>
+              <button class="pill" data-bot="boost_us3x">米国3x単体</button>
+              <button class="pill" data-bot="boost_crypto">暗号4H単体</button>
             </div>
             <div id="botKpiGrid" class="kpi-grid"></div>
             <div id="botEquitySvg" class="chart-box-sm" style="margin-top:10px;"></div>

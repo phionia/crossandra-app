@@ -755,9 +755,43 @@ function renderAll() {
   renderSettingsAndLogs();
 }
 
-// ==================== Tab 2 Sub 0: Automated Paper Trading Bot Monitor ====================
+// ==================== Tab 2 Sub 0: Automated Paper Trading Bot Monitor (8 Models) ====================
 function renderAutoPaperBot() {
   const bots = DATA.paper_bots || {};
+  const lbEl = document.getElementById("botLeaderboardTable");
+  const botEntries = Object.entries(bots).sort((a, b) => (b[1].ret_pct || 0) - (a[1].ret_pct || 0));
+  if (lbEl) {
+    if (botEntries.length === 0) {
+      lbEl.innerHTML = `<div class="card-meta">次回Actions実行から全8モデルのライブ比較が始まります</div>`;
+    } else {
+      lbEl.innerHTML = `
+        <table class="mini-table">
+          <thead><tr><th>モデル (区分)</th><th>現実1x</th><th>鬼2x</th><th>DD</th><th>対SPY</th></tr></thead>
+          <tbody>
+            ${botEntries.map(([k, x]) => {
+              const sel = k === ACTIVE_PAPER_BOT ? ' style="background:rgba(52,211,153,0.08);"' : "";
+              const rCls = x.ret_pct >= 0 ? "accent-green" : "accent-red";
+              const aCls = x.alpha_vs_spy_pct >= 0 ? "accent-green" : "accent-red";
+              const s2x = x.ret_strict_2x_pct !== undefined ? `${x.ret_strict_2x_pct >= 0 ? "+" : ""}${x.ret_strict_2x_pct}%` : "--";
+              return `
+                <tr data-pick-bot="${k}"${sel} style="cursor:pointer;${k === ACTIVE_PAPER_BOT ? "background:rgba(52,211,153,0.10);" : ""}">
+                  <td><strong>${x.label}</strong> <span class="acct-tag">${x.tier_label || ""}</span></td>
+                  <td class="${rCls}"><strong>${x.ret_pct >= 0 ? "+" : ""}${x.ret_pct}%</strong></td>
+                  <td>${s2x}</td>
+                  <td class="${x.dd_pct <= -25 ? "accent-red" : ""}">${x.dd_pct.toFixed(1)}%</td>
+                  <td class="${aCls}">${x.alpha_vs_spy_pct >= 0 ? "+" : ""}${x.alpha_vs_spy_pct}%</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+  }
+
+  // Sync active pill highlight
+  document.querySelectorAll("#paperBotPills .pill").forEach((p) => p.classList.toggle("active", p.dataset.bot === ACTIVE_PAPER_BOT));
+
   const b = bots[ACTIVE_PAPER_BOT];
   const kpiEl = document.getElementById("botKpiGrid");
   const posEl = document.getElementById("botPositionsTable");
@@ -1705,11 +1739,17 @@ function wireEvents() {
     document.querySelectorAll(".sub-panel").forEach((sp) => sp.classList.toggle("active", sp.id === `hsub-${ACTIVE_HOLD_SUB}`));
   });
 
-  // Paper Bot Selector Pills
+  // Paper Bot Selector Pills & Leaderboard Row Click
   document.getElementById("paperBotPills").addEventListener("click", (e) => {
     if (!e.target.matches(".pill")) return;
     ACTIVE_PAPER_BOT = e.target.dataset.bot;
-    document.querySelectorAll("#paperBotPills .pill").forEach((p) => p.classList.toggle("active", p === e.target));
+    renderAutoPaperBot();
+  });
+
+  document.getElementById("botLeaderboardTable").addEventListener("click", (e) => {
+    const tr = e.target.closest("[data-pick-bot]");
+    if (!tr) return;
+    ACTIVE_PAPER_BOT = tr.dataset.pickBot;
     renderAutoPaperBot();
   });
 

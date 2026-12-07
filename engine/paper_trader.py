@@ -38,7 +38,8 @@ BOT_SPECS = {
     "v3_grand_master": {
         "label": "V3.0 グランドマスター",
         "tier": "PROD_FROZEN",
-        "tier_label": "本番1軍(凍結)",
+        "tier_label": "本番1軍",
+        "calendar": "US",
         "cadence_label": "株ETF/CTA:週次・FX:日次・緊急装甲:即時",
         "initial_capital": 3_000_000.0,
         "etf_deadband": 0.03,
@@ -46,11 +47,13 @@ BOT_SPECS = {
         "crypto_deadband": 0.06,
         "apply_hrp_fx_hedge": False,
         "daily_stock_exec": False,
+        "ma200_switch_only": False,
     },
     "v3_hrp14_small": {
         "label": "V3.0 14本因果HRP",
         "tier": "PROD_FROZEN",
-        "tier_label": "本番1軍(凍結)",
+        "tier_label": "本番1軍",
+        "calendar": "US",
         "cadence_label": "ETF合算:週次(DB±2%)・為替ヘッジ:日次",
         "initial_capital": 2_000_000.0,
         "etf_deadband": 0.02,
@@ -58,11 +61,41 @@ BOT_SPECS = {
         "crypto_deadband": 0.06,
         "apply_hrp_fx_hedge": True,
         "daily_stock_exec": False,
+        "ma200_switch_only": False,
+    },
+    "v3_fx_full": {
+        "label": "FX V3.0 フル単体",
+        "tier": "PROD_FROZEN",
+        "tier_label": "FX単体",
+        "calendar": "US",
+        "cadence_label": "USD/JPY+EUR/USD:日次(DB±4%)・スワップ計上",
+        "initial_capital": 1_000_000.0,
+        "etf_deadband": 0.05,
+        "fx_deadband": 0.04,
+        "crypto_deadband": 0.06,
+        "apply_hrp_fx_hedge": False,
+        "daily_stock_exec": False,
+        "ma200_switch_only": False,
+    },
+    "v2_hrp": {
+        "label": "旧Crossandra V2 (HRP)",
+        "tier": "BENCHMARK",
+        "tier_label": "旧王者",
+        "calendar": "US",
+        "cadence_label": "GLD/SPY:週次・FX:日次・BTC/ETH4H:日次",
+        "initial_capital": 3_000_000.0,
+        "etf_deadband": 0.05,
+        "fx_deadband": 0.04,
+        "crypto_deadband": 0.06,
+        "apply_hrp_fx_hedge": False,
+        "daily_stock_exec": False,
+        "ma200_switch_only": False,
     },
     "boost_blend": {
-        "label": "Boost V1 (種銭10万)",
+        "label": "Boost V1 混合(10万)",
         "tier": "PROD_FROZEN",
-        "tier_label": "本番1軍(少額)",
+        "tier_label": "少額本番",
+        "calendar": "US",
         "cadence_label": "米国3x:MA200切替即時・暗号4H:日次",
         "initial_capital": 100_000.0,
         "etf_deadband": 0.05,
@@ -70,18 +103,49 @@ BOT_SPECS = {
         "crypto_deadband": 0.06,
         "apply_hrp_fx_hedge": False,
         "daily_stock_exec": False,
+        "ma200_switch_only": False,
+    },
+    "boost_us3x": {
+        "label": "Boost 米国3倍単体",
+        "tier": "BENCHMARK",
+        "tier_label": "3倍比較",
+        "calendar": "US",
+        "cadence_label": "QQQ MA200切替時のみ執行(超低回転)",
+        "initial_capital": 100_000.0,
+        "etf_deadband": 0.05,
+        "fx_deadband": 0.05,
+        "crypto_deadband": 0.06,
+        "apply_hrp_fx_hedge": False,
+        "daily_stock_exec": False,
+        "ma200_switch_only": True,
+    },
+    "boost_crypto": {
+        "label": "Boost 暗号3強4H単体",
+        "tier": "BENCHMARK",
+        "tier_label": "暗号比較",
+        "calendar": "US",
+        "cadence_label": "BTC/ETH/SOL 4H現物1.0x:日次(DB±6%)",
+        "initial_capital": 100_000.0,
+        "etf_deadband": 0.05,
+        "fx_deadband": 0.05,
+        "crypto_deadband": 0.06,
+        "apply_hrp_fx_hedge": False,
+        "daily_stock_exec": False,
+        "ma200_switch_only": False,
     },
     "jp_short_term": {
-        "label": "日本株 短期スイング(300万)",
+        "label": "日本株 短期スイング",
         "tier": "SHADOW",
-        "tier_label": "シャドウ並走",
-        "cadence_label": "日本株50社:毎営業日引け後(DB±1.5%・1株単位)",
+        "tier_label": "シャドウ",
+        "calendar": "JP",
+        "cadence_label": "東京大引け後 毎営業日(DB±1.5%・整数1株)",
         "initial_capital": 3_000_000.0,
         "etf_deadband": 0.015,
         "fx_deadband": 0.04,
         "crypto_deadband": 0.06,
         "apply_hrp_fx_hedge": False,
         "daily_stock_exec": True,
+        "ma200_switch_only": False,
     },
 }
 
@@ -298,20 +362,27 @@ def run_paper_trading_step(payload: Dict) -> Dict:
     all_new_equity_csv = []
     summary_for_web = {}
 
+    jp_mkt_date = str((payload.get("jp_short") or {}).get("data_date") or mkt_date)
+
     for bot_key, spec in BOT_SPECS.items():
         if bot_key not in payload.get("strategies", {}):
             continue
         acct = state["accounts"][bot_key]
-        already_ran_today = (acct.get("last_date") == mkt_date)
+        bot_mkt_date = jp_mkt_date if spec.get("calendar") == "JP" else mkt_date
+        bot_dt_obj = datetime.strptime(bot_mkt_date, "%Y-%m-%d")
+        b_yr, b_wk, _ = bot_dt_obj.isocalendar()
+        bot_week_key = f"{b_yr}-W{b_wk:02d}"
+
+        already_ran_today = (acct.get("last_date") == bot_mkt_date)
         is_first_build = (len(acct.get("positions", {})) == 0 and not acct.get("last_date"))
-        is_weekly_window = (acct.get("last_weekly_rebal_week") != cur_week_key)
+        is_weekly_window = (acct.get("last_weekly_rebal_week") != bot_week_key)
         us3x_switched = (acct.get("last_us3x_on") is not None and acct.get("last_us3x_on") != us3x_on)
 
         # 1. FX日次スワップ金利の計上
         if not already_ran_today and acct.get("last_date"):
             try:
                 d_prev = datetime.strptime(acct["last_date"], "%Y-%m-%d")
-                day_delta = max(1, min((dt_obj - d_prev).days, 7))
+                day_delta = max(1, min((bot_dt_obj - d_prev).days, 7))
             except Exception:
                 day_delta = 1
             for fx_a, rate_diff in (("USD/JPY", irx - jp_rate), ("EUR/USD", eu_rate - irx)):
@@ -380,6 +451,13 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                         skipped_reasons.add("短期スイングDB±1.5%内")
                         continue
                     exec_reason = "日本株短期スイング日次執行"
+                elif spec.get("ma200_switch_only"):
+                    # Boost 米国3倍MA200単体: QQQ MA200切替時のみ売買(平常時は完全放置で超低コスト)
+                    if us3x_switched:
+                        exec_reason = f"🚨QQQ MA200スイッチ({'ON' if us3x_on else '避難'})"
+                    else:
+                        skipped_reasons.add("MA200維持中(完全放置)")
+                        continue
                 else:
                     if bot_key == "boost_blend" and us3x_switched and asset in ("TQQQ", "UPRO", "SHY"):
                         exec_reason = f"🚨QQQ MA200スイッチ({'ON' if us3x_on else '避難'})"
@@ -389,7 +467,7 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                         if not need_close_all and abs(tgt_w - cur_w) < spec["etf_deadband"]:
                             skipped_reasons.add("週次デッドバンド内")
                             continue
-                        exec_reason = f"週次最適リバランス({cur_week_key})"
+                        exec_reason = f"週次最適リバランス({bot_week_key})"
                         did_weekly_etf = True
                     else:
                         skipped_reasons.add("ETF週次待機(回転コスト節約)")
@@ -460,7 +538,7 @@ def run_paper_trading_step(payload: Dict) -> Dict:
 
                 tr_rec = {
                     "timestamp_jst": now_jst,
-                    "date": mkt_date,
+                    "date": bot_mkt_date,
                     "bot_key": bot_key,
                     "tier": spec["tier"],
                     "asset": asset,
@@ -477,10 +555,10 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                 all_new_trades_csv.append(tr_rec)
 
             if is_first_build or is_weekly_window or did_weekly_etf:
-                acct["last_weekly_rebal_week"] = cur_week_key
+                acct["last_weekly_rebal_week"] = bot_week_key
             acct["last_us3x_on"] = us3x_on
             acct["recent_trades"] = (bot_trades_today + acct.get("recent_trades", []))[:40]
-            acct["last_date"] = mkt_date
+            acct["last_date"] = bot_mkt_date
             if bot_trades_today:
                 reasons_u = list(dict.fromkeys(t["reason"] for t in bot_trades_today))
                 acct["last_exec_summary"] = f"約定 {len(bot_trades_today)}件 ({' / '.join(reasons_u[:2])})"
@@ -507,13 +585,13 @@ def run_paper_trading_step(payload: Dict) -> Dict:
         bench_ret_pct = ((bench_eq / init_cap) - 1.0) * 100.0
 
         curve = acct.get("equity_curve", [])
-        pt = {"date": mkt_date, "equity": round(eq_now, 0), "bench": round(bench_eq, 0), "dd_pct": round(dd_pct, 2)}
-        if curve and curve[-1]["date"] == mkt_date:
+        pt = {"date": bot_mkt_date, "equity": round(eq_now, 0), "bench": round(bench_eq, 0), "dd_pct": round(dd_pct, 2)}
+        if curve and curve[-1]["date"] == bot_mkt_date:
             curve[-1] = pt
         else:
             curve.append(pt)
             all_new_equity_csv.append({
-                "timestamp_jst": now_jst, "date": mkt_date, "bot_key": bot_key, "tier": spec["tier"],
+                "timestamp_jst": now_jst, "date": bot_mkt_date, "bot_key": bot_key, "tier": spec["tier"],
                 "equity_ideal_jpy": round(eq_ideal, 0),
                 "equity_jpy": round(eq_now, 0),
                 "equity_strict_2x_jpy": round(eq_strict_2x, 0),

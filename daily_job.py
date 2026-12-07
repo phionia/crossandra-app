@@ -83,12 +83,16 @@ def build_notification_message(payload, cfg):
         fxp = v3["fx_v3_positions"]
         lines.append(f"🛡️ V3.0 4軸装甲: {arm['w_us_final']:.2f} (SPD:{arm['w_spd']:.2f} / Koop:{arm['w_koop']:.2f} / H_VR:{arm['w_hurst_vr']:.2f} / NFCI:{arm['w_nfci']:.2f}) | MOT:{arm['w_mot']:.2f}")
         lines.append(f"💱 FX V3.0 USD/JPY: {fxp['v3_full_jpy']:+.2f} (V2.1:{fxp['v21_jpy']:+.2f} / Carry:{v3['fx_v3_rules']['g10_carry_sig']:.1f} / COT:{v3['fx_v3_rules']['cot_z']:+.1f})")
-    pb = payload.get("paper_bots", {}).get("v3_grand_master")
-    if pb:
-        lines.append(f"🤖 自動売買ボット(V3.0): ¥{pb['equity_jpy']:,.0f} ({pb['ret_pct']:+.2f}% / DD {pb['dd_pct']:.2f}% / 対SPY {pb['alpha_vs_spy_pct']:+.2f}% / 本日約定 {pb['trades_today']}件)")
-    pb_jp = payload.get("paper_bots", {}).get("jp_short_term")
-    if pb_jp:
-        lines.append(f"🇯🇵 日本株短期ボット: ¥{pb_jp['equity_jpy']:,.0f} ({pb_jp['ret_pct']:+.2f}% / 本日約定 {pb_jp['trades_today']}件)")
+    pbs = payload.get("paper_bots", {})
+    if pbs:
+        tot_tr = sum(int(x.get("trades_today", 0)) for x in pbs.values())
+        ranked = sorted(pbs.values(), key=lambda x: x.get("ret_pct", 0.0), reverse=True)
+        top_b = ranked[0]
+        lines.append(f"🤖 **自動売買8モデル稼働中** (本日計 {tot_tr}件約定 | 首位: {top_b['label']} {top_b['ret_pct']:+.2f}% / 対SPY {top_b['alpha_vs_spy_pct']:+.2f}%)")
+        for bk in ("v3_grand_master", "v3_hrp14_small", "v3_fx_full", "jp_short_term"):
+            if bk in pbs:
+                x = pbs[bk]
+                lines.append(f"  ・{x['label']}: {x['ret_pct']:+.2f}% (DD {x['dd_pct']:.1f}% / 約定{x['trades_today']}件)")
     td = payload.get("tdnet")
     if td and td.get("new_hits"):
         top_td = [h for h in td["new_hits"] if h["score"] >= 30][:4]
