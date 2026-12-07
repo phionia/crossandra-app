@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: crossandra-main-writer
+  cancel-in-progress: false
+
 jobs:
   weekly_sync:
     runs-on: ubuntu-latest
@@ -29,5 +33,8 @@ jobs:
           git config user.name "Crossandra Bot"
           git config user.email "bot@crossandra.local"
           git add data/ docs/data/latest.json models/
-          git diff --staged --quiet || git commit -m "chore: weekly V3.0 data & Drive backup sync"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: weekly V3.0 data & Drive backup sync"
+            git pull --rebase -X theirs origin main
+            git push
+          fi

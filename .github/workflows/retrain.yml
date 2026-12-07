@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: crossandra-main-writer
+  cancel-in-progress: false
+
 jobs:
   retrain:
     runs-on: ubuntu-latest
@@ -25,5 +29,8 @@ jobs:
           git config user.name "Crossandra Bot"
           git config user.email "bot@crossandra.local"
           git add models/crossandra_v2_bundle.pkl
-          git diff --staged --quiet || git commit -m "chore: semi-annual FX LightGBM model retrain"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: semi-annual FX LightGBM model retrain"
+            git pull --rebase -X theirs origin main
+            git push
+          fi

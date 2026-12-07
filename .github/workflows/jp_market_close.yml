@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: crossandra-main-writer
+  cancel-in-progress: false
+
 jobs:
   jp-close-sync:
     runs-on: ubuntu-latest
@@ -31,5 +35,8 @@ jobs:
           git config user.name "Crossandra Bot"
           git config user.email "bot@crossandra.local"
           git add docs/data/latest.json data/ models/
-          git diff --staged --quiet || git commit -m "chore: JP market close short-term & TDnet update $(date -u +'%Y-%m-%d')"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: JP market close short-term & TDnet update $(date -u +'%Y-%m-%d')"
+            git pull --rebase -X theirs origin main
+            git push
+          fi
