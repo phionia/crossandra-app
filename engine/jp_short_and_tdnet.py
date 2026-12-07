@@ -40,6 +40,7 @@ DATA_DIR = ROOT_DIR / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 JP_SHORT_LOG_CSV = DATA_DIR / "jp_short_term_signal_log.csv"
+JP_ALL_SCORES_CSV = DATA_DIR / "jp_all_scores_log.csv"
 TDNET_LOG_CSV = DATA_DIR / "tdnet_catalyst_log.csv"
 
 JP_NAMES: Dict[str, str] = {
@@ -323,6 +324,37 @@ def run_jp_short_term_engine(check_news: bool = True, save_log: bool = True) -> 
             pd.concat([old, rdf], ignore_index=True).to_csv(JP_SHORT_LOG_CSV, index=False, encoding="utf-8-sig")
         else:
             rdf.to_csv(JP_SHORT_LOG_CSV, index=False, encoding="utf-8-sig")
+
+        # ★ 全銘柄スコア記録 (将来の断面 RankIC 統計検証用・売買しなかった銘柄も含め全50社を記録)
+        score_rows = []
+        for tk in sorted(jp_prices_jpy.keys()):
+            if tk not in C.columns:
+                continue
+            c_now = float(C[tk].iloc[-1])
+            ibs_v = float(ibs[tk].iloc[-1]) if tk in ibs.columns and np.isfinite(ibs[tk].iloc[-1]) else np.nan
+            st5_v = float(stoch5[tk].iloc[-1]) if tk in stoch5.columns and np.isfinite(stoch5[tk].iloc[-1]) else np.nan
+            r20_v = float(ret20[tk].iloc[-1]) if tk in ret20.columns and np.isfinite(ret20[tk].iloc[-1]) else np.nan
+            vr_v = float(vol_rat[tk].iloc[-1]) if tk in vol_rat.columns and np.isfinite(vol_rat[tk].iloc[-1]) else np.nan
+            v20_v = float(v20[tk].iloc[-1]) if tk in v20.columns and np.isfinite(v20[tk].iloc[-1]) else np.nan
+            score_rows.append({
+                "timestamp_jst": now_jst, "data_date": last_dt,
+                "ticker": tk, "code": tk[:-2], "name": JP_NAMES.get(tk, tk),
+                "close_jpy": round(c_now, 1),
+                "target_weight": round(float(net_w.get(tk, 0.0)), 5),
+                "ibs": round(ibs_v, 4) if np.isfinite(ibs_v) else "",
+                "stoch5": round(st5_v, 4) if np.isfinite(st5_v) else "",
+                "ret20": round(r20_v, 4) if np.isfinite(r20_v) else "",
+                "vol_ratio": round(vr_v, 3) if np.isfinite(vr_v) else "",
+                "vol20_ann": round(v20_v, 4) if np.isfinite(v20_v) else "",
+            })
+        if score_rows:
+            sdf = pd.DataFrame(score_rows)
+            if JP_ALL_SCORES_CSV.exists():
+                old_s = pd.read_csv(JP_ALL_SCORES_CSV)
+                old_s = old_s[old_s["data_date"].astype(str) != last_dt] if "data_date" in old_s.columns else old_s
+                pd.concat([old_s, sdf], ignore_index=True).to_csv(JP_ALL_SCORES_CSV, index=False, encoding="utf-8-sig")
+            else:
+                sdf.to_csv(JP_ALL_SCORES_CSV, index=False, encoding="utf-8-sig")
 
     return {
         "data_date": last_dt,

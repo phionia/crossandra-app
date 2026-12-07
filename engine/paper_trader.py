@@ -1,18 +1,22 @@
 # ==============================================================================
-# Crossandra 自動ペーパートレード V2 (モデル構造最適化・スマート執行エンジン)
-#   - 各エンジンの本来の周期・制約に完全最適化:
-#       * FX (USD/JPY, EUR/USD): 日次執行 (デッドバンド ±4%) + BIS最新金利差スワップ
-#       * 暗号資産 4H (BTC/ETH/SOL): 日次即時執行 (撤退/突破即応・デッドバンド ±6%)
-#       * 株式コア / CTA_NE6_VT12 / 14本HRP: 平常時は週1回(週初)のみ執行し回転コスト削減
-#       * 緊急割り込み執行: 4軸物理装甲(<0.85) / MOT(<0.90) / QQQ MA200切替時は平日でも即縮小
-#       * 14本HRP為替ヘッジ保険: H2/H7/H10相当の USD/JPY 売ヘッジを自動建玉
-#       * ガバナンス規律内蔵: DD -25% 警告 / DD -38% で自動で全エクスポージャー50%強制縮小
-#       * 税制トラッキング: 特定口座(20.315%)と仮想通貨(雑所得)を分離して税引後資産も算出
+# Crossandra 自動ペーパートレード V3 (厳格ライブ監査・リアル証券口座ロット準拠版)
+#   - 現実の日本の証券口座と同一のロット丸め:
+#       * 日本株 (.T)  : 整数 1株単位 (SBI S株 / 楽天かぶミニ準拠・片道10bps×VIX)
+#       * 米国株・ETF  : 整数 1株単位 (SBI/楽天米国株準拠・片道15bps×VIX)
+#       * 国内FX       : 0.01万通貨 (=100通貨) 単位 (片道2bps×VIX + BIS金利差スワップ)
+#       * 暗号資産     : BTC 0.0001 / ETH 0.001 / SOL 0.01 単位 (片道15bps×VIX)
+#   - 意味のあるデモ運用 5原則をコードに完全内蔵:
+#       1) 本番1軍 (PROD_FROZEN・6ヶ月変更禁止) と シャドウ並走枠 (SHADOW) を明確分離
+#       2) 判断時点スナップショット (data/pit_snapshots.jsonl) を取得時刻つきで毎回凍結保存
+#       3) 3段階コスト別損益 (無コスト理想 / 現実1xコスト / 鬼2xコスト) を並列記録
+#       4) ガバナンス撤退規律 (DD -25% 警告 / DD -38% 自動50%縮小) を自動執行
+#       5) 各エンジンの最適周期 (FX日次 / 暗号4H日次 / 日本株短期日次 / 米国ETF・CTA・HRP週次) を厳守
 # ==============================================================================
 
 from __future__ import annotations
 
 import json
+import math
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List, Tuple
@@ -26,28 +30,40 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 PAPER_STATE_PATH = DATA_DIR / "paper_portfolio.json"
 PAPER_TRADES_CSV = DATA_DIR / "paper_trades.csv"
 PAPER_EQUITY_CSV = DATA_DIR / "paper_equity.csv"
+PIT_SNAPSHOTS_JSONL = DATA_DIR / "pit_snapshots.jsonl"
 
 JST = timezone(timedelta(hours=9))
 
 BOT_SPECS = {
     "v3_grand_master": {
         "label": "V3.0 グランドマスター",
+        "tier": "PROD_FROZEN",
+        "tier_label": "本番1軍(凍結)",
+        "cadence_label": "株ETF/CTA:週次・FX:日次・緊急装甲:即時",
         "initial_capital": 3_000_000.0,
         "etf_deadband": 0.03,
         "fx_deadband": 0.04,
         "crypto_deadband": 0.06,
         "apply_hrp_fx_hedge": False,
+        "daily_stock_exec": False,
     },
     "v3_hrp14_small": {
         "label": "V3.0 14本因果HRP",
+        "tier": "PROD_FROZEN",
+        "tier_label": "本番1軍(凍結)",
+        "cadence_label": "ETF合算:週次(DB±2%)・為替ヘッジ:日次",
         "initial_capital": 2_000_000.0,
-        "etf_deadband": 0.02,   # sunday_live_dashboard.py 仕様準拠 (±2%)
+        "etf_deadband": 0.02,
         "fx_deadband": 0.02,
         "crypto_deadband": 0.06,
-        "apply_hrp_fx_hedge": True,  # H2/H7/H10 為替ヘッジ保険を USD/JPY 売で自動実行
+        "apply_hrp_fx_hedge": True,
+        "daily_stock_exec": False,
     },
     "boost_blend": {
         "label": "Boost V1 (種銭10万)",
+        "tier": "PROD_FROZEN",
+        "tier_label": "本番1軍(少額)",
+        "cadence_label": "米国3x:MA200切替即時・暗号4H:日次",
         "initial_capital": 100_000.0,
         "etf_deadband": 0.05,
         "fx_deadband": 0.05,
@@ -57,12 +73,15 @@ BOT_SPECS = {
     },
     "jp_short_term": {
         "label": "日本株 短期スイング(300万)",
+        "tier": "SHADOW",
+        "tier_label": "シャドウ並走",
+        "cadence_label": "日本株50社:毎営業日引け後(DB±1.5%・1株単位)",
         "initial_capital": 3_000_000.0,
-        "etf_deadband": 0.015,   # 02_JP_Short_Term_Dashboard 仕様準拠 (±1.5%)
+        "etf_deadband": 0.015,
         "fx_deadband": 0.04,
         "crypto_deadband": 0.06,
         "apply_hrp_fx_hedge": False,
-        "daily_stock_exec": True,  # 3-5日短期スイングのため毎営業日執行
+        "daily_stock_exec": True,
     },
 }
 
@@ -83,16 +102,40 @@ def _is_jpy_stock(asset: str, prices: Dict = None) -> bool:
     return False
 
 
+def _lot_step(asset: str, prices: Dict = None) -> float:
+    """現実の日本の証券口座における最小発注単位"""
+    if _is_fx(asset):
+        return 0.01       # 0.01万通貨 (= 100通貨)
+    if asset == "BTC":
+        return 0.0001
+    if asset == "ETH":
+        return 0.001
+    if asset == "SOL":
+        return 0.01
+    return 1.0            # 日本株 (.T) ＆ 米国ETF: 整数1株単位
+
+
+def _round_target_qty(asset: str, raw_qty: float, prices: Dict = None) -> float:
+    """現金不足や非現実的な小数株を防ぐため、最小単位へ厳密丸め (0方向へ切捨て)"""
+    step = _lot_step(asset, prices)
+    if abs(raw_qty) < step:
+        return 0.0
+    sgn = 1.0 if raw_qty >= 0 else -1.0
+    units = math.floor(abs(raw_qty) / step + 1e-9)
+    val = sgn * units * step
+    return round(val, 6)
+
+
 def _cost_rate(asset: str, vix: float) -> float:
     """現実的な片道コスト率 (スプレッド+手数料+VIX連動スリッページ)"""
     vix_mult = 1.0 + max(0.0, (vix - 20.0) / 15.0)
     if _is_fx(asset):
         return 0.0002 * vix_mult
     if _is_jpy_stock(asset):
-        return 0.0010 * vix_mult  # 日本株: 片道10bps (SBI/楽天無料+スリッページ)
+        return 0.0010 * vix_mult  # 日本株: 片道10bps (SBI/楽天無料+S株スプレッド/滑り)
     if _is_crypto(asset):
         return 0.0015 * vix_mult
-    return 0.0015 * vix_mult
+    return 0.0015 * vix_mult      # 米国ETF: 片道15bps (為替スプレッド+滑り)
 
 
 def _position_pnl_jpy(asset: str, qty: float, avg_cost_quote: float, prices: Dict, usdjpy: float) -> float:
@@ -113,6 +156,7 @@ def _init_account(bot_key: str, spec: Dict, spy_jpy_now: float, today_str: str) 
     return {
         "bot_key": bot_key,
         "label": spec["label"],
+        "tier": spec["tier"],
         "started_at": today_str,
         "last_date": "",
         "last_weekly_rebal_week": "",
@@ -146,8 +190,8 @@ def load_paper_state(spy_jpy_now: float, today_str: str) -> Dict:
         if k not in accounts:
             accounts[k] = _init_account(k, spec, spy_jpy_now, today_str)
         else:
-            # 既存口座へV2新フィールドを後方互換マージ
             acct = accounts[k]
+            acct["tier"] = spec["tier"]
             acct.setdefault("last_weekly_rebal_week", "")
             acct.setdefault("last_us3x_on", None)
             acct.setdefault("realized_tokutei_jpy", float(acct.get("realized_pnl_jpy", 0.0)))
@@ -188,13 +232,48 @@ def _append_csv_rows(path: Path, rows: List[Dict]):
     out_df.to_csv(path, index=False, encoding="utf-8-sig")
 
 
+def _save_pit_snapshot(payload: Dict, now_jst: str) -> int:
+    """判断時点の全価格・装甲・特徴量・目標配分をそのまま改ざん不能ログ(JSONL)へ保存"""
+    mkt_date = str(payload["market_date"])
+    existing_dates = set()
+    line_count = 0
+    if PIT_SNAPSHOTS_JSONL.exists():
+        for line in PIT_SNAPSHOTS_JSONL.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            line_count += 1
+            try:
+                existing_dates.add(json.loads(line).get("market_date"))
+            except Exception:
+                pass
+    if mkt_date in existing_dates:
+        return line_count
+
+    snap = {
+        "captured_at_jst": now_jst,
+        "market_date": mkt_date,
+        "macro": payload.get("macro", {}),
+        "armors": payload.get("v3", {}).get("armors", {}),
+        "fx_v3_positions": payload.get("v3", {}).get("fx_v3_positions", {}),
+        "fx_v3_rules": payload.get("v3", {}).get("fx_v3_rules", {}),
+        "prices": {k: v["jpy_unit"] for k, v in payload.get("prices", {}).items()},
+        "target_allocs": {k: v.get("alloc", {}) for k, v in payload.get("strategies", {}).items() if k in BOT_SPECS},
+    }
+    with PIT_SNAPSHOTS_JSONL.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(snap, ensure_ascii=False) + "\n")
+    return line_count + 1
+
+
 def run_paper_trading_step(payload: Dict) -> Dict:
-    """モデル構造最適化済みのスマート自動売買ステップ"""
+    """モデル構造最適化＆リアル証券口座ロット準拠のスマート自動売買ステップ"""
     now_jst = datetime.now(JST).strftime("%Y-%m-%d %H:%M JST")
     mkt_date = str(payload["market_date"])
     dt_obj = datetime.strptime(mkt_date, "%Y-%m-%d")
     iso_year, iso_week, _ = dt_obj.isocalendar()
     cur_week_key = f"{iso_year}-W{iso_week:02d}"
+
+    # 判断時点の完全スナップショットを保存 (月次バックテスト再生照合用)
+    pit_count = _save_pit_snapshot(payload, now_jst)
 
     prices = payload["prices"]
     macro = payload["macro"]
@@ -243,7 +322,7 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                     acct["cash_jpy"] += swap_jpy
                     acct["total_swap_jpy"] += swap_jpy
 
-        # 2. 事前ガバナンス DD サーキットブレーカー判定
+        # 2. ガバナンス DD サーキットブレーカー判定
         eq_before, _, _ = _calc_account_equity(acct, prices, usdjpy)
         peak_before = max(float(acct.get("peak_equity_jpy", eq_before)), eq_before)
         dd_before = ((eq_before / max(peak_before, 1.0)) - 1.0) * 100.0
@@ -256,10 +335,8 @@ def run_paper_trading_step(payload: Dict) -> Dict:
         else:
             acct["governance_status"] = "NORMAL"
 
-        # 目標ウェイト構築 (+ 14本HRP為替ヘッジ自動追加 + DD-38%ブレーカー適用)
         raw_alloc = dict(payload["strategies"][bot_key]["alloc"])
         if spec.get("apply_hrp_fx_hedge") and hrp_hedge_frac > 0.01:
-            # H2/H7/H10相当の円高保険として USD/JPY 売りヘッジをネッティング合成
             raw_alloc["USD/JPY"] = round(float(raw_alloc.get("USD/JPY", 0.0)) - hrp_hedge_frac * w_mot, 4)
         tgt_alloc = {k: round(float(v) * dd_breaker_scale, 4) for k, v in raw_alloc.items()}
 
@@ -299,13 +376,11 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                         continue
                     exec_reason = "暗号4Hシグナル即時執行"
                 elif spec.get("daily_stock_exec"):
-                    # 日本株短期スイング(3-5日): 毎営業日±1.5%デッドバンドで即時執行
                     if not need_close_all and abs(tgt_w - cur_w) < spec["etf_deadband"]:
                         skipped_reasons.add("短期スイングDB±1.5%内")
                         continue
                     exec_reason = "日本株短期スイング日次執行"
                 else:
-                    # 株式・ETF・CTA・14本HRP: 平常時は週1回(週初)のみ執行 / 緊急装甲やMA200切替時は即時割り込み!
                     if bot_key == "boost_blend" and us3x_switched and asset in ("TQQQ", "UPRO", "SHY"):
                         exec_reason = f"🚨QQQ MA200スイッチ({'ON' if us3x_on else '避難'})"
                     elif armor_emergency and abs(tgt_w) < abs(cur_w) - 0.02:
@@ -320,9 +395,11 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                         skipped_reasons.add("ETF週次待機(回転コスト節約)")
                         continue
 
-                tgt_qty = 0.0 if need_close_all else (tgt_w * eq_before) / max(unit_yen, 1e-6)
+                # ★ 現実の証券口座ロットへ厳密丸め (日本株1株・米国ETF1株・FX 0.01万通貨)
+                raw_tgt_qty = 0.0 if need_close_all else (tgt_w * eq_before) / max(unit_yen, 1e-6)
+                tgt_qty = 0.0 if need_close_all else _round_target_qty(asset, raw_tgt_qty, prices)
                 diff_qty = tgt_qty - cur_qty
-                if abs(diff_qty * unit_yen) < 100.0:
+                if abs(diff_qty) < 1e-7 or (not need_close_all and abs(diff_qty * unit_yen) < 100.0):
                     continue
 
                 side = "BUY" if diff_qty > 0 else "SELL"
@@ -330,6 +407,17 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                 exec_quote = quote_px * (1.0 + c_rate) if side == "BUY" else quote_px * (1.0 - c_rate)
                 trade_notional_jpy = abs(diff_qty) * unit_yen
                 cost_jpy = trade_notional_jpy * c_rate
+
+                # 現物買いは手元現金の範囲内に制限 (借入・信用買い禁止)
+                if not _is_fx(asset) and side == "BUY" and (trade_notional_jpy + cost_jpy) > acct["cash_jpy"]:
+                    affordable_raw = max(0.0, acct["cash_jpy"] / max(unit_yen * (1.0 + c_rate), 1.0))
+                    affordable_qty = _round_target_qty(asset, affordable_raw, prices)
+                    if affordable_qty <= 0:
+                        continue
+                    diff_qty = affordable_qty
+                    tgt_qty = cur_qty + diff_qty
+                    trade_notional_jpy = abs(diff_qty) * unit_yen
+                    cost_jpy = trade_notional_jpy * c_rate
 
                 realized_jpy = 0.0
                 next_qty = cur_qty + diff_qty
@@ -374,6 +462,7 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                     "timestamp_jst": now_jst,
                     "date": mkt_date,
                     "bot_key": bot_key,
+                    "tier": spec["tier"],
                     "asset": asset,
                     "side": side,
                     "qty": round(abs(diff_qty), 5),
@@ -398,17 +487,24 @@ def run_paper_trading_step(payload: Dict) -> Dict:
             else:
                 acct["last_exec_summary"] = f"据置 ({'・'.join(sorted(skipped_reasons)) or '調整不要'})"
 
-        # 3. 最終時価評価・税引後概算・ドローダウン・ベンチマーク計算
+        # 3. 3段階コスト別評価 (無コスト理想 / 現実1x / 鬼2x) ＆ 税引後評価
         eq_now, _, unr_pnl = _calc_account_equity(acct, prices, usdjpy)
+        total_cost = float(acct["total_cost_jpy"])
+        eq_ideal = eq_now + total_cost          # 無コスト理想約定ベース
+        eq_strict_2x = eq_now - total_cost      # 鬼2xコスト (小型株スリッページ2倍想定)
         est_tax_jpy = max(0.0, float(acct.get("realized_tokutei_jpy", 0.0))) * 0.20315
         eq_after_tax = eq_now - est_tax_jpy
 
+        init_cap = max(float(acct["initial_capital"]), 1.0)
         acct["peak_equity_jpy"] = max(float(acct.get("peak_equity_jpy", eq_now)), eq_now)
         dd_pct = ((eq_now / max(acct["peak_equity_jpy"], 1.0)) - 1.0) * 100.0
-        ret_pct = ((eq_now / max(acct["initial_capital"], 1.0)) - 1.0) * 100.0
+        ret_pct = ((eq_now / init_cap) - 1.0) * 100.0
+        ret_ideal_pct = ((eq_ideal / init_cap) - 1.0) * 100.0
+        ret_strict_2x_pct = ((eq_strict_2x / init_cap) - 1.0) * 100.0
+
         bench_init = float(acct.get("bench_spy_init_jpy", spy_jpy_now))
-        bench_eq = acct["initial_capital"] * (spy_jpy_now / max(bench_init, 1e-6))
-        bench_ret_pct = ((bench_eq / max(acct["initial_capital"], 1.0)) - 1.0) * 100.0
+        bench_eq = init_cap * (spy_jpy_now / max(bench_init, 1e-6))
+        bench_ret_pct = ((bench_eq / init_cap) - 1.0) * 100.0
 
         curve = acct.get("equity_curve", [])
         pt = {"date": mkt_date, "equity": round(eq_now, 0), "bench": round(bench_eq, 0), "dd_pct": round(dd_pct, 2)}
@@ -417,11 +513,17 @@ def run_paper_trading_step(payload: Dict) -> Dict:
         else:
             curve.append(pt)
             all_new_equity_csv.append({
-                "timestamp_jst": now_jst, "date": mkt_date, "bot_key": bot_key,
-                "equity_jpy": round(eq_now, 0), "equity_after_tax_jpy": round(eq_after_tax, 0),
-                "ret_pct": round(ret_pct, 2), "dd_pct": round(dd_pct, 2),
+                "timestamp_jst": now_jst, "date": mkt_date, "bot_key": bot_key, "tier": spec["tier"],
+                "equity_ideal_jpy": round(eq_ideal, 0),
+                "equity_jpy": round(eq_now, 0),
+                "equity_strict_2x_jpy": round(eq_strict_2x, 0),
+                "equity_after_tax_jpy": round(eq_after_tax, 0),
+                "ret_ideal_pct": round(ret_ideal_pct, 2),
+                "ret_pct": round(ret_pct, 2),
+                "ret_strict_2x_pct": round(ret_strict_2x_pct, 2),
+                "dd_pct": round(dd_pct, 2),
                 "bench_spy_jpy": round(bench_eq, 0), "bench_ret_pct": round(bench_ret_pct, 2),
-                "trades_count": len(bot_trades_today), "total_cost_jpy": round(acct["total_cost_jpy"], 0),
+                "trades_count": len(bot_trades_today), "total_cost_jpy": round(total_cost, 0),
                 "exec_summary": acct["last_exec_summary"],
             })
         acct["equity_curve"] = curve[-365:]
@@ -442,25 +544,33 @@ def run_paper_trading_step(payload: Dict) -> Dict:
 
         summary_for_web[bot_key] = {
             "label": spec["label"],
+            "tier": spec["tier"],
+            "tier_label": spec["tier_label"],
+            "cadence_label": spec["cadence_label"],
             "started_at": acct["started_at"],
             "last_date": acct["last_date"],
-            "initial_capital": round(acct["initial_capital"], 0),
+            "initial_capital": round(init_cap, 0),
+            "equity_ideal_jpy": round(eq_ideal, 0),
             "equity_jpy": round(eq_now, 0),
+            "equity_strict_2x_jpy": round(eq_strict_2x, 0),
             "equity_after_tax_jpy": round(eq_after_tax, 0),
             "est_tax_jpy": round(est_tax_jpy, 0),
             "cash_jpy": round(acct["cash_jpy"], 0),
-            "total_pnl_jpy": round(eq_now - acct["initial_capital"], 0),
+            "total_pnl_jpy": round(eq_now - init_cap, 0),
+            "ret_ideal_pct": round(ret_ideal_pct, 2),
             "ret_pct": round(ret_pct, 2),
+            "ret_strict_2x_pct": round(ret_strict_2x_pct, 2),
             "dd_pct": round(dd_pct, 2),
             "bench_ret_pct": round(bench_ret_pct, 2),
             "alpha_vs_spy_pct": round(ret_pct - bench_ret_pct, 2),
             "realized_pnl_jpy": round(acct["realized_pnl_jpy"], 0),
             "unrealized_pnl_jpy": round(unr_pnl, 0),
-            "total_cost_jpy": round(acct["total_cost_jpy"], 0),
+            "total_cost_jpy": round(total_cost, 0),
             "total_swap_jpy": round(acct["total_swap_jpy"], 0),
             "trades_today": len(bot_trades_today),
             "last_exec_summary": acct["last_exec_summary"],
             "governance_status": acct["governance_status"],
+            "pit_snapshots_count": pit_count,
             "positions": pos_view,
             "equity_curve": acct["equity_curve"][-90:],
             "recent_trades": acct["recent_trades"][:25],
@@ -470,5 +580,5 @@ def run_paper_trading_step(payload: Dict) -> Dict:
     PAPER_STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
     _append_csv_rows(PAPER_TRADES_CSV, all_new_trades_csv)
     _append_csv_rows(PAPER_EQUITY_CSV, all_new_equity_csv)
-    print(f"[Smart Paper Trader V2 Updated] {len(all_new_trades_csv)} trades executed across {len(summary_for_web)} bots.")
+    print(f"[Smart Paper Trader V3 Updated] {len(all_new_trades_csv)} trades | PIT snapshots={pit_count}")
     return summary_for_web

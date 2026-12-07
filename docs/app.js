@@ -772,14 +772,15 @@ function renderAutoPaperBot() {
     return;
   }
 
-  document.getElementById("botUpdatedMeta").textContent = `開始 ${b.started_at} · 最終 ${b.last_date}`;
+  const tierTag = b.tier_label ? ` [${b.tier_label}]` : "";
+  document.getElementById("botUpdatedMeta").textContent = `${b.started_at}〜${b.last_date}${tierTag}`;
   const retCls = b.ret_pct >= 0 ? "accent-green" : "accent-red";
   const ddCls = b.dd_pct <= -38 ? "accent-red" : (b.dd_pct <= -25 ? "accent-amber" : "accent-green");
   const alphaCls = b.alpha_vs_spy_pct >= 0 ? "accent-green" : "accent-red";
 
   kpiEl.innerHTML = `
     <div class="kpi-item">
-      <div class="kpi-sub">仮想総資産 (税引後 ${fmtYen(b.equity_after_tax_jpy ?? b.equity_jpy)})</div>
+      <div class="kpi-sub">仮想総資産 (現実1x / 税引後 ${fmtYen(b.equity_after_tax_jpy ?? b.equity_jpy)})</div>
       <div class="kpi-val mono">${fmtYen(b.equity_jpy)}</div>
     </div>
     <div class="kpi-item">
@@ -787,12 +788,12 @@ function renderAutoPaperBot() {
       <div class="kpi-val mono ${retCls}">${fmtYen(b.total_pnl_jpy, true)} (${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%)</div>
     </div>
     <div class="kpi-item">
-      <div class="kpi-sub">現在DD (${b.governance_status === "BREAKER_50%" ? "🚨50%縮小中" : (b.governance_status === "WARN_DD25" ? "⚠️警戒" : "正常")})</div>
-      <div class="kpi-val mono ${ddCls}">${b.dd_pct.toFixed(2)}%</div>
+      <div class="kpi-sub">コスト別比較 (無コスト / 鬼2xコスト)</div>
+      <div class="kpi-val mono" style="font-size:12.5px;">${b.ret_ideal_pct !== undefined ? `${b.ret_ideal_pct >= 0 ? "+" : ""}${b.ret_ideal_pct}% / ${b.ret_strict_2x_pct >= 0 ? "+" : ""}${b.ret_strict_2x_pct}%` : `--`}</div>
     </div>
     <div class="kpi-item">
-      <div class="kpi-sub">累計コスト · FXスワップ</div>
-      <div class="kpi-val mono" style="font-size:13px;">-${fmtYen(b.total_cost_jpy)} / ${fmtYen(b.total_swap_jpy, true)}</div>
+      <div class="kpi-sub">現在DD (${b.governance_status === "BREAKER_50%" ? "🚨50%縮小中" : (b.governance_status === "WARN_DD25" ? "⚠️警戒" : "正常")}) · コスト</div>
+      <div class="kpi-val mono ${ddCls}" style="font-size:13px;">${b.dd_pct.toFixed(2)}% / -${fmtYen(b.total_cost_jpy)}</div>
     </div>
   `;
 
@@ -806,7 +807,8 @@ function renderAutoPaperBot() {
     height: 125,
     fmtAxis: (v) => `${(v / 1e4).toFixed(1)}万`,
   });
-  footEl.innerHTML = `執行判定: <strong>${b.last_exec_summary || "稼働中"}</strong><br />緑線: ボット (${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%) · 白破線: SPY放置 (${b.bench_ret_pct >= 0 ? "+" : ""}${b.bench_ret_pct}%) · <span class="${alphaCls}">超過α ${b.alpha_vs_spy_pct >= 0 ? "+" : ""}${b.alpha_vs_spy_pct}%</span> · 現金 ${fmtYen(b.cash_jpy)}`;
+  const cadenceTxt = b.cadence_label ? `ルール: ${b.cadence_label} · PIT保存: ${b.pit_snapshots_count || 0}日<br />` : "";
+  footEl.innerHTML = `${cadenceTxt}執行判定: <strong>${b.last_exec_summary || "稼働中"}</strong><br />緑線: ボット (${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%) · 白破線: SPY放置 (${b.bench_ret_pct >= 0 ? "+" : ""}${b.bench_ret_pct}%) · <span class="${alphaCls}">超過α ${b.alpha_vs_spy_pct >= 0 ? "+" : ""}${b.alpha_vs_spy_pct}%</span> · 現金 ${fmtYen(b.cash_jpy)}`;
 
   // Active Positions Table
   const positions = b.positions || [];
