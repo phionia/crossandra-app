@@ -2206,7 +2206,7 @@ function wireEvents() {
     const lock = Number(document.getElementById("inpLockedReserve").value || 0);
     const surplus = Math.max(0, sav - lock);
     document.getElementById("inpCapitalBoost").value = surplus;
-    showToast("ghToast", `余剰資金 ${fmtYen(surplus)} を Boost 運用資金欄へセットしました（「設定を保存」で確定）`);
+    showToast("settingsToast", `余剰資金 ${fmtYen(surplus)} を Boost 運用資金欄へセットしました（「設定を保存」で確定）`);
   });
 
   // Settings Save & GitHub
@@ -2224,11 +2224,27 @@ function wireEvents() {
     renderAll();
     try {
       const r = await pushHoldingsToGitHub();
-      showToast("ghToast", r.msg);
+      showToast("settingsToast", r.msg);
     } catch (_) {
-      showToast("ghToast", "設定をスマホへ保存しました");
+      showToast("settingsToast", "設定をスマホへ保存しました");
     }
   });
+
+  // Reset DEMO account only (never touches LIVE or automated 8 bots)
+  const btnResetDemo = document.getElementById("btnResetDemo");
+  if (btnResetDemo) {
+    btnResetDemo.addEventListener("click", async () => {
+      if (!confirm("🧪 DEMO帳簿の保有数・取引履歴・資産推移をすべてゼロに初期化しますか？\n（※LIVE本番帳簿と🤖自動売買ボット8体のデータには影響しません）")) return;
+      STATE.demo_holdings = makeZeroMap();
+      STATE.demo_avg_cost = makeZeroMap();
+      STATE.demo_trades = [];
+      STATE.demo_equity_history = [];
+      saveLocalState();
+      renderAll();
+      try { await pushHoldingsToGitHub(); } catch (_) {}
+      showToast("demoResetToast", "🧪 DEMO帳簿をリセットしました（保有・履歴・資産推移を初期化）");
+    });
+  }
 
   document.getElementById("btnSaveGh").addEventListener("click", () => {
     const gh = {
