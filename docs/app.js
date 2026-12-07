@@ -327,47 +327,74 @@ async function fetchLiveMarketQuotes(manual = false) {
   const badge = document.getElementById("liveTimeBadge");
   if (manual && badge) badge.textContent = "取得中...";
 
+  let gotRealtimeJpy = false;
+
+  // 1. Primary Real-Time FX: Coinbase Exchange Rates (~1分更新, CORS対応, 実勢との誤差1〜2銭)
   const fxPromise = (async () => {
     try {
-      const r = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
+      const r = await fetch("https://api.coinbase.com/v2/exchange-rates?currency=USD", { cache: "no-store" });
       if (r.ok) {
         const j = await r.json();
-        if (j?.rates?.JPY) LIVE_QUOTES.usdjpy = Number(j.rates.JPY);
-        if (j?.rates?.EUR) LIVE_QUOTES.eurusd = 1 / Number(j.rates.EUR);
-        LIVE_QUOTES.source = "ER-API";
-        return;
-      }
-    } catch (_) {}
-    try {
-      const r2 = await fetch("https://api.frankfurter.app/latest?from=USD&to=JPY,EUR", { cache: "no-store" });
-      if (r2.ok) {
-        const j2 = await r2.json();
-        if (j2?.rates?.JPY) LIVE_QUOTES.usdjpy = Number(j2.rates.JPY);
-        if (j2?.rates?.EUR) LIVE_QUOTES.eurusd = 1 / Number(j2.rates.EUR);
-        LIVE_QUOTES.source = "Frankfurter";
+        const jpy = Number(j?.data?.rates?.JPY);
+        const eur = Number(j?.data?.rates?.EUR);
+        if (Number.isFinite(jpy) && jpy > 50 && jpy < 400) {
+          LIVE_QUOTES.usdjpy = jpy;
+          LIVE_QUOTES.source = "Coinbase FX";
+          gotRealtimeJpy = true;
+        }
+        if (Number.isFinite(eur) && eur > 0.3 && eur < 3.0) {
+          LIVE_QUOTES.eurusd = 1 / eur;
+        }
+        if (gotRealtimeJpy) return;
       }
     } catch (_) {}
   })();
 
+  // 2. Real-Time Tick-by-Tick Crypto + EUR/USD + BTCJPY/BTCUSDT fallback for USD/JPY
   const binancePromise = (async () => {
     try {
-      const syms = encodeURIComponent(JSON.stringify(["BTCUSDT", "ETHUSDT", "SOLUSDT", "EURUSDT"]));
+      const syms = encodeURIComponent(JSON.stringify(["BTCUSDT", "ETHUSDT", "SOLUSDT", "EURUSDT", "BTCJPY"]));
       const r = await fetch(`https://data-api.binance.vision/api/v3/ticker/price?symbols=${syms}`, { cache: "no-store" });
       if (r.ok) {
         const arr = await r.json();
+        let btcUsdt = null;
+        let btcJpy = null;
         arr.forEach((item) => {
           const p = Number(item.price);
           if (!Number.isFinite(p) || p <= 0) return;
-          if (item.symbol === "BTCUSDT") LIVE_QUOTES.btc = p;
+          if (item.symbol === "BTCUSDT") { LIVE_QUOTES.btc = p; btcUsdt = p; }
           if (item.symbol === "ETHUSDT") LIVE_QUOTES.eth = p;
           if (item.symbol === "SOLUSDT") LIVE_QUOTES.sol = p;
           if (item.symbol === "EURUSDT") LIVE_QUOTES.eurusd = p;
+          if (item.symbol === "BTCJPY") btcJpy = p;
         });
+        // Coinbase失敗時は Binance BTCJPY/BTCUSDT でリアルタイムUSD/JPYを算出
+        if (!gotRealtimeJpy && btcUsdt && btcJpy) {
+          const impliedJpy = btcJpy / btcUsdt;
+          if (Number.isFinite(impliedJpy) && impliedJpy > 50 && impliedJpy < 400) {
+            LIVE_QUOTES.usdjpy = impliedJpy;
+            LIVE_QUOTES.source = "Binance FX";
+            gotRealtimeJpy = true;
+          }
+        }
       }
     } catch (_) {}
   })();
 
   await Promise.all([fxPromise, binancePromise]);
+
+  // 3. Emergency Fallback (if both Coinbase & Binance fail)
+  if (!gotRealtimeJpy) {
+    try {
+      const r3 = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
+      if (r3.ok) {
+        const j3 = await r3.json();
+        if (j3?.rates?.JPY) { LIVE_QUOTES.usdjpy = Number(j3.rates.JPY); LIVE_QUOTES.source = "ER-API"; }
+        if (!LIVE_QUOTES.eurusd && j3?.rates?.EUR) LIVE_QUOTES.eurusd = 1 / Number(j3.rates.EUR);
+      }
+    } catch (_) {}
+  }
+
   LIVE_QUOTES.updatedAt = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   renderLiveTicker();
   if (DATA && STATE) renderAll();
@@ -2274,7 +2301,7 @@ async function boot() {
   resetTradeForm();
   renderAll();
   fetchLiveMarketQuotes(false);
-  setInterval(() => fetchLiveMarketQuotes(false), 30000);
+  setInterval(() => fetchLiveMarketQuotes(false), 15000);
 }
 
 boot().catch((err) => {
