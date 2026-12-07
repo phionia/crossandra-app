@@ -67,9 +67,9 @@
         },
         {
           "date": "2026-12-07",
-          "equity": 2959904.0,
-          "bench": 2960085.0,
-          "dd_pct": -1.34
+          "equity": 2960432.0,
+          "bench": 2960492.0,
+          "dd_pct": -1.32
         }
       ],
       "recent_trades": [
@@ -313,9 +313,9 @@
         },
         {
           "date": "2026-12-07",
-          "equity": 1991198.0,
-          "bench": 1973390.0,
-          "dd_pct": -0.44
+          "equity": 1991363.0,
+          "bench": 1973661.0,
+          "dd_pct": -0.43
         }
       ],
       "recent_trades": [
@@ -627,9 +627,9 @@
         },
         {
           "date": "2026-12-07",
-          "equity": 99464.0,
-          "bench": 98669.0,
-          "dd_pct": -0.54
+          "equity": 99477.0,
+          "bench": 98683.0,
+          "dd_pct": -0.52
         }
       ],
       "recent_trades": [
@@ -762,7 +762,7 @@
         {
           "date": "2026-12-07",
           "equity": 3001886.0,
-          "bench": 2960085.0,
+          "bench": 2960492.0,
           "dd_pct": 0.0
         }
       ],
@@ -1306,9 +1306,9 @@
       "equity_curve": [
         {
           "date": "2026-12-07",
-          "equity": 998764.0,
-          "bench": 989406.0,
-          "dd_pct": -0.32
+          "equity": 998860.0,
+          "bench": 989542.0,
+          "dd_pct": -0.31
         }
       ],
       "recent_trades": [
@@ -1384,9 +1384,9 @@
       "equity_curve": [
         {
           "date": "2026-12-07",
-          "equity": 2987928.0,
-          "bench": 2968219.0,
-          "dd_pct": -0.75
+          "equity": 2988498.0,
+          "bench": 2968627.0,
+          "dd_pct": -0.74
         }
       ],
       "recent_trades": [
@@ -1480,9 +1480,9 @@
       "equity_curve": [
         {
           "date": "2026-12-07",
-          "equity": 99764.0,
-          "bench": 98941.0,
-          "dd_pct": -0.34
+          "equity": 99776.0,
+          "bench": 98954.0,
+          "dd_pct": -0.33
         }
       ],
       "recent_trades": [
@@ -1531,9 +1531,9 @@
       "equity_curve": [
         {
           "date": "2026-12-07",
-          "equity": 99764.0,
-          "bench": 98941.0,
-          "dd_pct": -0.34
+          "equity": 99776.0,
+          "bench": 98954.0,
+          "dd_pct": -0.33
         }
       ],
       "recent_trades": [
@@ -1611,7 +1611,7 @@
         {
           "date": "2026-12-07",
           "equity": 2999664.0,
-          "bench": 3000000.0,
+          "bench": 3000413.0,
           "dd_pct": -0.01
         }
       ],
@@ -1770,9 +1770,9 @@
       "equity_curve": [
         {
           "date": "2026-12-07",
-          "equity": 999921.0,
-          "bench": 1000000.0,
-          "dd_pct": -0.01
+          "equity": 999954.0,
+          "bench": 1000138.0,
+          "dd_pct": -0.0
         }
       ],
       "recent_trades": [
@@ -1809,5 +1809,5 @@
       ]
     }
   },
-  "updated_at_jst": "2026-12-08 07:45 JST"
+  "updated_at_jst": "2026-12-08 08:30 JST"
 }
