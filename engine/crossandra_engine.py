@@ -948,6 +948,39 @@ def run_daily_pipeline():
         print(f"[WARN] TDnet radar skipped: {e}")
         tdnet_res = None
 
+    # ★ シャドウ枠専用: 2次メタラベリングAIオーバーレイ (既存モデルの仕組み・配分は一切不変)
+    try:
+        from engine.meta_labeling import run_meta_labeling_overlay
+        meta_res = run_meta_labeling_overlay(
+            jp_short=jp_short,
+            alloc_jp_short=alloc_jp_short,
+            alloc_v3_fx=alloc_v3_fx,
+            jpy_data=jpy_data,
+            jpy_hrp=jpy_hrp,
+            fx_bundle=bundle,
+            df_live=df_live,
+        )
+        alloc_jp_meta = meta_res["jp_alloc_meta"]
+        alloc_fx_meta = meta_res["fx_alloc_meta"]
+        meta_web_summary = {
+            "saved_at": meta_res["saved_at"],
+            "version": meta_res["version"],
+            "jp_oos": meta_res["jp_oos"],
+            "fx_oos": meta_res["fx_oos"],
+            "jp_train_events": meta_res["jp_train_events"],
+            "fx_train_events": meta_res["fx_train_events"],
+            "jp_decisions": meta_res["jp_decisions"],
+            "fx_decision": meta_res["fx_decision"],
+        }
+    except Exception as e:
+        print(f"[WARN] Meta-labeling overlay skipped: {e}")
+        alloc_jp_meta = dict(alloc_jp_short)
+        alloc_fx_meta = dict(alloc_v3_fx)
+        meta_web_summary = {}
+
+    # Web配信用ペイロードの軽量化のため内部特徴量マップは除外
+    jp_short_web = {k: v for k, v in jp_short.items() if k != "latest_stock_features"} if isinstance(jp_short, dict) else jp_short
+
     payload = {
         "generated_at_jst": now_jst.strftime("%Y-%m-%d %H:%M JST"),
         "market_date": str(df_live.index[-1].date()),
@@ -982,7 +1015,9 @@ def run_daily_pipeline():
             "v3_grand_master": {"name": "★Crossandra V3.0 グランドマスター (4軸装甲+MOT)", "alloc": alloc_v3_gm, "mode": "V3"},
             "v3_hrp14_small":  {"name": "★V3.0 第3エンジン: 厳選14本因果HRP (ETF合算)", "alloc": alloc_v3_hrp14, "mode": "V3"},
             "jp_short_term":   {"name": "★日本株 短期スイング×6大テーマ (翌朝09:00発注票)", "alloc": alloc_jp_short, "mode": "JP_SHORT"},
+            "jp_short_meta":   {"name": "🧪[シャドウ] 日本株短期×メタラベリングAI", "alloc": alloc_jp_meta, "mode": "JP_SHORT"},
             "v3_fx_full":      {"name": "★Crossandra V3.0 FXフル (17特徴+Carry+月末+COT)", "alloc": alloc_v3_fx, "mode": "V3"},
+            "v3_fx_meta":      {"name": "🧪[シャドウ] FX V3.0×メタラベリングAI", "alloc": alloc_fx_meta, "mode": "V3"},
             "v2_hrp":        {"name": "Crossandra V2 (HRP 守備)",    "alloc": alloc_v2_hrp,    "alloc_prev": prev_v2_hrp,    "risk_weights": w_hrp_map,    "port_lev": lev_v2_hrp,    "mode": "V2"},
             "v2_hrp_3a":     {"name": "Crossandra V2 (3資産 BTC無)", "alloc": alloc_v2_hrp_3a, "alloc_prev": prev_v2_hrp_3a, "risk_weights": w_hrp_3a_map, "port_lev": lev_v2_hrp_3a, "mode": "V2"},
             "v2_simple":     {"name": "Crossandra V2 (SIMPLE 攻め)", "alloc": alloc_v2_sim,    "alloc_prev": prev_v2_sim,    "risk_weights": w_sim_map,    "port_lev": lev_v2_sim,    "mode": "V2"},
@@ -1011,7 +1046,8 @@ def run_daily_pipeline():
                 "conservative_dd": "-35%〜-46%",
             },
         },
-        "jp_short": jp_short,
+        "jp_short": jp_short_web,
+        "meta_labeling": meta_web_summary,
         "tdnet": tdnet_res,
         "triggers": {
             "GLD": {"ma50": round(gld_sl["ma50"], 2), "ma150": round(gld_sl["ma150"], 2), "dist_ma50": gld_sl["dist_ma50_pct"], "dist_ma150": gld_sl["dist_ma150_pct"]},

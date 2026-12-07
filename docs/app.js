@@ -1647,6 +1647,69 @@ function renderResearchAudit() {
       </div>
     `).join("");
   }
+
+  // 6. Meta-Labeling 2nd-Stage Shadow AI Audit (Existing Models Untouched)
+  const ml = DATA?.meta_labeling;
+  const metaBox = document.getElementById("resMetaBox");
+  const metaTbl = document.getElementById("resMetaJpTable");
+  const metaBadge = document.getElementById("resMetaBadge");
+  if (metaBox) {
+    if (!ml || !ml.jp_oos) {
+      metaBadge.textContent = "次回Actions学習待機";
+      metaBox.innerHTML = `<div class="var-row"><div class="var-title card-meta">次回 GitHub Actions 実行時に Purged Walk-Forward で自動学習し、シャドウ2体（日本株×メタML / FX×メタML）のOOS監査結果を表示します</div></div>`;
+      if (metaTbl) metaTbl.innerHTML = "";
+    } else {
+      metaBadge.textContent = `${ml.saved_at || ""} · 既存不変`;
+      const jo = ml.jp_oos || {};
+      const fo = ml.fx_oos || {};
+      const fxd = ml.fx_decision || {};
+      const stCls = (st) => st === "VALIDATED_EDGE" ? "accent-green" : (st === "WEAK_EDGE" ? "accent-amber" : "accent-red");
+      metaBox.innerHTML = `
+        <div class="var-row">
+          <div class="var-title">🇯🇵 日本株6エンジン × メタAI (Purged WF OOS · n=${jo.oos_n_events || 0}) <span class="mono ${stCls(jo.status)}">[${jo.status || "--"}]</span></div>
+          <div class="var-vals">
+            <span>OOS AUC: <strong>${jo.oos_auc ?? "--"}</strong></span>
+            <span>勝率: ${jo.base_win_rate ?? "--"}% → <strong class="${(jo.win_rate_lift || 0) >= 0 ? "accent-green" : "accent-red"}">${jo.meta_win_rate ?? "--"}% (${(jo.win_rate_lift || 0) >= 0 ? "+" : ""}${jo.win_rate_lift ?? 0}%)</strong></span>
+          </div>
+          <div class="var-vals">
+            <span class="card-meta">通過率 ${jo.pass_rate_pct ?? "--"}%</span>
+            <span class="card-meta">OOS Sharpe: ${jo.oos_sharpe_base ?? "--"} → <strong>${jo.oos_sharpe_meta ?? "--"}</strong></span>
+          </div>
+        </div>
+        <div class="var-row">
+          <div class="var-title">💱 FX V3.0 × メタAI (Purged WF OOS · n=${fo.oos_n_events || 0}) <span class="mono ${stCls(fo.status)}">[${fo.status || "--"}]</span></div>
+          <div class="var-vals">
+            <span>OOS AUC: <strong>${fo.oos_auc ?? "--"}</strong></span>
+            <span>勝率: ${fo.base_win_rate ?? "--"}% → <strong class="${(fo.win_rate_lift || 0) >= 0 ? "accent-green" : "accent-red"}">${fo.meta_win_rate ?? "--"}% (${(fo.win_rate_lift || 0) >= 0 ? "+" : ""}${fo.win_rate_lift ?? 0}%)</strong></span>
+          </div>
+          <div class="var-vals">
+            <span>本日のFX判定: <strong class="${fxd.verdict === "PASS" ? "accent-green" : "accent-amber"}">${fxd.verdict || "--"}</strong> (勝率予測 ${fxd.p_meta_pct ?? "--"}% · 倍率 ${fxd.scale ?? 1}x)</span>
+            <span class="card-meta">USD/JPY ${fxd.primary_jpy ?? 0} → ${fxd.meta_jpy ?? 0}</span>
+          </div>
+        </div>
+      `;
+      const jds = ml.jp_decisions || [];
+      if (metaTbl) {
+        metaTbl.innerHTML = jds.length ? `
+          <table class="mini-table">
+            <thead><tr><th>銘柄</th><th>判定</th><th>勝率予測</th><th>倍率</th><th>1次%</th><th>メタ%</th></tr></thead>
+            <tbody>
+              ${jds.map((d) => `
+                <tr>
+                  <td><strong>${d.code}</strong> ${d.name}</td>
+                  <td class="${d.verdict === "PASS" ? "accent-green" : "accent-red"}"><strong>${d.verdict === "PASS" ? "通過" : "見送り"}</strong></td>
+                  <td>${d.p_meta_pct.toFixed(1)}%</td>
+                  <td>${d.scale.toFixed(2)}x</td>
+                  <td>${d.primary_w.toFixed(1)}%</td>
+                  <td><strong>${d.meta_w.toFixed(1)}%</strong></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        ` : `<div class="card-meta">本日の日本株メタ判定対象なし</div>`;
+      }
+    }
+  }
 }
 
 function renderAnalytics() {
@@ -2189,6 +2252,7 @@ function wireEvents() {
         exported_at: new Date().toISOString(),
         market_date: DATA.market_date || "",
         research_audit: DATA.research_audit || {},
+        meta_labeling: DATA.meta_labeling || {},
         paper_bots: DATA.paper_bots || {},
         v3_macro: DATA.v3_macro || {},
         jp_short_term: DATA.jp_short_term || {},

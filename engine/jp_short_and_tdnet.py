@@ -356,6 +356,36 @@ def run_jp_short_term_engine(check_news: bool = True, save_log: bool = True) -> 
             else:
                 sdf.to_csv(JP_ALL_SCORES_CSV, index=False, encoding="utf-8-sig")
 
+    # 読み取り専用: メタラベリング2次AI用の最新銘柄特徴量スナップショット (既存シグナルは一切変更しない)
+    nk_ret5_now = float(nk.pct_change(5).iloc[-1]) if len(nk) > 6 and np.isfinite(nk.pct_change(5).iloc[-1]) else 0.0
+    ret5_all = C.pct_change(5)
+    dist_ma100_all = (C / ma100.clip(lower=1e-6)) - 1.0
+    latest_stock_features = {}
+    for tk, pw_v in net_w.items():
+        if tk not in C.columns:
+            continue
+        n_act = sum(1.0 for emat in engine_mats.values() if tk in emat.columns and np.isfinite(emat[tk].iloc[-1]) and float(emat[tk].iloc[-1]) > 1e-4)
+        def _safe(df_m, col):
+            if col not in df_m.columns:
+                return 0.0
+            v = float(df_m[col].iloc[-1])
+            return v if np.isfinite(v) else 0.0
+        latest_stock_features[tk] = {
+            "primary_w": float(pw_v),
+            "n_engines": float(n_act),
+            "ibs": _safe(ibs, tk),
+            "stoch5": _safe(stoch5, tk),
+            "ret1": _safe(R, tk),
+            "ret5": _safe(ret5_all, tk),
+            "ret20": _safe(ret20, tk),
+            "vol20": _safe(v20, tk),
+            "vol_rat": _safe(vol_rat, tk),
+            "dist_ma100": _safe(dist_ma100_all, tk),
+            "nk_ret5": nk_ret5_now,
+            "nk_vol20": nk_vol20,
+            "nk_above_ma100": 1.0 if nk_above_ma100 else 0.0,
+        }
+
     return {
         "data_date": last_dt,
         "n225_close": round(float(nk.iloc[-1]), 1),
@@ -370,6 +400,7 @@ def run_jp_short_term_engine(check_news: bool = True, save_log: bool = True) -> 
         "themes": themes_view,
         "jp_prices_jpy": jp_prices_jpy,
         "jp_names": JP_NAMES,
+        "latest_stock_features": latest_stock_features,
     }
 
 
