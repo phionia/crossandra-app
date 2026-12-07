@@ -67,9 +67,9 @@
         },
         {
           "date": "2026-12-07",
-          "equity": 2995447.0,
-          "bench": 3000000.0,
-          "dd_pct": -0.15
+          "equity": 2960414.0,
+          "bench": 2960361.0,
+          "dd_pct": -1.32
         }
       ],
       "recent_trades": [
@@ -313,9 +313,9 @@
         },
         {
           "date": "2026-12-07",
-          "equity": 1998680.0,
-          "bench": 2000000.0,
-          "dd_pct": -0.07
+          "equity": 1991311.0,
+          "bench": 1973574.0,
+          "dd_pct": -0.43
         }
       ],
       "recent_trades": [
@@ -627,9 +627,9 @@
         },
         {
           "date": "2026-12-07",
-          "equity": 99833.0,
-          "bench": 100000.0,
-          "dd_pct": -0.17
+          "equity": 99474.0,
+          "bench": 98679.0,
+          "dd_pct": -0.53
         }
       ],
       "recent_trades": [
@@ -762,7 +762,7 @@
         {
           "date": "2026-12-07",
           "equity": 3001886.0,
-          "bench": 3000000.0,
+          "bench": 2960361.0,
           "dd_pct": 0.0
         }
       ],
@@ -1306,9 +1306,9 @@
       "equity_curve": [
         {
           "date": "2026-12-07",
-          "equity": 1002003.0,
-          "bench": 1002748.0,
-          "dd_pct": 0.0
+          "equity": 998865.0,
+          "bench": 989499.0,
+          "dd_pct": -0.31
         }
       ],
       "recent_trades": [
@@ -1384,9 +1384,9 @@
       "equity_curve": [
         {
           "date": "2026-12-07",
-          "equity": 3010657.0,
-          "bench": 3008244.0,
-          "dd_pct": 0.0
+          "equity": 2988498.0,
+          "bench": 2968496.0,
+          "dd_pct": -0.74
         }
       ],
       "recent_trades": [
@@ -1480,9 +1480,9 @@
       "equity_curve": [
         {
           "date": "2026-12-07",
-          "equity": 100102.0,
-          "bench": 100275.0,
-          "dd_pct": 0.0
+          "equity": 99773.0,
+          "bench": 98950.0,
+          "dd_pct": -0.33
         }
       ],
       "recent_trades": [
@@ -1531,9 +1531,9 @@
       "equity_curve": [
         {
           "date": "2026-12-07",
-          "equity": 100102.0,
-          "bench": 100275.0,
-          "dd_pct": 0.0
+          "equity": 99773.0,
+          "bench": 98950.0,
+          "dd_pct": -0.33
         }
       ],
       "recent_trades": [
@@ -1553,7 +1553,261 @@
           "reason": "初回ポートフォリオ構築"
         }
       ]
+    },
+    "jp_short_meta": {
+      "bot_key": "jp_short_meta",
+      "label": "日本株短期×メタML",
+      "tier": "SHADOW",
+      "started_at": "2026-12-07",
+      "last_date": "2026-12-07",
+      "last_weekly_rebal_week": "2026-W50",
+      "last_us3x_on": false,
+      "initial_capital": 3000000.0,
+      "cash_jpy": 2724199.9339199993,
+      "realized_pnl_jpy": 0.0,
+      "realized_tokutei_jpy": 0.0,
+      "realized_crypto_jpy": 0.0,
+      "total_cost_jpy": 336.06608,
+      "total_swap_jpy": 0.0,
+      "peak_equity_jpy": 3000000.0,
+      "bench_spy_init_jpy": 115625.4,
+      "last_exec_summary": "約定 8件 (初回ポートフォリオ構築)",
+      "governance_status": "NORMAL",
+      "positions": {
+        "3692.T": {
+          "qty": 4.0,
+          "avg_cost": 7429.0524
+        },
+        "4493.T": {
+          "qty": 11.0,
+          "avg_cost": 2039.48514
+        },
+        "6098.T": {
+          "qty": 1.0,
+          "avg_cost": 16740.3984
+        },
+        "6367.T": {
+          "qty": 1.0,
+          "avg_cost": 24159.4386
+        },
+        "7203.T": {
+          "qty": 10.0,
+          "avg_cost": 3488.25048
+        },
+        "7974.T": {
+          "qty": 3.0,
+          "avg_cost": 8499.35658
+        },
+        "8058.T": {
+          "qty": 8.0,
+          "avg_cost": 5346.5148
+        },
+        "9983.T": {
+          "qty": 1.0,
+          "avg_cost": 79596.99
+        }
+      },
+      "equity_curve": [
+        {
+          "date": "2026-12-07",
+          "equity": 2999664.0,
+          "bench": 3000000.0,
+          "dd_pct": -0.01
+        }
+      ],
+      "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-08 07:44 JST",
+          "date": "2026-12-07",
+          "bot_key": "jp_short_meta",
+          "tier": "SHADOW",
+          "asset": "3692.T",
+          "side": "BUY",
+          "qty": 4.0,
+          "unit": "株",
+          "exec_price": 7429.0524,
+          "notional_jpy": 29680.0,
+          "cost_jpy": 36.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-08 07:44 JST",
+          "date": "2026-12-07",
+          "bot_key": "jp_short_meta",
+          "tier": "SHADOW",
+          "asset": "4493.T",
+          "side": "BUY",
+          "qty": 11.0,
+          "unit": "株",
+          "exec_price": 2039.4851,
+          "notional_jpy": 22407.0,
+          "cost_jpy": 27.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-08 07:44 JST",
+          "date": "2026-12-07",
+          "bot_key": "jp_short_meta",
+          "tier": "SHADOW",
+          "asset": "6098.T",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "exec_price": 16740.3984,
+          "notional_jpy": 16720.0,
+          "cost_jpy": 20.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-08 07:44 JST",
+          "date": "2026-12-07",
+          "bot_key": "jp_short_meta",
+          "tier": "SHADOW",
+          "asset": "6367.T",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "exec_price": 24159.4386,
+          "notional_jpy": 24130.0,
+          "cost_jpy": 29.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-08 07:44 JST",
+          "date": "2026-12-07",
+          "bot_key": "jp_short_meta",
+          "tier": "SHADOW",
+          "asset": "7203.T",
+          "side": "BUY",
+          "qty": 10.0,
+          "unit": "株",
+          "exec_price": 3488.2505,
+          "notional_jpy": 34840.0,
+          "cost_jpy": 43.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-08 07:44 JST",
+          "date": "2026-12-07",
+          "bot_key": "jp_short_meta",
+          "tier": "SHADOW",
+          "asset": "7974.T",
+          "side": "BUY",
+          "qty": 3.0,
+          "unit": "株",
+          "exec_price": 8499.3566,
+          "notional_jpy": 25467.0,
+          "cost_jpy": 31.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-08 07:44 JST",
+          "date": "2026-12-07",
+          "bot_key": "jp_short_meta",
+          "tier": "SHADOW",
+          "asset": "8058.T",
+          "side": "BUY",
+          "qty": 8.0,
+          "unit": "株",
+          "exec_price": 5346.5148,
+          "notional_jpy": 42720.0,
+          "cost_jpy": 52.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-08 07:44 JST",
+          "date": "2026-12-07",
+          "bot_key": "jp_short_meta",
+          "tier": "SHADOW",
+          "asset": "9983.T",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "exec_price": 79596.99,
+          "notional_jpy": 79500.0,
+          "cost_jpy": 97.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        }
+      ]
+    },
+    "v3_fx_meta": {
+      "bot_key": "v3_fx_meta",
+      "label": "FX V3.0×メタML",
+      "tier": "SHADOW",
+      "started_at": "2026-12-07",
+      "last_date": "2026-12-07",
+      "last_weekly_rebal_week": "2026-W50",
+      "last_us3x_on": false,
+      "initial_capital": 1000000.0,
+      "cash_jpy": 1000000.0,
+      "realized_pnl_jpy": 0.0,
+      "realized_tokutei_jpy": 0.0,
+      "realized_crypto_jpy": 0.0,
+      "total_cost_jpy": 75.011698048,
+      "total_swap_jpy": 0.0,
+      "peak_equity_jpy": 1000000.0,
+      "bench_spy_init_jpy": 115625.4,
+      "last_exec_summary": "約定 2件 (初回ポートフォリオ構築)",
+      "governance_status": "NORMAL",
+      "positions": {
+        "EUR/USD": {
+          "qty": -0.02,
+          "avg_cost": 1.08653
+        },
+        "USD/JPY": {
+          "qty": 0.17,
+          "avg_cost": 160.37612
+        }
+      },
+      "equity_curve": [
+        {
+          "date": "2026-12-07",
+          "equity": 999925.0,
+          "bench": 1000000.0,
+          "dd_pct": -0.01
+        }
+      ],
+      "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-08 07:44 JST",
+          "date": "2026-12-07",
+          "bot_key": "v3_fx_meta",
+          "tier": "SHADOW",
+          "asset": "EUR/USD",
+          "side": "SELL",
+          "qty": 0.02,
+          "unit": "万通貨",
+          "exec_price": 1.0865,
+          "notional_jpy": 34852.0,
+          "cost_jpy": 9.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-08 07:44 JST",
+          "date": "2026-12-07",
+          "bot_key": "v3_fx_meta",
+          "tier": "SHADOW",
+          "asset": "USD/JPY",
+          "side": "BUY",
+          "qty": 0.17,
+          "unit": "万通貨",
+          "exec_price": 160.3761,
+          "notional_jpy": 272573.0,
+          "cost_jpy": 67.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        }
+      ]
     }
   },
-  "updated_at_jst": "2026-12-07 19:21 JST"
+  "updated_at_jst": "2026-12-08 07:44 JST"
 }
