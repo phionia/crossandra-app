@@ -1459,9 +1459,173 @@ function renderJpAndTdnet() {
   }
 }
 
+function renderResearchAudit() {
+  const ra = DATA?.research_audit;
+  const statsEl = document.getElementById("resStatsTable");
+  const icEl = document.getElementById("resJpIcBox");
+  const armEl = document.getElementById("resArmorBox");
+  const corrEl = document.getElementById("resCorrTable");
+  const driftEl = document.getElementById("resDriftBox");
+  if (!statsEl) return;
+
+  if (!ra || !ra.model_stats) {
+    statsEl.innerHTML = `<div class="card-meta">次回 GitHub Actions 実行後からライブ統計監査・DSR・RankIC・特徴量ドリフトが表示されます</div>`;
+    if (icEl) icEl.innerHTML = `<div class="var-row"><div class="var-title">データ待機中</div></div>`;
+    if (armEl) armEl.innerHTML = `<div class="var-row"><div class="var-title">データ待機中</div></div>`;
+    if (corrEl) corrEl.innerHTML = `<div class="card-meta">データ待機中</div>`;
+    if (driftEl) driftEl.innerHTML = `<div class="var-row"><div class="var-title">データ待機中</div></div>`;
+    return;
+  }
+
+  // 1. Live Statistical Audit & Implementation Shortfall
+  const nTrials = ra.n_trials_ledger || 120;
+  document.getElementById("resStatsMeta").textContent = `試行台帳 N=${nTrials}補正 · 全${ra.model_stats.length}体`;
+  if (ra.model_stats.length === 0) {
+    statsEl.innerHTML = `<div class="card-meta">paper_equity.csv 蓄積待ちです</div>`;
+  } else {
+    statsEl.innerHTML = `
+      <table class="mini-table">
+        <thead>
+          <tr><th>モデル</th><th>日数</th><th>現実1x</th><th>無コスト</th><th>鬼2x</th><th>コスト差</th><th>Sharpe</th><th>DSR</th><th>対SPY IR</th><th>MaxDD</th></tr>
+        </thead>
+        <tbody>
+          ${ra.model_stats.map((m) => {
+            const readyTag = m.stat_ready ? "" : " <span class='card-meta'>(蓄積中)</span>";
+            const dsrCls = m.stat_ready ? (m.dsr_pct >= 95 ? "accent-green" : (m.dsr_pct < 50 ? "accent-red" : "accent-amber")) : "";
+            return `
+              <tr>
+                <td><strong>${m.label}</strong>${readyTag}</td>
+                <td>${m.n_days}</td>
+                <td class="${m.ret_pct >= 0 ? "accent-green" : "accent-red"}">${m.ret_pct >= 0 ? "+" : ""}${m.ret_pct.toFixed(2)}%</td>
+                <td>${m.ret_ideal_pct >= 0 ? "+" : ""}${m.ret_ideal_pct.toFixed(2)}%</td>
+                <td class="${m.ret_2x_pct >= 0 ? "accent-green" : "accent-red"}">${m.ret_2x_pct >= 0 ? "+" : ""}${m.ret_2x_pct.toFixed(2)}%</td>
+                <td class="accent-amber">-${m.cost_drag_1x_pct.toFixed(2)}%</td>
+                <td class="${m.sharpe >= 0 ? "accent-green" : "accent-red"}">${m.sharpe >= 0 ? "+" : ""}${m.sharpe.toFixed(2)}</td>
+                <td class="${dsrCls}">${m.dsr_pct.toFixed(1)}%</td>
+                <td>${m.ir_vs_spy >= 0 ? "+" : ""}${m.ir_vs_spy.toFixed(2)}</td>
+                <td class="accent-red">${m.max_dd_pct.toFixed(2)}%</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+      <div class="card-meta" style="margin-top:6px;">
+        ※ DSR(Deflated Sharpe)は過去試行回数N=${nTrials}の選択バイアスを補正した「真のエッジ確率」。20営業日未満は参考値（蓄積中）です。
+      </div>
+    `;
+  }
+
+  // 2. JP 50-Stock Live Cross-Sectional RankIC
+  const jic = ra.jp_live_ic || { dates_logged: 0, stocks_per_day: 0, horizons: {} };
+  document.getElementById("resJpIcMeta").textContent = `記録 ${jic.dates_logged}日 · ${jic.stocks_per_day}銘柄/日`;
+  const hKeys = ["1d", "5d", "20d"];
+  const hasAnyIc = hKeys.some((hk) => (jic.horizons?.[hk]?.blend_weight?.n || 0) > 0);
+  if (!hasAnyIc) {
+    icEl.innerHTML = `
+      <div class="var-row">
+        <div class="var-title">全50銘柄ログ蓄積中 (${jic.dates_logged}日記録済)</div>
+        <div class="var-vals"><span class="card-meta">2営業日以上で1D RankIC、6営業日以上で5D RankIC、21営業日以上で20D RankICを自動採点します</span></div>
+      </div>
+    `;
+  } else {
+    icEl.innerHTML = hKeys.map((hk) => {
+      const h = jic.horizons?.[hk] || {};
+      const fmtIc = (obj) => {
+        if (!obj || !obj.n) return `<span class="card-meta">待機(0日)</span>`;
+        const cls = obj.mean_ic >= 0.03 ? "accent-green" : (obj.mean_ic < 0 ? "accent-red" : "");
+        return `<span class="mono ${cls}"><strong>${obj.mean_ic >= 0 ? "+" : ""}${obj.mean_ic.toFixed(4)}</strong> (IR ${obj.ic_ir}, 正率${obj.pos_rate}%, n=${obj.n})</span>`;
+      };
+      return `
+        <div class="var-row">
+          <div class="var-title">${hk.toUpperCase()} 先リターン断面 RankIC</div>
+          <div class="var-vals"><span>6エンジン合算: ${fmtIc(h.blend_weight)}</span></div>
+          <div class="var-vals"><span class="card-meta">逆張り(-IBS): ${fmtIc(h.neg_ibs)} · 20日モメンタム: ${fmtIc(h.mom_20d)}</span></div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // 3. Armor & MOT Counterfactual & Regimes
+  const aa = ra.armor_audit || { n_snapshots: 0, unarmored_spy_pct: 0, armored_spy_pct: 0, armor_net_alpha_pct: 0, avg_armor_mult: 1, regimes: [] };
+  document.getElementById("resArmorMeta").textContent = `PIT ${aa.n_snapshots}日 · 平均倍率 ${aa.avg_armor_mult}x`;
+  const alphaCls = aa.armor_net_alpha_pct >= 0 ? "accent-green" : "accent-red";
+  armEl.innerHTML = `
+    <div class="var-row">
+      <div class="var-title">無装甲 SPY vs 4軸装甲×MOT 適用SPY (ライブ純寄与)</div>
+      <div class="var-vals">
+        <span>無装甲: <strong>${aa.unarmored_spy_pct >= 0 ? "+" : ""}${aa.unarmored_spy_pct.toFixed(2)}%</strong> / 装甲済: <strong>${aa.armored_spy_pct >= 0 ? "+" : ""}${aa.armored_spy_pct.toFixed(2)}%</strong></span>
+        <span class="${alphaCls}">純寄与: <strong>${aa.armor_net_alpha_pct >= 0 ? "+" : ""}${aa.armor_net_alpha_pct.toFixed(2)}%</strong></span>
+      </div>
+    </div>
+    ${(aa.regimes || []).map((rg) => `
+      <div class="var-row">
+        <div class="var-title">${rg.name} (${rg.days}日)</div>
+        <div class="var-vals">
+          <span class="card-meta">無装甲 ${rg.unarmored_pct >= 0 ? "+" : ""}${rg.unarmored_pct.toFixed(2)}% vs 装甲 ${rg.armored_pct >= 0 ? "+" : ""}${rg.armored_pct.toFixed(2)}%</span>
+          <span class="${rg.armor_diff_pct >= 0 ? "accent-green" : "accent-red"}">差 ${rg.armor_diff_pct >= 0 ? "+" : ""}${rg.armor_diff_pct.toFixed(2)}%</span>
+        </div>
+      </div>
+    `).join("") || `<div class="var-row"><div class="var-title card-meta">PITスナップショット2日以上でレジーム別分解が表示されます</div></div>`}
+  `;
+
+  // 4. 8-Model Live Correlation Matrix
+  const cm = ra.corr_matrix || { labels: [], matrix: [], n_days: 0 };
+  document.getElementById("resCorrMeta").textContent = cm.n_days >= 3 ? `実測 ${cm.n_days}営業日` : "3営業日以上で算出";
+  if (!cm.labels || cm.labels.length < 2 || cm.n_days < 3) {
+    corrEl.innerHTML = `<div class="card-meta">全8モデルの日次リターンが3営業日以上溜まると実測相関マトリクスが表示されます</div>`;
+  } else {
+    corrEl.innerHTML = `
+      <table class="mini-table">
+        <thead>
+          <tr><th>Model</th>${cm.labels.map((lb) => `<th>${lb}</th>`).join("")}</tr>
+        </thead>
+        <tbody>
+          ${cm.matrix.map((row, i) => `
+            <tr>
+              <td><strong>${cm.labels[i]}</strong></td>
+              ${row.map((v, j) => {
+                const cls = i === j ? "card-meta" : (v >= 0.7 ? "accent-red" : (v <= 0.1 ? "accent-green" : ""));
+                return `<td class="${cls}">${v.toFixed(2)}</td>`;
+              }).join("")}
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
+  // 5. FX 17-Feature Drift Alert
+  const fd = ra.feature_drift || { status: "NORMAL", max_abs_z: 0, alert_count: 0, alerts: [] };
+  const fdCls = fd.status === "DRIFT_ALERT" ? "accent-red" : (fd.status === "DRIFT_WARN" ? "accent-amber" : "accent-green");
+  const driftMetaEl = document.getElementById("resDriftMeta");
+  driftMetaEl.textContent = `${fd.status} (最大 |Z|=${fd.max_abs_z}σ)`;
+  driftMetaEl.className = `card-meta mono ${fdCls}`;
+  if (!fd.alerts || fd.alerts.length === 0) {
+    driftEl.innerHTML = `
+      <div class="var-row">
+        <div class="var-title accent-green">✓ 学習分布との乖離なし (全17特徴量 |Z| &lt; 2.0σ)</div>
+        <div class="var-vals"><span class="card-meta">LightGBM学習時の特徴量分布内で安定稼働しています</span></div>
+      </div>
+    `;
+  } else {
+    driftEl.innerHTML = fd.alerts.map((al) => `
+      <div class="var-row">
+        <div class="var-title">
+          <span class="badge ${al.severity === "ALERT" ? "close" : "trim"}">${al.severity}</span> ${al.name}
+        </div>
+        <div class="var-vals">
+          <span class="mono">${al.display}</span>
+          <span class="${al.severity === "ALERT" ? "accent-red" : "accent-amber"} mono">Z = ${al.z >= 0 ? "+" : ""}${al.z.toFixed(2)}σ</span>
+        </div>
+      </div>
+    `).join("");
+  }
+}
+
 function renderAnalytics() {
   renderV3Analytics();
   renderJpAndTdnet();
+  renderResearchAudit();
   renderMarketAnalytics();
   const ch = DATA.charts;
   const usdjpy = LIVE_QUOTES.usdjpy || DATA.macro.usdjpy;
@@ -1989,6 +2153,30 @@ function wireEvents() {
     document.querySelectorAll("#analyticsSubPills .pill").forEach((p) => p.classList.toggle("active", p === e.target));
     document.querySelectorAll(".asub-panel").forEach((sp) => sp.classList.toggle("active", sp.id === `asub-${sub}`));
   });
+
+  const btnExportResearch = document.getElementById("btnExportResearchJson");
+  if (btnExportResearch) {
+    btnExportResearch.addEventListener("click", () => {
+      if (!DATA) return;
+      const exportObj = {
+        exported_at: new Date().toISOString(),
+        market_date: DATA.market_date || "",
+        research_audit: DATA.research_audit || {},
+        paper_bots: DATA.paper_bots || {},
+        v3_macro: DATA.v3_macro || {},
+        jp_short_term: DATA.jp_short_term || {},
+      };
+      const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `crossandra_research_audit_${DATA.market_date || "latest"}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  }
 
   document.getElementById("perfPeriodPills").addEventListener("click", (e) => {
     if (!e.target.matches(".pill")) return;

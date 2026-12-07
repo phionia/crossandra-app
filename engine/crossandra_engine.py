@@ -1055,13 +1055,21 @@ def run_daily_pipeline():
         "default_user_config": cfg,
     }
 
-    # ★ 自動ペーパートレード（仮想自動売買ボット3体）を実行＆ペイロードへ格納
+    # ★ 自動ペーパートレード（モデル別8体仮想自動売買ボット）を実行＆ペイロードへ格納
     try:
         from engine.paper_trader import run_paper_trading_step
         payload["paper_bots"] = run_paper_trading_step(payload)
     except Exception as e:
         print(f"[WARN] Paper trader skipped: {e}")
         payload["paper_bots"] = {}
+
+    # ★ ライブ研究・統計監査エンジン（DSR/ショートフォール/RankIC/装甲純寄与/8モデル相関/ドリフト警報/週次MDレポート）
+    try:
+        from engine.research_audit import run_research_audit
+        payload["research_audit"] = run_research_audit(payload, bundle)
+    except Exception as e:
+        print(f"[WARN] Research audit skipped: {e}")
+        payload["research_audit"] = {}
 
     with open(WEB_DATA_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)

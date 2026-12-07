@@ -1,0 +1,398 @@
+# ==============================================================================
+# Crossandra ライブ研究・統計監査エンジン (Research Audit Suite V1.0)
+#   1. 全8モデル ライブ統計監査 (Sharpe / t値 / 片側p値 / 120試行補正 Deflated Sharpe / IR / 勝率 / PF)
+#   2. 実装ショートフォール分解 (無コスト理想 vs 現実1x vs 鬼2x コストドラッグ)
+#   3. 日本株全50銘柄 ライブ断面 RankIC 自動採点 (1D / 5D / 20D)
+#   4. 4軸物理装甲・MOTの純寄与監査 (無装甲SPY vs 装甲済SPY) ＆ レジーム別成績分解
+#   5. 8モデル間 ライブ実測相関マトリクス
+#   6. FX 17特徴量 分布ドリフト (構造変化 Zスコア) 警報
+#   7. 週次研究レポート (data/weekly_research_report.md) 自動生成
+# ==============================================================================
+
+from __future__ import annotations
+
+import json
+import math
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+import numpy as np
+import pandas as pd
+from scipy.stats import norm, spearmanr
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT_DIR / "data"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+PAPER_EQUITY_CSV = DATA_DIR / "paper_equity.csv"
+JP_ALL_SCORES_CSV = DATA_DIR / "jp_all_scores_log.csv"
+PIT_SNAPSHOTS_JSONL = DATA_DIR / "pit_snapshots.jsonl"
+RESEARCH_REPORT_MD = DATA_DIR / "weekly_research_report.md"
+
+JST = timezone(timedelta(hours=9))
+N_TRIALS_LEDGER = 120  # 試行回数台帳 (Live_Governance_and_Trial_Ledger.md 準拠)
+
+
+def _deflated_sharpe_prob(sr_ann: float, n_days: int, skew: float = 0.0, kurt: float = 3.0, n_trials: int = N_TRIALS_LEDGER) -> float:
+    """Bailey & Lopez de Prado (2014) Deflated Sharpe Ratio (DSR): 多重検定補正後の真の正エッジ確率 [0, 1]"""
+    if n_days < 5 or not np.isfinite(sr_ann):
+        return 0.5
+    # 日次Sharpeスケールへ変換
+    sr_d = sr_ann / math.sqrt(252.0)
+    # N試行下のゼロスキル最大期待日次Sharpe (Euler-Mascheroni近似)
+    euler_gamma = 0.5772156649
+    z1 = norm.ppf(1.0 - 1.0 / max(n_trials, 2))
+    z2 = norm.ppf(1.0 - 1.0 / (max(n_trials, 2) * math.e))
+    sr_star_d = ((1.0 - euler_gamma) * z1 + euler_gamma * z2) / math.sqrt(max(n_days - 1, 1))
+    denom_sq = max(1e-8, 1.0 - skew * sr_d + ((kurt - 1.0) / 4.0) * (sr_d ** 2))
+    z_stat = (sr_d - sr_star_d) * math.sqrt(max(n_days - 1, 1)) / math.sqrt(denom_sq)
+    return float(norm.cdf(z_stat))
+
+
+def _audit_model_statistics(payload: Dict) -> Tuple[List[Dict], Dict]:
+    """全8モデルのライブ統計監査 ＋ 8モデル実測相関マトリクス"""
+    bots_meta = payload.get("paper_bots", {})
+    if not PAPER_EQUITY_CSV.exists():
+        return [], {"assets": [], "matrix": [], "n_days": 0}
+
+    df = pd.read_csv(PAPER_EQUITY_CSV)
+    if df.empty or "bot_key" not in df.columns:
+        return [], {"assets": [], "matrix": [], "n_days": 0}
+
+    df = df.drop_duplicates(subset=["bot_key", "date"], keep="last").sort_values(["bot_key", "date"])
+    stats_rows: List[Dict] = []
+    ret_series_map: Dict[str, pd.Series] = {}
+
+    for bk, grp in df.groupby("bot_key"):
+        g = grp.sort_values("date").reset_index(drop=True)
+        eq = pd.to_numeric(g["equity_jpy"], errors="coerce").dropna()
+        bn = pd.to_numeric(g["bench_spy_jpy"], errors="coerce").reindex(eq.index).ffill()
+        n_obs = len(eq)
+        r = eq.pct_change().dropna()
+        rb = bn.pct_change().dropna()
+        n_ret = len(r)
+
+        if n_ret >= 2:
+            ret_series_map[bk] = pd.Series(r.values, index=g.loc[r.index, "date"].values)
+
+        meta = bots_meta.get(bk, {})
+        label = meta.get("label", bk)
+        tier_lbl = meta.get("tier_label", str(g["tier"].iloc[-1]) if "tier" in g.columns else "")
+        ret_tot = float(meta.get("ret_pct", (eq.iloc[-1] / max(eq.iloc[0], 1.0) - 1.0) * 100.0)) if n_obs >= 1 else 0.0
+        ret_ideal = float(meta.get("ret_ideal_pct", ret_tot))
+        ret_2x = float(meta.get("ret_strict_2x_pct", ret_tot))
+        cost_drag_1x = round(ret_ideal - ret_tot, 2)
+        cost_drag_2x = round(ret_ideal - ret_2x, 2)
+
+        if n_ret >= 3:
+            mean_d = float(r.mean())
+            std_d = float(r.std(ddof=1))
+            vol_ann = std_d * math.sqrt(252.0) * 100.0
+            sr_ann = (mean_d / max(std_d, 1e-8)) * math.sqrt(252.0) if std_d > 1e-8 else 0.0
+            t_stat = (mean_d / max(std_d, 1e-8)) * math.sqrt(n_ret) if std_d > 1e-8 else 0.0
+            p_val = float(1.0 - norm.cdf(t_stat))
+            sk = float(r.skew()) if n_ret >= 5 and np.isfinite(r.skew()) else 0.0
+            ku = float(r.kurt() + 3.0) if n_ret >= 5 and np.isfinite(r.kurt()) else 3.0
+            dsr_pct = _deflated_sharpe_prob(sr_ann, n_ret, sk, ku, N_TRIALS_LEDGER) * 100.0
+
+            ex = r - rb.reindex(r.index).fillna(0.0)
+            ir_ann = (float(ex.mean()) / max(float(ex.std(ddof=1)), 1e-8)) * math.sqrt(252.0) if float(ex.std(ddof=1)) > 1e-8 else 0.0
+            win_rate = float((r > 0).mean() * 100.0)
+            gains = float(r[r > 0].sum())
+            losses = abs(float(r[r < 0].sum()))
+            pf = round(gains / max(losses, 1e-8), 2) if losses > 1e-8 else (9.99 if gains > 0 else 1.0)
+        else:
+            vol_ann = sr_ann = t_stat = ir_ann = 0.0
+            p_val = 0.5
+            dsr_pct = 50.0
+            win_rate = 0.0
+            pf = 1.0
+
+        stats_rows.append({
+            "bot_key": bk,
+            "label": label,
+            "tier_label": tier_lbl,
+            "n_days": n_obs,
+            "n_ret": n_ret,
+            "stat_ready": n_ret >= 20,
+            "ret_pct": round(ret_tot, 2),
+            "ret_ideal_pct": round(ret_ideal, 2),
+            "ret_2x_pct": round(ret_2x, 2),
+            "cost_drag_1x_pct": cost_drag_1x,
+            "cost_drag_2x_pct": cost_drag_2x,
+            "vol_ann_pct": round(vol_ann, 1),
+            "sharpe": round(sr_ann, 2),
+            "t_stat": round(t_stat, 2),
+            "p_value": round(p_val, 3),
+            "dsr_pct": round(dsr_pct, 1),
+            "ir_vs_spy": round(ir_ann, 2),
+            "win_rate_pct": round(win_rate, 1),
+            "profit_factor": pf,
+            "max_dd_pct": round(float(pd.to_numeric(g["dd_pct"], errors="coerce").min()), 2) if "dd_pct" in g.columns else 0.0,
+        })
+
+    stats_rows.sort(key=lambda x: (x["sharpe"], x["ret_pct"]), reverse=True)
+
+    # 8モデル間 ライブ実測相関マトリクス
+    corr_out = {"assets": [], "labels": [], "matrix": [], "n_days": 0}
+    if len(ret_series_map) >= 2:
+        rmat = pd.DataFrame(ret_series_map).dropna(how="all").fillna(0.0)
+        if len(rmat) >= 3:
+            cmat = rmat.corr().fillna(0.0)
+            cols = list(cmat.columns)
+            corr_out = {
+                "assets": cols,
+                "labels": [bots_meta.get(c, {}).get("label", c)[:10] for c in cols],
+                "matrix": [[round(float(v), 2) for v in row] for row in cmat.values],
+                "n_days": len(rmat),
+            }
+
+    return stats_rows, corr_out
+
+
+def _audit_jp_live_rank_ic() -> Dict:
+    """日本株全50銘柄ログ (jp_all_scores_log.csv) から 1D/5D/20D ライブ断面 RankIC を自動採点"""
+    out = {"dates_logged": 0, "stocks_per_day": 0, "horizons": {}}
+    if not JP_ALL_SCORES_CSV.exists():
+        return out
+    try:
+        df = pd.read_csv(JP_ALL_SCORES_CSV)
+        if df.empty or "data_date" not in df.columns:
+            return out
+        df = df.drop_duplicates(subset=["data_date", "ticker"], keep="last").sort_values(["data_date", "ticker"])
+        dates = sorted(df["data_date"].astype(str).unique())
+        out["dates_logged"] = len(dates)
+        out["stocks_per_day"] = int(df.groupby("data_date")["ticker"].count().iloc[-1])
+
+        px_piv = df.pivot(index="data_date", columns="ticker", values="close_jpy").sort_index()
+        w_piv = df.pivot(index="data_date", columns="ticker", values="target_weight").sort_index()
+        ibs_piv = df.pivot(index="data_date", columns="ticker", values="ibs").sort_index()
+        r20_piv = df.pivot(index="data_date", columns="ticker", values="ret20").sort_index()
+
+        for h_days in (1, 5, 20):
+            fwd = px_piv.shift(-h_days) / px_piv - 1.0
+            ic_w, ic_ibs, ic_r20 = [], [], []
+            for dt in fwd.index:
+                y = fwd.loc[dt].dropna()
+                if len(y) < 15:
+                    continue
+                for arr, piv, sign in ((ic_w, w_piv, +1.0), (ic_ibs, ibs_piv, -1.0), (ic_r20, r20_piv, +1.0)):
+                    x = (piv.loc[dt] * sign).reindex(y.index).dropna()
+                    yy = y.reindex(x.index)
+                    if len(x) >= 15 and x.nunique() >= 3 and yy.nunique() >= 3:
+                        rho, _ = spearmanr(x.values, yy.values)
+                        if np.isfinite(rho):
+                            arr.append(float(rho))
+
+            def _summ(vals):
+                if not vals:
+                    return {"n": 0, "mean_ic": None, "ic_ir": None, "pos_rate": None}
+                a = np.array(vals, dtype=float)
+                sd = float(a.std(ddof=1)) if len(a) > 1 else 0.0
+                return {
+                    "n": len(a),
+                    "mean_ic": round(float(a.mean()), 4),
+                    "ic_ir": round(float(a.mean() / max(sd, 1e-6)), 2) if sd > 1e-6 else 0.0,
+                    "pos_rate": round(float((a > 0).mean() * 100.0), 1),
+                }
+
+            out["horizons"][f"{h_days}d"] = {
+                "blend_weight": _summ(ic_w),
+                "neg_ibs": _summ(ic_ibs),
+                "mom_20d": _summ(ic_r20),
+            }
+    except Exception:
+        pass
+    return out
+
+
+def _audit_armor_counterfactual_and_regimes() -> Dict:
+    """PITスナップショットから『4軸装甲×MOTの純寄与 (無装甲SPY vs 装甲済SPY)』＆レジーム別成績を自動採点"""
+    out = {
+        "n_snapshots": 0,
+        "unarmored_spy_pct": 0.0,
+        "armored_spy_pct": 0.0,
+        "armor_net_alpha_pct": 0.0,
+        "avg_armor_mult": 1.0,
+        "regimes": [],
+    }
+    if not PIT_SNAPSHOTS_JSONL.exists():
+        return out
+    snaps = []
+    for line in PIT_SNAPSHOTS_JSONL.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            try:
+                snaps.append(json.loads(line))
+            except Exception:
+                pass
+    snaps.sort(key=lambda s: s.get("market_date", ""))
+    out["n_snapshots"] = len(snaps)
+    if len(snaps) < 2:
+        if snaps:
+            a0 = snaps[-1].get("armors", {})
+            out["avg_armor_mult"] = round(float(a0.get("w_us_final", 1.0)) * float(a0.get("w_mot", 1.0)), 3)
+        return out
+
+    rows = []
+    for i in range(1, len(snaps)):
+        prev_s, cur_s = snaps[i - 1], snaps[i]
+        p0 = float(prev_s.get("prices", {}).get("SPY", 0.0))
+        p1 = float(cur_s.get("prices", {}).get("SPY", 0.0))
+        if p0 <= 0 or p1 <= 0:
+            continue
+        r_spy = (p1 / p0) - 1.0
+        arm_prev = prev_s.get("armors", {})
+        w_arm = float(arm_prev.get("w_us_final", 1.0)) * float(arm_prev.get("w_mot", 1.0))
+        r_arm = w_arm * r_spy
+        vix_p = float(prev_s.get("macro", {}).get("vix", 18.0))
+        hurst_p = float(arm_prev.get("hurst_spy", 0.5))
+        fx0 = float(prev_s.get("macro", {}).get("usdjpy", 150.0))
+        fx1 = float(cur_s.get("macro", {}).get("usdjpy", 150.0))
+        rows.append({
+            "date": cur_s.get("market_date"),
+            "r_spy": r_spy, "r_arm": r_arm, "w_arm": w_arm,
+            "vix_high": vix_p >= 20.0,
+            "hurst_range": hurst_p < 0.50,
+            "yen_strong": fx1 < fx0,
+            "spy_down": r_spy < 0.0,
+        })
+
+    if not rows:
+        return out
+    df_r = pd.DataFrame(rows)
+    eq_u = float((1.0 + df_r["r_spy"]).prod() - 1.0) * 100.0
+    eq_a = float((1.0 + df_r["r_arm"]).prod() - 1.0) * 100.0
+    out["unarmored_spy_pct"] = round(eq_u, 2)
+    out["armored_spy_pct"] = round(eq_a, 2)
+    out["armor_net_alpha_pct"] = round(eq_a - eq_u, 2)
+    out["avg_armor_mult"] = round(float(df_r["w_arm"].mean()), 3)
+
+    regime_defs = [
+        ("株下落日 (SPY<0)", df_r["spy_down"]),
+        ("株上昇日 (SPY>=0)", ~df_r["spy_down"]),
+        ("高VIX局面 (VIX>=20)", df_r["vix_high"]),
+        ("レンジ局面 (H_VR<0.5)", df_r["hurst_range"]),
+        ("円高日 (USD/JPY下落)", df_r["yen_strong"]),
+    ]
+    for name, mask in regime_defs:
+        sub = df_r[mask]
+        if len(sub) == 0:
+            continue
+        u_sum = float(sub["r_spy"].sum() * 100.0)
+        a_sum = float(sub["r_arm"].sum() * 100.0)
+        out["regimes"].append({
+            "name": name, "days": int(len(sub)),
+            "unarmored_pct": round(u_sum, 2),
+            "armored_pct": round(a_sum, 2),
+            "armor_diff_pct": round(a_sum - u_sum, 2),
+        })
+    return out
+
+
+def _audit_feature_drift(payload: Dict, bundle: Dict = None) -> Dict:
+    """FX 17特徴量の学習分布に対する現在Zスコアから構造変化(ドリフト)を自動検知"""
+    feats = payload.get("analytics", {}).get("fx_features_snapshot", [])
+    alerts = []
+    max_abs_z = 0.0
+    mean_arr = std_arr = f_names = None
+    if bundle and "fx_bundles" in bundle and "USD/JPY" in bundle["fx_bundles"]:
+        jb = bundle["fx_bundles"]["USD/JPY"]
+        mean_arr = np.asarray(jb["mean"]).reshape(-1)
+        std_arr = np.asarray(jb["std"]).reshape(-1)
+        f_names = jb.get("feature_names", [])
+
+    name_to_idx = {n: i for i, n in enumerate(f_names)} if f_names else {}
+    for f in feats:
+        key = f["key"]
+        raw = float(f["raw"])
+        z_val = None
+        if key in name_to_idx:
+            i = name_to_idx[key]
+            z_val = (raw - float(mean_arr[i])) / max(float(std_arr[i]), 1e-6)
+        elif key.endswith("_Z"):
+            z_val = raw
+        if z_val is not None and np.isfinite(z_val):
+            az = abs(z_val)
+            max_abs_z = max(max_abs_z, az)
+            if az >= 2.0:
+                alerts.append({
+                    "key": key, "name": f["name"], "display": f["display"],
+                    "z": round(float(z_val), 2),
+                    "severity": "ALERT" if az >= 3.0 else "WARN",
+                })
+    alerts.sort(key=lambda x: abs(x["z"]), reverse=True)
+    status = "DRIFT_ALERT" if max_abs_z >= 3.0 else ("DRIFT_WARN" if max_abs_z >= 2.2 else "NORMAL")
+    return {
+        "status": status,
+        "max_abs_z": round(float(max_abs_z), 2),
+        "alert_count": len(alerts),
+        "alerts": alerts[:8],
+    }
+
+
+def _write_markdown_report(audit: Dict, payload: Dict) -> None:
+    now_jst = datetime.now(JST).strftime("%Y-%m-%d %H:%M JST")
+    lines = [
+        f"# Crossandra V3.0 ライブ研究・統計監査レポート ({payload.get('market_date', '')})",
+        f"- **生成時刻**: {now_jst}",
+        f"- **多重検定補正基準**: 試行回数台帳 `N = {N_TRIALS_LEDGER}` (Deflated Sharpe Ratio)",
+        f"- **判断時点スナップショット蓄積**: `{audit['armor_audit']['n_snapshots']}日` (`data/pit_snapshots.jsonl`)",
+        f"- **特徴量ドリフト状態**: `{audit['feature_drift']['status']}` (最大 |Z| = `{audit['feature_drift']['max_abs_z']}σ`)",
+        "",
+        "## 1. 全8モデル ライブ統計監査 ＆ 実装ショートフォール",
+        "| モデル | 区分 | 日数 | 現実1x | 無コスト | 鬼2x | コスト差 | Sharpe | t値 | DSR(120補正) | 対SPY IR | MaxDD |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    for r in audit["model_stats"]:
+        lines.append(
+            f"| {r['label']} | {r['tier_label']} | {r['n_days']} | {r['ret_pct']:+.2f}% | {r['ret_ideal_pct']:+.2f}% | "
+            f"{r['ret_2x_pct']:+.2f}% | -{r['cost_drag_1x_pct']:.2f}% | {r['sharpe']:+.2f} | {r['t_stat']:+.2f} | "
+            f"{r['dsr_pct']:.1f}% | {r['ir_vs_spy']:+.2f} | {r['max_dd_pct']:.2f}% |"
+        )
+
+    aa = audit["armor_audit"]
+    lines.extend([
+        "",
+        "## 2. 4軸物理装甲 × MOT 純寄与 (カウンターファクチュアル監査)",
+        f"- 無装甲 SPY (円建て): `{aa['unarmored_spy_pct']:+.2f}%` vs 装甲適用 SPY: `{aa['armored_spy_pct']:+.2f}%` → **装甲純寄与: `{aa['armor_net_alpha_pct']:+.2f}%`** (平均装甲倍率 `{aa['avg_armor_mult']}x`)",
+    ])
+    for rg in aa["regimes"]:
+        lines.append(f"  - {rg['name']} ({rg['days']}日): 無装甲 `{rg['unarmored_pct']:+.2f}%` vs 装甲済 `{rg['armored_pct']:+.2f}%` (差 `{rg['armor_diff_pct']:+.2f}%`)")
+
+    jic = audit["jp_live_ic"]
+    lines.extend([
+        "",
+        "## 3. 日本株全50銘柄 ライブ断面 RankIC",
+        f"- 記録日数: `{jic['dates_logged']}日` (各日 `{jic['stocks_per_day']}銘柄`)",
+    ])
+    for hk, hv in jic.get("horizons", {}).items():
+        bw = hv.get("blend_weight", {})
+        if bw.get("n", 0) > 0:
+            lines.append(f"  - `{hk}` 先: 6エンジン合算 IC=`{bw['mean_ic']:+.4f}` (n={bw['n']}, 正IC率 {bw['pos_rate']}%)")
+
+    if audit["feature_drift"]["alerts"]:
+        lines.extend(["", "## 4. 特徴量ドリフト警告 (|Z| >= 2.0)"])
+        for al in audit["feature_drift"]["alerts"]:
+            lines.append(f"- [{al['severity']}] **{al['name']}** (`{al['display']}`): Z = `{al['z']:+.2f}σ`")
+
+    RESEARCH_REPORT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def run_research_audit(payload: Dict, bundle: Dict = None) -> Dict:
+    model_stats, corr_matrix = _audit_model_statistics(payload)
+    jp_live_ic = _audit_jp_live_rank_ic()
+    armor_audit = _audit_armor_counterfactual_and_regimes()
+    feature_drift = _audit_feature_drift(payload, bundle)
+
+    audit = {
+        "n_trials_ledger": N_TRIALS_LEDGER,
+        "model_stats": model_stats,
+        "corr_matrix": corr_matrix,
+        "jp_live_ic": jp_live_ic,
+        "armor_audit": armor_audit,
+        "feature_drift": feature_drift,
+    }
+    _write_markdown_report(audit, payload)
+    print(f"[Research Audit Updated] {len(model_stats)} models | drift={feature_drift['status']} | PIT={armor_audit['n_snapshots']}d")
+    return audit
