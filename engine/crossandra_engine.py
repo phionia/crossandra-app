@@ -981,6 +981,42 @@ def run_daily_pipeline():
     # Web配信用ペイロードの軽量化のため内部特徴量マップは除外
     jp_short_web = {k: v for k, v in jp_short.items() if k != "latest_stock_features"} if isinstance(jp_short, dict) else jp_short
 
+    # ★ 新モデル: StockML V3.0 確定版 (2026-12-08 Phase I〜VII: US R-04 + JP5本柱 SE11/MF8 + CTA + 14本HRP + 2027+監視)
+    stockml_v3_web = {}
+    alloc_sm_us_r04 = {}
+    alloc_sm_jp5 = {}
+    alloc_sm_cta = {}
+    alloc_sm_hrp14 = {}
+    alloc_sm_all = {}
+    try:
+        from engine.auto_trade_v3_engine import get_v3_target_portfolio
+        from engine.jp_short_and_tdnet import JP_NAMES
+        sm_res = get_v3_target_portfolio(
+            us_capital_jpy=3_500_000, cta_capital_jpy=1_500_000,
+            hrp14_capital_jpy=2_000_000, jp_capital_jpy=3_000_000,
+            use_jp_us_mild_brake=False, save_files=True,
+        )
+        for tk, p_usd in sm_res.get("extra_prices_usd", {}).items():
+            if tk not in prices:
+                prices[tk] = {"usd": round(float(p_usd), 2), "jpy_unit": round(float(p_usd) * usdjpy, 1), "unit": "株"}
+        for tk, p_jpy in sm_res.get("jp_prices_jpy", {}).items():
+            if tk not in prices:
+                prices[tk] = {"usd": round(float(p_jpy), 1), "jpy_unit": round(float(p_jpy), 1), "unit": "株", "currency": "JPY", "name": JP_NAMES.get(tk, tk)}
+
+        alloc_sm_us_r04 = {o["ticker"]: float(o["weight"]) for o in sm_res.get("us_orders", []) if o["ticker"] in prices}
+        alloc_sm_cta = {o["ticker"]: float(o["weight"]) for o in sm_res.get("cta_orders", []) if o["ticker"] in prices}
+        alloc_sm_hrp14 = {o["ticker"]: float(o["weight"]) for o in sm_res.get("hrp14_orders", []) if o["ticker"] in prices}
+        alloc_sm_jp5 = {tk: float(w) for tk, w in sm_res.get("jp_net_weights", {}).items() if tk in prices}
+
+        # 新V3.0 統合マスター (US R-04 35% + JP5本柱 30% + 14本HRP 20% + CTA 15%)
+        for sl_alloc, sl_w in ((alloc_sm_us_r04, 0.35), (alloc_sm_jp5, 0.30), (alloc_sm_hrp14, 0.20), (alloc_sm_cta, 0.15)):
+            for tk, w in sl_alloc.items():
+                alloc_sm_all[tk] = round(alloc_sm_all.get(tk, 0.0) + w * sl_w, 4)
+
+        stockml_v3_web = {k: v for k, v in sm_res.items() if k not in ("extra_prices_usd", "jp_prices_jpy")}
+    except Exception as e:
+        print(f"[WARN] StockML V3.0 (2026-12-08) skipped: {e}")
+
     payload = {
         "generated_at_jst": now_jst.strftime("%Y-%m-%d %H:%M JST"),
         "market_date": str(df_live.index[-1].date()),
@@ -1012,7 +1048,12 @@ def run_daily_pipeline():
         "last_dates": last_dates,
         "prices": prices,
         "strategies": {
-            "v3_grand_master": {"name": "★Crossandra V3.0 グランドマスター (4軸装甲+MOT)", "alloc": alloc_v3_gm, "mode": "V3"},
+            "stockml_v3_all":    {"name": "✨[新V3.0] 統合マスター (US35+JP30+HRP20+CTA15)", "alloc": alloc_sm_all, "mode": "V3_NEW", "generation": "NEW"},
+            "stockml_v3_us_r04": {"name": "✨[新V3.0] 米国株 R-04(L=3) 単層装甲", "alloc": alloc_sm_us_r04, "mode": "V3_NEW", "generation": "NEW"},
+            "stockml_v3_jp5":    {"name": "✨[新V3.0] 日本株5本柱 (+SE11/MF8)", "alloc": alloc_sm_jp5, "mode": "JP_SHORT", "generation": "NEW"},
+            "stockml_v3_cta":    {"name": "✨[新V3.0] CTA_NE6_VT12", "alloc": alloc_sm_cta, "mode": "V3_NEW", "generation": "NEW"},
+            "stockml_v3_hrp14":  {"name": "✨[新V3.0] 14本因果HRP (ネッティング済)", "alloc": alloc_sm_hrp14, "mode": "V3_NEW", "generation": "NEW"},
+            "v3_grand_master": {"name": "📦[旧] Crossandra V3.0 グランドマスター (4軸装甲+MOT)", "alloc": alloc_v3_gm, "mode": "V3", "generation": "LEGACY"},
             "v3_hrp14_small":  {"name": "★V3.0 第3エンジン: 厳選14本因果HRP (ETF合算)", "alloc": alloc_v3_hrp14, "mode": "V3"},
             "jp_short_term":   {"name": "★日本株 短期スイング×6大テーマ (翌朝09:00発注票)", "alloc": alloc_jp_short, "mode": "JP_SHORT"},
             "jp_short_meta":   {"name": "🧪[シャドウ] 日本株短期×メタラベリングAI", "alloc": alloc_jp_meta, "mode": "JP_SHORT"},
@@ -1046,6 +1087,7 @@ def run_daily_pipeline():
                 "conservative_dd": "-35%〜-46%",
             },
         },
+        "stockml_v3": stockml_v3_web,
         "jp_short": jp_short_web,
         "meta_labeling": meta_web_summary,
         "tdnet": tdnet_res,

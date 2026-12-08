@@ -160,6 +160,16 @@ def run_weekly_sync():
                 "content": fpath.read_text(encoding="utf-8-sig"),
                 "mimeType": mime,
             })
+    for fname in ("latest_v3_signals.json", "signal_history_v3.csv", "live_trade_fills_v3.csv"):
+        fpath = DATA_DIR / "live_v3" / fname
+        if fpath.exists():
+            mime = "application/json" if fname.endswith(".json") else "text/csv"
+            files_payload.append({
+                "folder": "StockML_Lab/live_v3",
+                "filename": fname,
+                "content": fpath.read_text(encoding="utf-8-sig"),
+                "mimeType": mime,
+            })
     upload_to_gdrive_webhook(files_payload)
 
 

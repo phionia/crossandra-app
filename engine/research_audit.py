@@ -112,6 +112,7 @@ def _audit_model_statistics(payload: Dict) -> Tuple[List[Dict], Dict]:
         stats_rows.append({
             "bot_key": bk,
             "label": label,
+            "generation": meta.get("generation", "LEGACY"),
             "tier_label": tier_lbl,
             "n_days": n_obs,
             "n_ret": n_ret,

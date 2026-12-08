@@ -35,6 +35,88 @@ PIT_SNAPSHOTS_JSONL = DATA_DIR / "pit_snapshots.jsonl"
 JST = timezone(timedelta(hours=9))
 
 BOT_SPECS = {
+    # ==================== ✨ 新モデル (StockML V3.0 2026-12-08 Phase VII 確定版) ====================
+    "stockml_v3_all": {
+        "label": "★新V3.0 統合マスター",
+        "generation": "NEW",
+        "tier": "PROD_NEW",
+        "tier_label": "新V3.0本番",
+        "calendar": "US",
+        "cadence_label": "US(R-04)35%+JP5本柱30%+HRP14 20%+CTA15%",
+        "initial_capital": 3_000_000.0,
+        "etf_deadband": 0.025,
+        "fx_deadband": 0.03,
+        "crypto_deadband": 0.06,
+        "apply_hrp_fx_hedge": False,
+        "apply_new_hrp_fx_hedge": False,
+        "daily_stock_exec": True,
+        "ma200_switch_only": False,
+    },
+    "stockml_v3_us_r04": {
+        "label": "新V3.0 米国株 R-04(L=3)",
+        "generation": "NEW",
+        "tier": "PROD_NEW",
+        "tier_label": "新US本番",
+        "calendar": "US",
+        "cadence_label": "SPY60/QQQ40×R-04単層装甲(DB±8%・危機時即時)",
+        "initial_capital": 3_500_000.0,
+        "etf_deadband": 0.03,
+        "fx_deadband": 0.04,
+        "crypto_deadband": 0.06,
+        "apply_hrp_fx_hedge": False,
+        "apply_new_hrp_fx_hedge": False,
+        "daily_stock_exec": False,
+        "ma200_switch_only": False,
+    },
+    "stockml_v3_jp5": {
+        "label": "新V3.0 日本株5本柱 (+SE11)",
+        "generation": "NEW",
+        "tier": "PROD_NEW",
+        "tier_label": "新JP本番",
+        "calendar": "JP",
+        "cadence_label": "ST25/TH6/TH5/MF8/SE11 毎営業日(DB±1.5%・整数1株)",
+        "initial_capital": 3_000_000.0,
+        "etf_deadband": 0.015,
+        "fx_deadband": 0.04,
+        "crypto_deadband": 0.06,
+        "apply_hrp_fx_hedge": False,
+        "apply_new_hrp_fx_hedge": False,
+        "daily_stock_exec": True,
+        "ma200_switch_only": False,
+    },
+    "stockml_v3_cta": {
+        "label": "新V3.0 CTA_NE6_VT12",
+        "generation": "NEW",
+        "tier": "PROD_NEW",
+        "tier_label": "新CTA本番",
+        "calendar": "US",
+        "cadence_label": "金/銀/商品/国債60日モメンタムVT12%・週次",
+        "initial_capital": 1_500_000.0,
+        "etf_deadband": 0.03,
+        "fx_deadband": 0.04,
+        "crypto_deadband": 0.06,
+        "apply_hrp_fx_hedge": False,
+        "apply_new_hrp_fx_hedge": False,
+        "daily_stock_exec": False,
+        "ma200_switch_only": False,
+    },
+    "stockml_v3_hrp14": {
+        "label": "新V3.0 14本因果HRP",
+        "generation": "NEW",
+        "tier": "PROD_NEW",
+        "tier_label": "新HRP本番",
+        "calendar": "US",
+        "cadence_label": "厳選14本因果252日HRP(ETF合算・為替ヘッジ付)",
+        "initial_capital": 2_000_000.0,
+        "etf_deadband": 0.02,
+        "fx_deadband": 0.02,
+        "crypto_deadband": 0.06,
+        "apply_hrp_fx_hedge": False,
+        "apply_new_hrp_fx_hedge": True,
+        "daily_stock_exec": False,
+        "ma200_switch_only": False,
+    },
+    # ==================== 📦 旧モデル (継続記録・比較検証用・一切停止しない) ====================
     "v3_grand_master": {
         "label": "V3.0 グランドマスター",
         "tier": "PROD_FROZEN",
@@ -383,7 +465,10 @@ def run_paper_trading_step(payload: Dict) -> Dict:
     w_us_final = float(arm.get("w_us_final", 1.0))
     w_mot = float(arm.get("w_mot", 1.0))
     hrp_hedge_frac = float(v3.get("hrp14", {}).get("usd_hedge_frac", 0.0))
-    armor_emergency = (w_us_final < 0.85) or (w_mot < 0.90)
+    sm_v3 = payload.get("stockml_v3") or {}
+    r04_w_us = float(sm_v3.get("r04_state", {}).get("w_r04_us", 1.0))
+    new_hrp_hedge_frac = float(sm_v3.get("hrp14_usd_hedge_frac", 0.0))
+    armor_emergency = (w_us_final < 0.85) or (w_mot < 0.90) or (r04_w_us < 0.92)
 
     state = load_paper_state(spy_jpy_now, mkt_date)
     all_new_trades_csv = []
@@ -437,6 +522,8 @@ def run_paper_trading_step(payload: Dict) -> Dict:
         raw_alloc = dict(payload["strategies"][bot_key]["alloc"])
         if spec.get("apply_hrp_fx_hedge") and hrp_hedge_frac > 0.01:
             raw_alloc["USD/JPY"] = round(float(raw_alloc.get("USD/JPY", 0.0)) - hrp_hedge_frac * w_mot, 4)
+        if spec.get("apply_new_hrp_fx_hedge") and new_hrp_hedge_frac > 0.01:
+            raw_alloc["USD/JPY"] = round(float(raw_alloc.get("USD/JPY", 0.0)) - new_hrp_hedge_frac, 4)
         tgt_alloc = {k: round(float(v) * dd_breaker_scale, 4) for k, v in raw_alloc.items()}
 
         bot_trades_today = []
@@ -474,9 +561,9 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                         skipped_reasons.add("暗号4Hデッドバンド内")
                         continue
                     exec_reason = "暗号4Hシグナル即時執行"
-                elif spec.get("daily_stock_exec"):
+                elif spec.get("daily_stock_exec") and _is_jpy_stock(asset, prices):
                     if not need_close_all and abs(tgt_w - cur_w) < spec["etf_deadband"]:
-                        skipped_reasons.add("短期スイングDB±1.5%内")
+                        skipped_reasons.add("日本株スイングDB内")
                         continue
                     exec_reason = "日本株短期スイング日次執行"
                 elif spec.get("ma200_switch_only"):
@@ -490,7 +577,7 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                     if bot_key == "boost_blend" and us3x_switched and asset in ("TQQQ", "UPRO", "SHY"):
                         exec_reason = f"🚨QQQ MA200スイッチ({'ON' if us3x_on else '避難'})"
                     elif armor_emergency and abs(tgt_w) < abs(cur_w) - 0.02:
-                        exec_reason = f"🚨緊急装甲ブレーキ(4軸{w_us_final:.2f}/MOT{w_mot:.2f})"
+                        exec_reason = f"🚨緊急装甲ブレーキ(R04:{r04_w_us:.2f}/4軸:{w_us_final:.2f})"
                     elif is_weekly_window:
                         if not need_close_all and abs(tgt_w - cur_w) < spec["etf_deadband"]:
                             skipped_reasons.add("週次デッドバンド内")
@@ -650,6 +737,7 @@ def run_paper_trading_step(payload: Dict) -> Dict:
 
         summary_for_web[bot_key] = {
             "label": spec["label"],
+            "generation": spec.get("generation", "LEGACY"),
             "tier": spec["tier"],
             "tier_label": spec["tier_label"],
             "cadence_label": spec["cadence_label"],

@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#09090B" />
   <title>Crossandra</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./style.css?v=20261207e" />
+  <link rel="stylesheet" href="./style.css?v=20261208a" />
 </head>
 <body>
   <div class="app-shell">
@@ -53,22 +53,13 @@
       <span id="econBannerText">📅 経済指標スケジュール確認中...</span>
     </div>
 
-    <!-- Strategy Selector Dropdown -->
+    <!-- Strategy Generation Switcher (✨ 新モデル vs 📦 旧モデル) & Selector Dropdown -->
     <div class="selector-wrap">
-      <select id="strategySelect" class="strategy-select" aria-label="戦略切替">
-        <option value="v3_grand_master">★Crossandra V3.0 グランドマスター (4軸装甲+MOT)</option>
-        <option value="v3_hrp14_small">★V3.0 第3エンジン: 厳選14本因果HRP (ETF合算)</option>
-        <option value="jp_short_term">★日本株 短期スイング×6大テーマ (翌朝09:00発注票)</option>
-        <option value="jp_short_meta">🧪[シャドウ] 日本株短期×メタラベリングAI</option>
-        <option value="v3_fx_full">★Crossandra V3.0 FXフル (17特徴+Carry+月末+COT)</option>
-        <option value="v3_fx_meta">🧪[シャドウ] FX V3.0×メタラベリングAI</option>
-        <option value="v2_hrp">Crossandra V2 (HRP 守備)</option>
-        <option value="v2_hrp_3a">Crossandra V2 (3資産 BTC無)</option>
-        <option value="v2_simple">Crossandra V2 (SIMPLE 攻め)</option>
-        <option value="boost_blend">Boost V1 (米国3x50 + 暗号50)</option>
-        <option value="boost_us3x">Boost V1 (米国3倍MA200のみ)</option>
-        <option value="boost_crypto">Boost V1 (暗号3強4Hのみ)</option>
-      </select>
+      <div class="pill-row" id="stratGenPills" style="margin-bottom:7px;">
+        <button class="pill active" data-sgen="NEW">✨ 新モデル (V3.0確定)</button>
+        <button class="pill" data-sgen="LEGACY">📦 旧モデル (継続記録)</button>
+      </div>
+      <select id="strategySelect" class="strategy-select" aria-label="戦略切替"></select>
     </div>
 
     <!-- Main Scrollable Content -->
@@ -156,6 +147,11 @@
               <span class="card-label">🏆 8 MODELS LIVE LEADERBOARD</span>
               <span class="card-meta">タップで下の詳細を切替</span>
             </div>
+            <div class="pill-row" id="botGenPills" style="margin-bottom:8px;">
+              <button class="pill active" data-bgen="NEW">✨ 新モデル</button>
+              <button class="pill" data-bgen="LEGACY">📦 旧モデル</button>
+              <button class="pill" data-bgen="ALL">すべて</button>
+            </div>
             <div id="botLeaderboardTable" class="mini-table-wrap"></div>
           </div>
 
@@ -164,18 +160,7 @@
               <span class="card-label">AUTO PAPER-TRADING BOT (LIVE SIM)</span>
               <span id="botUpdatedMeta" class="card-meta mono">自動約定</span>
             </div>
-            <div class="pill-row" id="paperBotPills">
-              <button class="pill active" data-bot="v3_grand_master">V3.0 グランド</button>
-              <button class="pill" data-bot="v3_hrp14_small">14本HRP</button>
-              <button class="pill" data-bot="v3_fx_full">FX V3.0</button>
-              <button class="pill" data-bot="v3_fx_meta">🧪FX×メタML</button>
-              <button class="pill" data-bot="v2_hrp">旧V2 HRP</button>
-              <button class="pill" data-bot="jp_short_term">日本株短期</button>
-              <button class="pill" data-bot="jp_short_meta">🧪日本株×メタML</button>
-              <button class="pill" data-bot="boost_blend">Boost混合</button>
-              <button class="pill" data-bot="boost_us3x">米国3x単体</button>
-              <button class="pill" data-bot="boost_crypto">暗号4H単体</button>
-            </div>
+            <div class="pill-row" id="paperBotPills"></div>
             <div id="botKpiGrid" class="kpi-grid"></div>
             <div id="botEquitySvg" class="chart-box-sm" style="margin-top:10px;"></div>
             <div id="botEquityFoot" class="chart-foot mono">--</div>
@@ -347,6 +332,11 @@
               <span class="card-label">LIVE STATISTICAL AUDIT &amp; SHORTFALL</span>
               <span id="resStatsMeta" class="card-meta mono">N=120補正</span>
             </div>
+            <div class="pill-row" id="resGenPills" style="margin-bottom:8px;">
+              <button class="pill active" data-rgen="NEW">✨ 新モデル</button>
+              <button class="pill" data-rgen="LEGACY">📦 旧モデル</button>
+              <button class="pill" data-rgen="ALL">すべて</button>
+            </div>
             <div id="resStatsTable" class="mini-table-wrap"></div>
             <div style="margin-top:10px; display:flex; justify-content:flex-end;">
               <button id="btnExportResearchJson" class="mini-btn" type="button">📥 Colab解析用JSONを出力</button>
@@ -427,11 +417,19 @@
           </div>
         </div>
 
-        <!-- ASUB 0: V3.0 4-Axis Physics Armors, MOT, FX V3.0, CTA_VT12, 14-Sleeve HRP & Governance -->
+        <!-- ASUB 0: New StockML V3.0 (R-04 + 2027+ Monitors) & Legacy V3.0 4-Axis Armors -->
         <div id="asub-v3" class="asub-panel active">
           <div class="card">
             <div class="card-head">
-              <span class="card-label">V3.0 4-AXIS PHYSICS ARMOR &amp; MOT</span>
+              <span class="card-label">✨ 新V3.0 (2026-12-08) R-04(L=3) &amp; 2027+監視</span>
+              <span id="smV3Badge" class="card-meta mono">--</span>
+            </div>
+            <div id="smV3MonitorGrid" class="var-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">📦 旧V3.0 4-AXIS PHYSICS ARMOR &amp; MOT</span>
               <span id="v3ArmorFinalBadge" class="card-meta mono">--</span>
             </div>
             <div id="v3ArmorGrid" class="var-grid"></div>
@@ -752,6 +750,6 @@
     </nav>
   </div>
 
-  <script src="./app.js?v=20261207e"></script>
+  <script src="./app.js?v=20261208a"></script>
 </body>
 </html>

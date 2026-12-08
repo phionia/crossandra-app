@@ -17,6 +17,7 @@ const ACCOUNT_MAP = {
   "EUR/USD": "国内FX",
   "GLD": "新NISA",
   "SPY": "新NISA",
+  "QQQ": "新NISA",
   "IWM": "特定/NISA",
   "EWJ": "特定/NISA",
   "TQQQ": "特定口座",
@@ -57,7 +58,7 @@ const ASSET_CATEGORY = {
 
 const CORE_ASSETS = ["USD/JPY", "EUR/USD", "GLD", "SPY", "TQQQ", "UPRO", "BTC", "ETH", "SOL", "SHY"];
 const ALL_ASSETS = [
-  "USD/JPY", "EUR/USD", "SPY", "IWM", "EWJ", "GLD", "SLV", "DBC", "TLT", "IEF", "SHY",
+  "USD/JPY", "EUR/USD", "SPY", "QQQ", "IWM", "EWJ", "GLD", "SLV", "DBC", "TLT", "IEF", "SHY",
   "TQQQ", "UPRO", "BTC", "ETH", "SOL",
   "EFA", "EEM", "EWH", "VNQ", "DVY", "BRK-B", "LQD", "HYG", "USO",
   "XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "XLU",
@@ -97,7 +98,54 @@ let STATE = null;
 let LIVE_QUOTES = { usdjpy: null, eurusd: null, btc: null, eth: null, sol: null, updatedAt: null, source: "" };
 let ACTIVE_FILTER = "all";
 let ACTIVE_HOLD_SUB = "autobot";
-let ACTIVE_PAPER_BOT = "v3_grand_master";
+let ACTIVE_STRAT_GEN = "NEW";
+let ACTIVE_BOT_GEN = "NEW";
+let ACTIVE_RES_GEN = "NEW";
+let ACTIVE_PAPER_BOT = "stockml_v3_all";
+
+const NEW_STRAT_OPTIONS = [
+  { key: "stockml_v3_all",    label: "★新V3.0 統合マスター (US35+JP30+HRP20+CTA15)" },
+  { key: "stockml_v3_us_r04", label: "新V3.0 米国株 R-04(L=3) 単層装甲" },
+  { key: "stockml_v3_jp5",    label: "新V3.0 日本株5本柱 (+SE11/MF8)" },
+  { key: "stockml_v3_cta",    label: "新V3.0 CTA_NE6_VT12" },
+  { key: "stockml_v3_hrp14",  label: "新V3.0 14本因果HRP (ネッティング済)" },
+];
+
+const LEGACY_STRAT_OPTIONS = [
+  { key: "v3_grand_master", label: "旧V3.0 グランドマスター (4軸装甲+MOT)" },
+  { key: "v3_hrp14_small",  label: "旧V3.0 14本因果HRP (MOT付)" },
+  { key: "jp_short_term",   label: "旧日本株 短期6エンジン (翌朝発注票)" },
+  { key: "jp_short_meta",   label: "🧪[シャドウ] 旧日本株×メタラベリングAI" },
+  { key: "v3_fx_full",      label: "FX V3.0 フル (17特徴+Carry+月末+COT)" },
+  { key: "v3_fx_meta",      label: "🧪[シャドウ] FX V3.0×メタラベリングAI" },
+  { key: "v2_hrp",          label: "旧Crossandra V2 (HRP 守備)" },
+  { key: "v2_hrp_3a",       label: "旧Crossandra V2 (3資産 BTC無)" },
+  { key: "v2_simple",       label: "旧Crossandra V2 (SIMPLE 攻め)" },
+  { key: "boost_blend",     label: "Boost V1 (米国3x50 + 暗号50)" },
+  { key: "boost_us3x",      label: "Boost V1 (米国3倍MA200のみ)" },
+  { key: "boost_crypto",    label: "Boost V1 (暗号3強4Hのみ)" },
+];
+
+function isNewGenKey(key) {
+  return String(key || "").startsWith("stockml_v3_");
+}
+
+function syncStrategyDropdown() {
+  const sel = document.getElementById("strategySelect");
+  if (!sel || !DATA?.strategies) return;
+  const hasNewData = NEW_STRAT_OPTIONS.some((o) => DATA.strategies[o.key] && Object.keys(DATA.strategies[o.key].alloc || {}).length > 0);
+  if (ACTIVE_STRAT_GEN === "NEW" && !hasNewData) ACTIVE_STRAT_GEN = "LEGACY";
+
+  document.querySelectorAll("#stratGenPills .pill").forEach((p) => p.classList.toggle("active", p.dataset.sgen === ACTIVE_STRAT_GEN));
+  const list = (ACTIVE_STRAT_GEN === "NEW" ? NEW_STRAT_OPTIONS : LEGACY_STRAT_OPTIONS).filter((o) => DATA.strategies[o.key]);
+  sel.innerHTML = list.map((o) => `<option value="${o.key}">${o.label}</option>`).join("");
+  if (list.some((o) => o.key === STATE.active_strategy)) {
+    sel.value = STATE.active_strategy;
+  } else if (list.length > 0) {
+    STATE.active_strategy = list[0].key;
+    sel.value = list[0].key;
+  }
+}
 let ACTIVE_TRADE_FILTER = "ALL";
 let ACTIVE_CHART1 = "usdjpy";
 let ACTIVE_SHAP_PAIR = "USD/JPY";
@@ -560,6 +608,7 @@ function recordEquitySnapshot(cap, totalRealized, totalUnrealized) {
 
 // ==================== Render All Views ====================
 function renderAll() {
+  syncStrategyDropdown();
   const st = getActiveStrat();
   const cap = getActiveCapital();
   const th = Number(STATE.rebalance_threshold || 0.05);
@@ -580,7 +629,6 @@ function renderAll() {
   document.getElementById("statusCardLabel").textContent = `PORTFOLIO STATUS (${modeTag})`;
   document.getElementById("equityChartLabel").textContent = `MY EQUITY CURVE (${modeTag})`;
   document.getElementById("holdingsCardTitle").textContent = `MY ACTIVE HOLDINGS (${modeTag})`;
-  document.getElementById("strategySelect").value = st.key;
   document.getElementById("marketDateMeta").textContent = `更新 ${DATA.generated_at_jst}`;
 
   // Trade Analysis for Realized PnL & Tax
@@ -738,7 +786,15 @@ function renderAll() {
   const fxSafeMargin = Math.max(fxReqMargin * 3.0, cap * 0.18);
 
   const guideEl = document.getElementById("accountGuideNote");
-  if (st.mode === "V3" && DATA.v3) {
+  if (st.mode === "V3_NEW" && DATA.stockml_v3 && DATA.stockml_v3.r04_state) {
+    const r04 = DATA.stockml_v3.r04_state;
+    const m27 = DATA.stockml_v3.monitors_2027 || {};
+    const q06 = m27.q06_signals || {};
+    guideEl.innerHTML = `
+      <div><strong>[✨新V3.0 確定版 (2026-12-08)]</strong> 米国R-04(L=3): <strong>${(r04.w_r04_us * 100).toFixed(0)}%</strong> (危機確率 ${(r04.p_crisis_3d * 100).toFixed(1)}% · 下限35%) · 退避キャッシュ <strong>${fmtYen(cashPct * cap)}</strong> (${(cashPct * 100).toFixed(1)}%)</div>
+      <div><strong>[2027+非侵襲監視]</strong> Q-06b株比目安 <strong>${Math.round((m27.q06_eq_target || 0) * 100)}%</strong> (G:${q06.growth ? "○" : "×"}/C:${q06.credit ? "○" : "×"}/YC:${q06.yield_curve ? "○" : "×"}) · Sheaf Lmin: <strong>${m27.sheaf_frustration_lmin ?? "--"}</strong></div>
+    `;
+  } else if (st.mode === "V3" && DATA.v3) {
     const arm = DATA.v3.armors;
     const hrp = DATA.v3.hrp14;
     const hedgeYen = st.key === "v3_hrp14_small" ? cap * (hrp.usd_hedge_frac || 0) * (arm.w_mot || 1) : 0;
@@ -782,26 +838,55 @@ function renderAll() {
   renderSettingsAndLogs();
 }
 
-// ==================== Tab 2 Sub 0: Automated Paper Trading Bot Monitor (8 Models) ====================
+// ==================== Tab 2 Sub 0: Automated Paper Trading Bot Monitor (New vs Legacy Organized) ====================
 function renderAutoPaperBot() {
   const bots = DATA.paper_bots || {};
   const lbEl = document.getElementById("botLeaderboardTable");
-  const botEntries = Object.entries(bots).sort((a, b) => (b[1].ret_pct || 0) - (a[1].ret_pct || 0));
+  const pillsEl = document.getElementById("paperBotPills");
+  const allEntries = Object.entries(bots);
+  const newEntries = allEntries.filter(([k, x]) => (x.generation || (isNewGenKey(k) ? "NEW" : "LEGACY")) === "NEW");
+  const legacyEntries = allEntries.filter(([k, x]) => (x.generation || (isNewGenKey(k) ? "NEW" : "LEGACY")) !== "NEW");
+
+  // Update generation pill counts & fallback if NEW hasn't run yet
+  if (ACTIVE_BOT_GEN === "NEW" && newEntries.length === 0 && legacyEntries.length > 0) {
+    ACTIVE_BOT_GEN = "LEGACY";
+  }
+  document.querySelectorAll("#botGenPills .pill").forEach((p) => {
+    const g = p.dataset.bgen;
+    p.classList.toggle("active", g === ACTIVE_BOT_GEN);
+    if (g === "NEW") p.textContent = `✨ 新モデル (${newEntries.length}体)`;
+    if (g === "LEGACY") p.textContent = `📦 旧モデル (${legacyEntries.length}体)`;
+    if (g === "ALL") p.textContent = `すべて (${allEntries.length}体)`;
+  });
+
+  const filteredEntries = ACTIVE_BOT_GEN === "NEW" ? newEntries : (ACTIVE_BOT_GEN === "LEGACY" ? legacyEntries : allEntries);
+  const botEntries = filteredEntries.slice().sort((a, b) => (b[1].ret_pct || 0) - (a[1].ret_pct || 0));
+
+  if (botEntries.length > 0 && !botEntries.some(([k]) => k === ACTIVE_PAPER_BOT)) {
+    ACTIVE_PAPER_BOT = botEntries[0][0];
+  }
+
+  // Dynamically render clean bot selector pills for current generation
+  if (pillsEl) {
+    pillsEl.innerHTML = filteredEntries.map(([k, x]) => `
+      <button class="pill ${k === ACTIVE_PAPER_BOT ? "active" : ""}" data-bot="${k}">${x.label}</button>
+    `).join("");
+  }
+
   if (lbEl) {
     if (botEntries.length === 0) {
-      lbEl.innerHTML = `<div class="card-meta">次回Actions実行から全8モデルのライブ比較が始まります</div>`;
+      lbEl.innerHTML = `<div class="card-meta">次回Actions実行からライブ比較が始まります</div>`;
     } else {
       lbEl.innerHTML = `
         <table class="mini-table">
           <thead><tr><th>モデル (区分)</th><th>現実1x</th><th>鬼2x</th><th>DD</th><th>対SPY</th></tr></thead>
           <tbody>
             ${botEntries.map(([k, x]) => {
-              const sel = k === ACTIVE_PAPER_BOT ? ' style="background:rgba(52,211,153,0.08);"' : "";
               const rCls = x.ret_pct >= 0 ? "accent-green" : "accent-red";
               const aCls = x.alpha_vs_spy_pct >= 0 ? "accent-green" : "accent-red";
               const s2x = x.ret_strict_2x_pct !== undefined ? `${x.ret_strict_2x_pct >= 0 ? "+" : ""}${x.ret_strict_2x_pct}%` : "--";
               return `
-                <tr data-pick-bot="${k}"${sel} style="cursor:pointer;${k === ACTIVE_PAPER_BOT ? "background:rgba(52,211,153,0.10);" : ""}">
+                <tr data-pick-bot="${k}" style="cursor:pointer;${k === ACTIVE_PAPER_BOT ? "background:rgba(52,211,153,0.10);" : ""}">
                   <td><strong>${x.label}</strong> <span class="acct-tag">${x.tier_label || ""}</span></td>
                   <td class="${rCls}"><strong>${x.ret_pct >= 0 ? "+" : ""}${x.ret_pct}%</strong></td>
                   <td>${s2x}</td>
@@ -815,9 +900,6 @@ function renderAutoPaperBot() {
       `;
     }
   }
-
-  // Sync active pill highlight
-  document.querySelectorAll("#paperBotPills .pill").forEach((p) => p.classList.toggle("active", p.dataset.bot === ACTIVE_PAPER_BOT));
 
   const b = bots[ACTIVE_PAPER_BOT];
   const kpiEl = document.getElementById("botKpiGrid");
@@ -1256,6 +1338,50 @@ function renderMarketAnalytics() {
 }
 
 function renderV3Analytics() {
+  // ★ 新モデル StockML V3.0 (2026-12-08) R-04(L=3) & 2027+ Monitors
+  const sm = DATA?.stockml_v3;
+  const smGrid = document.getElementById("smV3MonitorGrid");
+  const smBadge = document.getElementById("smV3Badge");
+  if (smGrid) {
+    if (!sm || !sm.r04_state) {
+      if (smBadge) smBadge.textContent = "次回Actions更新待ち";
+      smGrid.innerHTML = `<div class="var-row"><div class="var-title card-meta">次回 GitHub Actions 実行後に新V3.0 (R-04 / JP5本柱 SE11 / Q-06b / Sheaf / Waterfill) が表示されます</div></div>`;
+    } else {
+      const r04 = sm.r04_state;
+      const m27 = sm.monitors_2027 || {};
+      const q06 = m27.q06_signals || {};
+      const wfTop = Object.entries(m27.jp_waterfill_top || {}).map(([tk, w]) => `${tk.replace(".T", "")}:${(w * 100).toFixed(1)}%`).join(" / ");
+      if (smBadge) smBadge.textContent = `R-04 US ${(r04.w_r04_us * 100).toFixed(0)}% · ${sm.us_data_date}`;
+      smGrid.innerHTML = `
+        <div class="var-row">
+          <div class="var-title">① 米国株防御 Stage 2 単独昇格 R-04(L=3, floor=0.35, DB=0.08)</div>
+          <div class="var-vals">
+            <span>危機確率3日連続: <strong>${(r04.p_crisis_3d * 100).toFixed(1)}%</strong></span>
+            <span class="${r04.w_r04_us < 0.85 ? "accent-amber" : "accent-green"}">US株倍率: <strong>${(r04.w_r04_us * 100).toFixed(0)}%</strong> (JPマイルド ${(r04.w_r04_jp_mild * 100).toFixed(0)}%)</span>
+          </div>
+        </div>
+        <div class="var-row">
+          <div class="var-title">② 日本株短期 V3.0 確定5本柱 (ST25/TH6/TH5/MF8 + ★SE11_Near52w 25%)</div>
+          <div class="var-vals">
+            <span>投資率: <strong>${((sm.jp_invested_w || 0) * 100).toFixed(1)}%</strong> (${(sm.jp_orders || []).length}銘柄)</span>
+            <span class="card-meta">日経225 ¥${(sm.n225_close || 0).toLocaleString()} (${sm.jp_data_date || "--"})</span>
+          </div>
+        </div>
+        <div class="var-row">
+          <div class="var-title">③ 2027+非侵襲監視: Q-06b先行3指標 ＆ M6-C v2 Sheafフラストレーション</div>
+          <div class="var-vals">
+            <span>Q-06b株比: <strong>${Math.round((m27.q06_eq_target || 0) * 100)}%</strong> (Growth:${q06.growth ? "🟢" : "🔴"} Credit:${q06.credit ? "🟢" : "🔴"} YC:${q06.yield_curve ? "🟢" : "🔴"})</span>
+            <span class="card-meta">Sheaf λ_min: <strong>${m27.sheaf_frustration_lmin ?? "--"}</strong></span>
+          </div>
+        </div>
+        <div class="var-row">
+          <div class="var-title">④ 2027+非侵襲監視: M4-B v2 日本株 Waterfill 上位5銘柄</div>
+          <div class="var-vals"><span class="mono" style="font-size:11px;">${wfTop || "--"}</span></div>
+        </div>
+      `;
+    }
+  }
+
   const v3 = DATA.v3;
   const armorGrid = document.getElementById("v3ArmorGrid");
   const fxGrid = document.getElementById("v3FxGrid");
@@ -1504,10 +1630,17 @@ function renderResearchAudit() {
     return;
   }
 
-  // 1. Live Statistical Audit & Implementation Shortfall
+  // 1. Live Statistical Audit & Implementation Shortfall (Generation Filtered)
   const nTrials = ra.n_trials_ledger || 120;
-  document.getElementById("resStatsMeta").textContent = `試行台帳 N=${nTrials}補正 · 全${ra.model_stats.length}体`;
-  if (ra.model_stats.length === 0) {
+  const allStats = ra.model_stats || [];
+  const newStats = allStats.filter((m) => (m.generation || (isNewGenKey(m.bot_key) ? "NEW" : "LEGACY")) === "NEW");
+  const legStats = allStats.filter((m) => (m.generation || (isNewGenKey(m.bot_key) ? "NEW" : "LEGACY")) !== "NEW");
+  if (ACTIVE_RES_GEN === "NEW" && newStats.length === 0 && legStats.length > 0) ACTIVE_RES_GEN = "LEGACY";
+  document.querySelectorAll("#resGenPills .pill").forEach((p) => p.classList.toggle("active", p.dataset.rgen === ACTIVE_RES_GEN));
+  const showStats = ACTIVE_RES_GEN === "NEW" ? newStats : (ACTIVE_RES_GEN === "LEGACY" ? legStats : allStats);
+
+  document.getElementById("resStatsMeta").textContent = `試行台帳 N=${nTrials}補正 · 表示${showStats.length}/${allStats.length}体`;
+  if (showStats.length === 0) {
     statsEl.innerHTML = `<div class="card-meta">paper_equity.csv 蓄積待ちです</div>`;
   } else {
     statsEl.innerHTML = `
@@ -1516,7 +1649,7 @@ function renderResearchAudit() {
           <tr><th>モデル</th><th>日数</th><th>現実1x</th><th>無コスト</th><th>鬼2x</th><th>コスト差</th><th>Sharpe</th><th>DSR</th><th>対SPY IR</th><th>MaxDD</th></tr>
         </thead>
         <tbody>
-          ${ra.model_stats.map((m) => {
+          ${showStats.map((m) => {
             const readyTag = m.stat_ready ? "" : " <span class='card-meta'>(蓄積中)</span>";
             const dsrCls = m.stat_ready ? (m.dsr_pct >= 95 ? "accent-green" : (m.dsr_pct < 50 ? "accent-red" : "accent-amber")) : "";
             return `
@@ -1992,6 +2125,38 @@ function wireEvents() {
     document.querySelectorAll("#holdingsSubPills .pill").forEach((p) => p.classList.toggle("active", p === e.target));
     document.querySelectorAll(".sub-panel").forEach((sp) => sp.classList.toggle("active", sp.id === `hsub-${ACTIVE_HOLD_SUB}`));
   });
+
+  // Strategy Generation Switcher (✨ 新モデル vs 📦 旧モデル)
+  const stratGenEl = document.getElementById("stratGenPills");
+  if (stratGenEl) {
+    stratGenEl.addEventListener("click", (e) => {
+      if (!e.target.matches(".pill")) return;
+      ACTIVE_STRAT_GEN = e.target.dataset.sgen;
+      syncStrategyDropdown();
+      saveLocalState();
+      renderAll();
+    });
+  }
+
+  // Bot Generation Switcher (✨ 新モデル / 📦 旧モデル / すべて)
+  const botGenEl = document.getElementById("botGenPills");
+  if (botGenEl) {
+    botGenEl.addEventListener("click", (e) => {
+      if (!e.target.matches(".pill")) return;
+      ACTIVE_BOT_GEN = e.target.dataset.bgen;
+      renderAutoPaperBot();
+    });
+  }
+
+  // Research Audit Generation Switcher
+  const resGenEl = document.getElementById("resGenPills");
+  if (resGenEl) {
+    resGenEl.addEventListener("click", (e) => {
+      if (!e.target.matches(".pill")) return;
+      ACTIVE_RES_GEN = e.target.dataset.rgen;
+      renderResearchAudit();
+    });
+  }
 
   // Paper Bot Selector Pills & Leaderboard Row Click
   document.getElementById("paperBotPills").addEventListener("click", (e) => {
