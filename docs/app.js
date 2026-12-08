@@ -101,6 +101,7 @@ let ACTIVE_HOLD_SUB = "autobot";
 let ACTIVE_STRAT_GEN = "NEW";
 let ACTIVE_BOT_GEN = "NEW";
 let ACTIVE_RES_GEN = "NEW";
+let ACTIVE_EXEC_SLEEVE = "stockml_v3_jp5";
 let ACTIVE_PAPER_BOT = "stockml_v3_all";
 
 const NEW_STRAT_OPTIONS = [
@@ -1845,8 +1846,89 @@ function renderResearchAudit() {
   }
 }
 
+function renderExecutionLab() {
+  const elab = DATA?.execution_lab;
+  const tblEl = document.getElementById("execLabTable");
+  const safeBox = document.getElementById("execSafetyBox");
+  const safeBadge = document.getElementById("execSafetyBadge");
+  const dtMeta = document.getElementById("execLabDateMeta");
+  if (!tblEl) return;
+
+  if (!elab || !elab.sleeves || Object.keys(elab.sleeves).length === 0) {
+    if (dtMeta) dtMeta.textContent = "次回Actions待機";
+    tblEl.innerHTML = `<div class="card-meta">次回 GitHub Actions 実行後から、6つの自動売買執行方式（終値基準 / 翌朝Open / ATR指値 / GP最適速度 / イベント回避 / 税金最適化）の同時A/B検証が開始されます</div>`;
+    if (safeBox) safeBox.innerHTML = `<div class="var-row"><div class="var-title card-meta">データ待機中</div></div>`;
+    return;
+  }
+
+  document.querySelectorAll("#execSleevePills .pill").forEach((p) => p.classList.toggle("active", p.dataset.esleeve === ACTIVE_EXEC_SLEEVE));
+  const sl = elab.sleeves[ACTIVE_EXEC_SLEEVE] || Object.values(elab.sleeves)[0];
+  if (dtMeta) dtMeta.textContent = `${sl.date || "--"} · ${sl.policies?.length || 0}方式並走`;
+
+  const pols = sl.policies || [];
+  tblEl.innerHTML = `
+    <table class="mini-table">
+      <thead>
+        <tr><th>執行方式</th><th>税引後</th><th>基準差</th><th>平均滑り</th><th>回転率</th><th>コスト+税</th><th>状態/指値率</th></tr>
+      </thead>
+      <tbody>
+        ${pols.map((p) => {
+          const rCls = p.after_tax_ret_pct >= 0 ? "accent-green" : "accent-red";
+          const dCls = p.diff_vs_base_pct > 0 ? "accent-green" : (p.diff_vs_base_pct < 0 ? "accent-red" : "");
+          const sCls = p.avg_slip_bps <= 10 ? "accent-green" : (p.avg_slip_bps >= 30 ? "accent-red" : "accent-amber");
+          const costTax = (p.cost_jpy || 0) + (p.est_tax_jpy || 0);
+          const extra = p.limit_hit_rate_pct !== null && p.limit_hit_rate_pct !== undefined
+            ? `指値命中 ${p.limit_hit_rate_pct}%`
+            : (p.event_defer_days > 0 ? `延期 ${p.event_defer_days}日` : (p.last_note || "--"));
+          return `
+            <tr>
+              <td><strong>${p.label}</strong></td>
+              <td class="${rCls}"><strong>${p.after_tax_ret_pct >= 0 ? "+" : ""}${p.after_tax_ret_pct.toFixed(2)}%</strong></td>
+              <td class="${dCls}">${p.diff_vs_base_pct >= 0 ? "+" : ""}${p.diff_vs_base_pct.toFixed(2)}%</td>
+              <td class="${sCls}">${p.avg_slip_bps >= 0 ? "+" : ""}${p.avg_slip_bps.toFixed(1)}bp</td>
+              <td>${p.turnover_pct.toFixed(0)}% (${p.trades_total}件)</td>
+              <td>${fmtYen(costTax)}</td>
+              <td class="card-meta">${extra}</td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>
+    </table>
+  `;
+
+  // Safety Layer Audit Card
+  const sa = elab.safety_audit || {};
+  const saCls = sa.status === "ALL_CLEAR" ? "accent-green" : (sa.status === "WARN_SANITIZED" ? "accent-amber" : "accent-red");
+  if (safeBadge) {
+    safeBadge.textContent = `${sa.status || "--"} (${sa.passed_tickers || 0}/${sa.checked_tickers || 0})`;
+    safeBadge.className = `card-meta mono ${saCls}`;
+  }
+  if (safeBox) {
+    const blkTxt = (sa.blocked || []).length
+      ? sa.blocked.map((b) => `${b.ticker}:${b.reason}`).join(" / ")
+      : "異常スパイク (±25%超・ゼロ価格) なし";
+    safeBox.innerHTML = `
+      <div class="var-row">
+        <div class="var-title">① 異常価格スパイク検知 ＆ OHLC整合性チェック</div>
+        <div class="var-vals">
+          <span class="${saCls}"><strong>${sa.blocked_count || 0}件ブロック</strong> / 補正 ${sa.sanitized_count || 0}件</span>
+          <span class="card-meta">${blkTxt}</span>
+        </div>
+      </div>
+      <div class="var-row">
+        <div class="var-title">② イベント・ブラックアウト監視 (FOMC / 日銀 / 雇用統計)</div>
+        <div class="var-vals">
+          <span class="${sa.event_blackout ? "accent-amber" : "accent-green"}">${sa.event_blackout ? `⚠️ 警戒日 (${sa.event_label})` : "✓ 通常営業日 (発注許可)"}</span>
+          <span class="card-meta">冪等性二重発注ガード: ON</span>
+        </div>
+      </div>
+    `;
+  }
+}
+
 function renderAnalytics() {
   renderV3Analytics();
+  renderExecutionLab();
   renderJpAndTdnet();
   renderResearchAudit();
   renderMarketAnalytics();
@@ -2401,6 +2483,16 @@ function wireEvents() {
     }
   });
 
+  // Execution Lab Sleeve Switcher
+  const execSleeveEl = document.getElementById("execSleevePills");
+  if (execSleeveEl) {
+    execSleeveEl.addEventListener("click", (e) => {
+      if (!e.target.matches(".pill")) return;
+      ACTIVE_EXEC_SLEEVE = e.target.dataset.esleeve;
+      renderExecutionLab();
+    });
+  }
+
   // Analytics Sub-tabs & Period Pills
   document.getElementById("analyticsSubPills").addEventListener("click", (e) => {
     if (!e.target.matches(".pill")) return;
@@ -2418,6 +2510,7 @@ function wireEvents() {
         market_date: DATA.market_date || "",
         research_audit: DATA.research_audit || {},
         meta_labeling: DATA.meta_labeling || {},
+        execution_lab: DATA.execution_lab || {},
         paper_bots: DATA.paper_bots || {},
         v3_macro: DATA.v3_macro || {},
         jp_short_term: DATA.jp_short_term || {},

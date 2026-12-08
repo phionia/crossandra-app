@@ -150,7 +150,7 @@ def run_weekly_sync():
             "mimeType": "application/json",
         },
     ]
-    for fname in ("paper_trades.csv", "paper_equity.csv", "jp_short_term_signal_log.csv", "jp_all_scores_log.csv", "tdnet_catalyst_log.csv", "pit_snapshots.jsonl", "weekly_research_report.md"):
+    for fname in ("paper_trades.csv", "paper_equity.csv", "jp_short_term_signal_log.csv", "jp_all_scores_log.csv", "tdnet_catalyst_log.csv", "pit_snapshots.jsonl", "weekly_research_report.md", "execution_lab_equity.csv", "execution_lab_trades.csv"):
         fpath = DATA_DIR / fname
         if fpath.exists():
             mime = "text/markdown" if fname.endswith(".md") else ("application/json" if fname.endswith(".jsonl") else "text/csv")

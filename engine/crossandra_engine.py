@@ -983,6 +983,7 @@ def run_daily_pipeline():
 
     # ★ 新モデル: StockML V3.0 確定版 (2026-12-08 Phase I〜VII: US R-04 + JP5本柱 SE11/MF8 + CTA + 14本HRP + 2027+監視)
     stockml_v3_web = {}
+    sm_ohlc = {}
     alloc_sm_us_r04 = {}
     alloc_sm_jp5 = {}
     alloc_sm_cta = {}
@@ -1013,7 +1014,8 @@ def run_daily_pipeline():
             for tk, w in sl_alloc.items():
                 alloc_sm_all[tk] = round(alloc_sm_all.get(tk, 0.0) + w * sl_w, 4)
 
-        stockml_v3_web = {k: v for k, v in sm_res.items() if k not in ("extra_prices_usd", "jp_prices_jpy")}
+        sm_ohlc = sm_res.get("ohlc_snapshot", {})
+        stockml_v3_web = {k: v for k, v in sm_res.items() if k not in ("extra_prices_usd", "jp_prices_jpy", "ohlc_snapshot")}
     except Exception as e:
         print(f"[WARN] StockML V3.0 (2026-12-08) skipped: {e}")
 
@@ -1141,13 +1143,21 @@ def run_daily_pipeline():
         print(f"[WARN] Paper trader skipped: {e}")
         payload["paper_bots"] = {}
 
-    # ★ ライブ研究・統計監査エンジン（DSR/ショートフォール/RankIC/装甲純寄与/8モデル相関/ドリフト警報/週次MDレポート）
+    # ★ ライブ研究・統計監査エンジン（DSR/ショートフォール/RankIC/装甲純寄与/モデル相関/ドリフト警報/週次MDレポート）
     try:
         from engine.research_audit import run_research_audit
         payload["research_audit"] = run_research_audit(payload, bundle)
     except Exception as e:
         print(f"[WARN] Research audit skipped: {e}")
         payload["research_audit"] = {}
+
+    # ★ 新V3.0 執行ラボ（6執行方式 A/B同時検証: 終値 / 翌朝Open / ATR押し目指値 / GP最適速度 / イベント回避 / 税金最適化 + 安全レイヤー）
+    try:
+        from engine.execution_lab import run_execution_lab_step
+        payload["execution_lab"] = run_execution_lab_step(payload, sm_ohlc)
+    except Exception as e:
+        print(f"[WARN] Execution lab skipped: {e}")
+        payload["execution_lab"] = {}
 
     with open(WEB_DATA_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
