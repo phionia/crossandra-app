@@ -1,5 +1,5 @@
 {
-  "generated_at_jst": "2026-12-08 17:02 JST",
+  "generated_at_jst": "2026-12-09 00:51 JST",
   "market_date": "2026-12-08",
   "model_saved_at": "2026-12-07 19:22 JST",
   "model_meta": {
@@ -20,391 +20,391 @@
     "detail": "FX確信度低下・控えめ運用中"
   },
   "macro": {
-    "usdjpy": 160.51,
-    "eurusd": 1.0867,
-    "tnx": 5.0,
-    "irx": 4.23,
-    "yield_curve": 0.77,
-    "vix": 23.3,
-    "jpy_vol_ratio": 0.86,
-    "jpy_z": 0.6,
-    "jpy_p_mh": 70.8,
+    "usdjpy": 160.72,
+    "eurusd": 1.0865,
+    "tnx": 4.99,
+    "irx": 4.25,
+    "yield_curve": 0.74,
+    "vix": 22.7,
+    "jpy_vol_ratio": 0.85,
+    "jpy_z": 0.56,
+    "jpy_p_mh": 70.4,
     "jpy_tail_brake": 1.0,
     "jpy_mult": 0.99,
-    "qqq_price": 644.16,
-    "qqq_ma200": 687.07,
-    "qqq_dist_pct": -6.25,
+    "qqq_price": 645.98,
+    "qqq_ma200": 687.08,
+    "qqq_dist_pct": -5.98,
     "us3x_on": false
   },
   "last_dates": {
     "JPY=X": "2026-12-08",
     "EURUSD=X": "2026-12-08",
-    "GLD": "2026-12-07",
-    "SPY": "2026-12-07",
-    "QQQ": "2026-12-07",
-    "TQQQ": "2026-12-07",
-    "UPRO": "2026-12-07",
-    "SHY": "2026-12-07",
-    "HYG": "2026-12-07",
-    "LQD": "2026-12-07",
-    "^TNX": "2026-12-07",
-    "^IRX": "2026-12-07",
-    "^VIX": "2026-12-07",
+    "GLD": "2026-12-08",
+    "SPY": "2026-12-08",
+    "QQQ": "2026-12-08",
+    "TQQQ": "2026-12-08",
+    "UPRO": "2026-12-08",
+    "SHY": "2026-12-08",
+    "HYG": "2026-12-08",
+    "LQD": "2026-12-08",
+    "^TNX": "2026-12-08",
+    "^IRX": "2026-12-08",
+    "^VIX": "2026-12-08",
     "DX-Y.NYB": "2026-12-08"
   },
   "prices": {
     "USD/JPY": {
-      "usd": 160.508,
-      "jpy_unit": 1605079.96,
+      "usd": 160.724,
+      "jpy_unit": 1607239.99,
       "unit": "万通貨"
     },
     "EUR/USD": {
-      "usd": 1.0867,
-      "jpy_unit": 1744273.05,
+      "usd": 1.0865,
+      "jpy_unit": 1746240.65,
       "unit": "万通貨"
     },
     "GLD": {
-      "usd": 346.38,
-      "jpy_unit": 55596.8,
+      "usd": 345.88,
+      "jpy_unit": 55591.1,
       "unit": "株"
     },
     "SPY": {
-      "usd": 721.14,
-      "jpy_unit": 115748.7,
+      "usd": 720.94,
+      "jpy_unit": 115872.4,
       "unit": "株"
     },
     "TQQQ": {
-      "usd": 47.02,
-      "jpy_unit": 7547.1,
+      "usd": 47.43,
+      "jpy_unit": 7623.1,
       "unit": "株"
     },
     "UPRO": {
-      "usd": 118.34,
-      "jpy_unit": 18994.5,
+      "usd": 118.24,
+      "jpy_unit": 19004.0,
       "unit": "株"
     },
     "SHY": {
-      "usd": 81.25,
-      "jpy_unit": 13041.3,
+      "usd": 81.27,
+      "jpy_unit": 13062.0,
       "unit": "株"
     },
     "BTC": {
-      "usd": 47614.4,
-      "jpy_unit": 7642489.0,
+      "usd": 47875.0,
+      "jpy_unit": 7694655.0,
       "unit": "BTC"
     },
     "ETH": {
-      "usd": 1442.07,
-      "jpy_unit": 231464.0,
+      "usd": 1458.57,
+      "jpy_unit": 234427.0,
       "unit": "ETH"
     },
     "SOL": {
-      "usd": 59.49,
-      "jpy_unit": 9549.0,
+      "usd": 60.37,
+      "jpy_unit": 9703.0,
       "unit": "SOL"
     },
     "EFA": {
-      "usd": 101.52,
-      "jpy_unit": 16294.8,
+      "usd": 101.02,
+      "jpy_unit": 16236.3,
       "unit": "株"
     },
     "EEM": {
-      "usd": 58.03,
-      "jpy_unit": 9314.3,
+      "usd": 58.02,
+      "jpy_unit": 9325.2,
       "unit": "株"
     },
     "EWJ": {
-      "usd": 89.51,
-      "jpy_unit": 14367.1,
+      "usd": 89.16,
+      "jpy_unit": 14330.2,
       "unit": "株"
     },
     "EWH": {
-      "usd": 22.56,
-      "jpy_unit": 3621.1,
+      "usd": 22.58,
+      "jpy_unit": 3629.1,
       "unit": "株"
     },
     "TLT": {
-      "usd": 80.63,
-      "jpy_unit": 12941.8,
+      "usd": 80.9,
+      "jpy_unit": 13002.6,
       "unit": "株"
     },
     "IEF": {
-      "usd": 90.97,
-      "jpy_unit": 14601.4,
+      "usd": 91.08,
+      "jpy_unit": 14638.7,
       "unit": "株"
     },
     "SLV": {
-      "usd": 40.89,
-      "jpy_unit": 6563.2,
+      "usd": 40.64,
+      "jpy_unit": 6531.8,
       "unit": "株"
     },
     "DBC": {
       "usd": 29.43,
-      "jpy_unit": 4723.8,
+      "jpy_unit": 4730.1,
       "unit": "株"
     },
     "USO": {
-      "usd": 135.47,
-      "jpy_unit": 21744.0,
+      "usd": 136.18,
+      "jpy_unit": 21887.4,
       "unit": "株"
     },
     "VNQ": {
-      "usd": 96.25,
-      "jpy_unit": 15448.9,
+      "usd": 95.89,
+      "jpy_unit": 15411.8,
       "unit": "株"
     },
     "DVY": {
-      "usd": 160.2,
-      "jpy_unit": 25713.4,
+      "usd": 159.07,
+      "jpy_unit": 25566.4,
       "unit": "株"
     },
     "BRK-B": {
-      "usd": 576.28,
-      "jpy_unit": 92497.5,
+      "usd": 574.78,
+      "jpy_unit": 92380.9,
       "unit": "株"
     },
     "IWM": {
-      "usd": 271.44,
-      "jpy_unit": 43568.3,
+      "usd": 269.48,
+      "jpy_unit": 43311.9,
       "unit": "株"
     },
     "LQD": {
-      "usd": 103.21,
-      "jpy_unit": 16566.0,
+      "usd": 103.48,
+      "jpy_unit": 16631.7,
       "unit": "株"
     },
     "HYG": {
-      "usd": 76.16,
-      "jpy_unit": 12224.3,
+      "usd": 76.17,
+      "jpy_unit": 12242.3,
       "unit": "株"
     },
     "XLK": {
-      "usd": 157.23,
-      "jpy_unit": 25236.7,
+      "usd": 158.4,
+      "jpy_unit": 25458.7,
       "unit": "株"
     },
     "XLF": {
-      "usd": 56.25,
-      "jpy_unit": 9028.6,
+      "usd": 55.97,
+      "jpy_unit": 8995.7,
       "unit": "株"
     },
     "XLE": {
-      "usd": 62.49,
-      "jpy_unit": 10030.1,
+      "usd": 62.42,
+      "jpy_unit": 10032.4,
       "unit": "株"
     },
     "XLV": {
-      "usd": 185.34,
-      "jpy_unit": 29748.6,
+      "usd": 185.29,
+      "jpy_unit": 29780.5,
       "unit": "株"
     },
     "XLI": {
-      "usd": 166.91,
-      "jpy_unit": 26790.4,
+      "usd": 165.29,
+      "jpy_unit": 26566.1,
       "unit": "株"
     },
     "XLP": {
-      "usd": 92.45,
-      "jpy_unit": 14839.0,
+      "usd": 92.14,
+      "jpy_unit": 14809.1,
       "unit": "株"
     },
     "XLU": {
-      "usd": 44.16,
-      "jpy_unit": 7088.0,
+      "usd": 43.72,
+      "jpy_unit": 7026.9,
       "unit": "株"
     },
     "1942.T": {
-      "usd": 4983.0,
-      "jpy_unit": 4983.0,
+      "usd": 4966.0,
+      "jpy_unit": 4966.0,
       "unit": "株",
       "currency": "JPY",
       "name": "関電工"
     },
     "1951.T": {
-      "usd": 2546.0,
-      "jpy_unit": 2546.0,
+      "usd": 2583.0,
+      "jpy_unit": 2583.0,
       "unit": "株",
       "currency": "JPY",
       "name": "エクシオG"
     },
     "2326.T": {
-      "usd": 6790.0,
-      "jpy_unit": 6790.0,
+      "usd": 6800.0,
+      "jpy_unit": 6800.0,
       "unit": "株",
       "currency": "JPY",
       "name": "デジアーツ"
     },
     "3382.T": {
-      "usd": 2200.0,
-      "jpy_unit": 2200.0,
+      "usd": 2223.5,
+      "jpy_unit": 2223.5,
       "unit": "株",
       "currency": "JPY",
       "name": "セブン&アイ"
     },
     "3692.T": {
-      "usd": 7360.0,
-      "jpy_unit": 7360.0,
+      "usd": 7420.0,
+      "jpy_unit": 7420.0,
       "unit": "株",
       "currency": "JPY",
       "name": "FFRI"
     },
     "3697.T": {
-      "usd": 1226.0,
-      "jpy_unit": 1226.0,
+      "usd": 1275.5,
+      "jpy_unit": 1275.5,
       "unit": "株",
       "currency": "JPY",
       "name": "SHIFT"
     },
     "3993.T": {
-      "usd": 2954.0,
-      "jpy_unit": 2954.0,
+      "usd": 2904.0,
+      "jpy_unit": 2904.0,
       "unit": "株",
       "currency": "JPY",
       "name": "PKSHA"
     },
     "4063.T": {
-      "usd": 5783.0,
-      "jpy_unit": 5783.0,
+      "usd": 5707.0,
+      "jpy_unit": 5707.0,
       "unit": "株",
       "currency": "JPY",
       "name": "信越化学"
     },
     "4180.T": {
-      "usd": 1351.0,
-      "jpy_unit": 1351.0,
+      "usd": 1389.0,
+      "jpy_unit": 1389.0,
       "unit": "株",
       "currency": "JPY",
       "name": "Appier"
     },
     "4258.T": {
-      "usd": 7850.0,
-      "jpy_unit": 7850.0,
+      "usd": 7400.0,
+      "jpy_unit": 7400.0,
       "unit": "株",
       "currency": "JPY",
       "name": "網屋"
     },
     "4478.T": {
-      "usd": 2844.0,
-      "jpy_unit": 2844.0,
+      "usd": 2997.0,
+      "jpy_unit": 2997.0,
       "unit": "株",
       "currency": "JPY",
       "name": "フリー"
     },
     "4493.T": {
-      "usd": 2085.0,
-      "jpy_unit": 2085.0,
+      "usd": 2037.0,
+      "jpy_unit": 2037.0,
       "unit": "株",
       "currency": "JPY",
       "name": "CSC"
     },
     "4502.T": {
-      "usd": 7247.0,
-      "jpy_unit": 7247.0,
+      "usd": 7384.0,
+      "jpy_unit": 7384.0,
       "unit": "株",
       "currency": "JPY",
       "name": "武田薬品"
     },
     "4568.T": {
-      "usd": 3021.0,
-      "jpy_unit": 3021.0,
+      "usd": 3007.0,
+      "jpy_unit": 3007.0,
       "unit": "株",
       "currency": "JPY",
       "name": "第一三共"
     },
     "4704.T": {
-      "usd": 8526.0,
-      "jpy_unit": 8526.0,
+      "usd": 8737.0,
+      "jpy_unit": 8737.0,
       "unit": "株",
       "currency": "JPY",
       "name": "トレンド"
     },
     "5801.T": {
-      "usd": 2076.0,
-      "jpy_unit": 2076.0,
+      "usd": 2004.0,
+      "jpy_unit": 2004.0,
       "unit": "株",
       "currency": "JPY",
       "name": "古河電工"
     },
     "5802.T": {
-      "usd": 1492.5,
-      "jpy_unit": 1492.5,
+      "usd": 1452.5,
+      "jpy_unit": 1452.5,
       "unit": "株",
       "currency": "JPY",
       "name": "住友電工"
     },
     "5803.T": {
-      "usd": 2427.0,
-      "jpy_unit": 2427.0,
+      "usd": 2343.5,
+      "jpy_unit": 2343.5,
       "unit": "株",
       "currency": "JPY",
       "name": "フジクラ"
     },
     "6098.T": {
-      "usd": 17360.0,
-      "jpy_unit": 17360.0,
+      "usd": 16720.0,
+      "jpy_unit": 16720.0,
       "unit": "株",
       "currency": "JPY",
       "name": "リクルート"
     },
     "6146.T": {
-      "usd": 47660.0,
-      "jpy_unit": 47660.0,
+      "usd": 45170.0,
+      "jpy_unit": 45170.0,
       "unit": "株",
       "currency": "JPY",
       "name": "ディスコ"
     },
     "6273.T": {
-      "usd": 63210.0,
-      "jpy_unit": 63210.0,
+      "usd": 60510.0,
+      "jpy_unit": 60510.0,
       "unit": "株",
       "currency": "JPY",
       "name": "SMC"
     },
     "6367.T": {
-      "usd": 23830.0,
-      "jpy_unit": 23830.0,
+      "usd": 24130.0,
+      "jpy_unit": 24130.0,
       "unit": "株",
       "currency": "JPY",
       "name": "ダイキン"
     },
     "6501.T": {
-      "usd": 5559.0,
-      "jpy_unit": 5559.0,
+      "usd": 5655.0,
+      "jpy_unit": 5655.0,
       "unit": "株",
       "currency": "JPY",
       "name": "日立"
     },
     "6503.T": {
-      "usd": 4954.0,
-      "jpy_unit": 4954.0,
+      "usd": 4943.0,
+      "jpy_unit": 4943.0,
       "unit": "株",
       "currency": "JPY",
       "name": "三菱電機"
     },
     "6526.T": {
-      "usd": 1737.5,
-      "jpy_unit": 1737.5,
+      "usd": 1732.5,
+      "jpy_unit": 1732.5,
       "unit": "株",
       "currency": "JPY",
       "name": "ソシオネクスト"
     },
     "6532.T": {
-      "usd": 14875.0,
-      "jpy_unit": 14875.0,
+      "usd": 15035.0,
+      "jpy_unit": 15035.0,
       "unit": "株",
       "currency": "JPY",
       "name": "ベイカレント"
     },
     "6758.T": {
-      "usd": 4186.0,
-      "jpy_unit": 4186.0,
+      "usd": 4237.0,
+      "jpy_unit": 4237.0,
       "unit": "株",
       "currency": "JPY",
       "name": "ソニーG"
     },
     "6857.T": {
-      "usd": 28035.0,
-      "jpy_unit": 28035.0,
+      "usd": 27780.0,
+      "jpy_unit": 27780.0,
       "unit": "株",
       "currency": "JPY",
       "name": "アドバンテスト"
@@ -417,167 +417,296 @@
       "name": "キーエンス"
     },
     "6920.T": {
-      "usd": 38050.0,
-      "jpy_unit": 38050.0,
+      "usd": 36660.0,
+      "jpy_unit": 36660.0,
       "unit": "株",
       "currency": "JPY",
       "name": "レーザーテク"
     },
     "6954.T": {
-      "usd": 5675.0,
-      "jpy_unit": 5675.0,
+      "usd": 5510.0,
+      "jpy_unit": 5510.0,
       "unit": "株",
       "currency": "JPY",
       "name": "ファナック"
     },
     "7011.T": {
-      "usd": 3007.0,
-      "jpy_unit": 3007.0,
+      "usd": 3020.0,
+      "jpy_unit": 3020.0,
       "unit": "株",
       "currency": "JPY",
       "name": "三菱重工"
     },
     "7012.T": {
-      "usd": 1798.5,
-      "jpy_unit": 1798.5,
+      "usd": 1746.5,
+      "jpy_unit": 1746.5,
       "unit": "株",
       "currency": "JPY",
       "name": "川崎重工"
     },
     "7013.T": {
-      "usd": 2609.5,
-      "jpy_unit": 2609.5,
+      "usd": 2555.0,
+      "jpy_unit": 2555.0,
       "unit": "株",
       "currency": "JPY",
       "name": "IHI"
     },
     "7203.T": {
-      "usd": 3419.0,
-      "jpy_unit": 3419.0,
+      "usd": 3484.0,
+      "jpy_unit": 3484.0,
       "unit": "株",
       "currency": "JPY",
       "name": "トヨタ"
     },
     "7721.T": {
-      "usd": 4860.0,
-      "jpy_unit": 4860.0,
+      "usd": 4800.0,
+      "jpy_unit": 4800.0,
       "unit": "株",
       "currency": "JPY",
       "name": "東京計器"
     },
     "7735.T": {
-      "usd": 7936.0,
-      "jpy_unit": 7936.0,
+      "usd": 7555.0,
+      "jpy_unit": 7555.0,
       "unit": "株",
       "currency": "JPY",
       "name": "SCREEN"
     },
     "7974.T": {
-      "usd": 8401.0,
-      "jpy_unit": 8401.0,
+      "usd": 8489.0,
+      "jpy_unit": 8489.0,
       "unit": "株",
       "currency": "JPY",
       "name": "任天堂"
     },
     "8001.T": {
-      "usd": 2284.0,
-      "jpy_unit": 2284.0,
+      "usd": 2328.0,
+      "jpy_unit": 2328.0,
       "unit": "株",
       "currency": "JPY",
       "name": "伊藤忠"
     },
     "8031.T": {
-      "usd": 4632.0,
-      "jpy_unit": 4632.0,
+      "usd": 4704.0,
+      "jpy_unit": 4704.0,
       "unit": "株",
       "currency": "JPY",
       "name": "三井物産"
     },
     "8035.T": {
-      "usd": 8783.0,
-      "jpy_unit": 8783.0,
+      "usd": 8335.0,
+      "jpy_unit": 8335.0,
       "unit": "株",
       "currency": "JPY",
       "name": "東エレク"
     },
     "8058.T": {
-      "usd": 5286.0,
-      "jpy_unit": 5286.0,
+      "usd": 5340.0,
+      "jpy_unit": 5340.0,
       "unit": "株",
       "currency": "JPY",
       "name": "三菱商事"
     },
     "8306.T": {
-      "usd": 3257.0,
-      "jpy_unit": 3257.0,
+      "usd": 3228.0,
+      "jpy_unit": 3228.0,
       "unit": "株",
       "currency": "JPY",
       "name": "三菱UFJ"
     },
     "8308.T": {
-      "usd": 2098.0,
-      "jpy_unit": 2098.0,
+      "usd": 2069.0,
+      "jpy_unit": 2069.0,
       "unit": "株",
       "currency": "JPY",
       "name": "りそなHD"
     },
     "8316.T": {
-      "usd": 3111.0,
-      "jpy_unit": 3111.0,
+      "usd": 3074.0,
+      "jpy_unit": 3074.0,
       "unit": "株",
       "currency": "JPY",
       "name": "三井住友FG"
     },
     "8354.T": {
-      "usd": 6456.0,
-      "jpy_unit": 6456.0,
+      "usd": 6403.0,
+      "jpy_unit": 6403.0,
       "unit": "株",
       "currency": "JPY",
       "name": "ふくおかFG"
     },
     "8411.T": {
-      "usd": 7951.0,
-      "jpy_unit": 7951.0,
+      "usd": 7755.0,
+      "jpy_unit": 7755.0,
       "unit": "株",
       "currency": "JPY",
       "name": "みずほFG"
     },
     "9432.T": {
-      "usd": 173.4,
-      "jpy_unit": 173.4,
+      "usd": 173.2,
+      "jpy_unit": 173.2,
       "unit": "株",
       "currency": "JPY",
       "name": "NTT"
     },
     "9983.T": {
-      "usd": 78300.0,
-      "jpy_unit": 78300.0,
+      "usd": 79500.0,
+      "jpy_unit": 79500.0,
       "unit": "株",
       "currency": "JPY",
       "name": "ファストリ"
     },
     "9984.T": {
-      "usd": 3362.0,
-      "jpy_unit": 3362.0,
+      "usd": 3127.0,
+      "jpy_unit": 3127.0,
       "unit": "株",
       "currency": "JPY",
       "name": "SBG"
     }
   },
   "strategies": {
-    "v3_grand_master": {
-      "name": "★Crossandra V3.0 グランドマスター (4軸装甲+MOT)",
+    "stockml_v3_all": {
+      "name": "✨[新V3.0] 統合マスター (R-04×CTA循環統合)",
       "alloc": {
-        "SPY": 0.2251,
-        "IWM": 0.1842,
-        "EWJ": 0.0867,
-        "IEF": 0.0851,
-        "TLT": 0.0802,
-        "SHY": 0.0049,
-        "USD/JPY": 0.6803,
+        "SPY": 0.0822,
+        "TLT": 0.1816,
+        "IEF": 0.1982,
+        "SHY": 0.0301,
+        "9983.T": 0.0268,
+        "3382.T": 0.0218,
+        "6501.T": 0.0207,
+        "4502.T": 0.0169,
+        "7203.T": 0.0167,
+        "8058.T": 0.0167,
+        "8001.T": 0.0152,
+        "9432.T": 0.0149,
+        "3692.T": 0.013,
+        "4493.T": 0.0097,
+        "6098.T": 0.0091,
+        "6758.T": 0.0081,
+        "7974.T": 0.0077,
+        "4704.T": 0.0063,
+        "4568.T": 0.0047,
+        "4180.T": 0.0045,
+        "4478.T": 0.0045,
+        "6367.T": 0.004,
+        "2326.T": 0.0029,
+        "4258.T": 0.0029,
+        "8306.T": 0.0024,
+        "EWH": 0.0099,
+        "XLU": 0.0093,
+        "XLP": 0.0086,
+        "XLV": 0.0049,
+        "DVY": 0.0046,
+        "XLI": 0.004,
+        "XLE": 0.0039,
+        "DBC": 0.0038,
+        "GLD": 0.0031,
+        "IWM": 0.0029,
+        "BRK-B": 0.0022,
+        "XLF": 0.0019,
+        "EFA": 0.0016,
+        "USO": 0.0015
+      },
+      "mode": "V3_NEW",
+      "generation": "NEW"
+    },
+    "stockml_v3_us_r04_cta": {
+      "name": "✨[新V3.0] 米国株 R-04×CTA自動循環 (Stage1勝者)",
+      "alloc": {
+        "SPY": 0.2249,
+        "TLT": 0.2944,
+        "IEF": 0.3126,
+        "SHY": 0.0182
+      },
+      "mode": "V3_NEW",
+      "generation": "NEW"
+    },
+    "stockml_v3_us_r04": {
+      "name": "✨[新V3.0] 米国株 R-04(L=3) 現金退避基準",
+      "alloc": {
+        "SPY": 0.2249
+      },
+      "mode": "V3_NEW",
+      "generation": "NEW"
+    },
+    "stockml_v3_jp5": {
+      "name": "✨[新V3.0] 日本株5本柱 (+SE11/MF8)",
+      "alloc": {
+        "9983.T": 0.0895,
+        "3382.T": 0.0727,
+        "6501.T": 0.069,
+        "4502.T": 0.0563,
+        "7203.T": 0.0558,
+        "8058.T": 0.0556,
+        "8001.T": 0.0506,
+        "9432.T": 0.0497,
+        "3692.T": 0.0435,
+        "4493.T": 0.0323,
+        "6098.T": 0.0303,
+        "6758.T": 0.0269,
+        "7974.T": 0.0258,
+        "4704.T": 0.021,
+        "4568.T": 0.0156,
+        "4180.T": 0.015,
+        "4478.T": 0.015,
+        "6367.T": 0.0134,
+        "2326.T": 0.0097,
+        "4258.T": 0.0097,
+        "8306.T": 0.0081
+      },
+      "mode": "JP_SHORT",
+      "generation": "NEW"
+    },
+    "stockml_v3_cta": {
+      "name": "✨[新V3.0] CTA_NE6_VT12",
+      "alloc": {
+        "TLT": 0.4708,
+        "IEF": 0.5,
+        "SHY": 0.0292
+      },
+      "mode": "V3_NEW",
+      "generation": "NEW"
+    },
+    "stockml_v3_hrp14": {
+      "name": "✨[新V3.0] 14本因果HRP (ネッティング済)",
+      "alloc": {
+        "SHY": 0.0964,
+        "IEF": 0.0688,
+        "EWH": 0.0495,
+        "XLU": 0.0467,
+        "XLP": 0.043,
+        "TLT": 0.0399,
+        "XLV": 0.0245,
+        "DVY": 0.023,
+        "XLI": 0.02,
+        "XLE": 0.0194,
+        "DBC": 0.0189,
+        "SPY": 0.0177,
+        "GLD": 0.0156,
+        "IWM": 0.0145,
+        "BRK-B": 0.0112,
+        "XLF": 0.0096,
+        "EFA": 0.0082,
+        "USO": 0.0076
+      },
+      "mode": "V3_NEW",
+      "generation": "NEW"
+    },
+    "v3_grand_master": {
+      "name": "📦[旧] Crossandra V3.0 グランドマスター (4軸装甲+MOT)",
+      "alloc": {
+        "SPY": 0.2248,
+        "IWM": 0.184,
+        "EWJ": 0.09,
+        "TLT": 0.08,
+        "IEF": 0.085,
+        "SHY": 0.005,
+        "USD/JPY": 0.6785,
         "EUR/USD": -0.1231
       },
-      "mode": "V3"
+      "mode": "V3",
+      "generation": "LEGACY"
     },
     "v3_hrp14_small": {
       "name": "★V3.0 第3エンジン: 厳選14本因果HRP (ETF合算)",
@@ -585,14 +714,14 @@
         "SHY": 0.0802,
         "IEF": 0.0575,
         "EWH": 0.0414,
-        "XLU": 0.0391,
-        "XLP": 0.036,
-        "TLT": 0.0333,
-        "XLV": 0.0205,
+        "XLU": 0.039,
+        "XLP": 0.0359,
+        "TLT": 0.0332,
+        "XLV": 0.0204,
         "DVY": 0.0192,
-        "XLI": 0.0168,
-        "XLE": 0.0162,
-        "DBC": 0.0157,
+        "XLI": 0.0167,
+        "XLE": 0.0161,
+        "DBC": 0.0156,
         "SPY": 0.0148,
         "GLD": 0.013,
         "IWM": 0.0121,
@@ -606,52 +735,48 @@
     "jp_short_term": {
       "name": "★日本株 短期スイング×6大テーマ (翌朝09:00発注票)",
       "alloc": {
-        "9983.T": 0.0934,
+        "9983.T": 0.0872,
         "6501.T": 0.0612,
+        "7203.T": 0.0505,
+        "6098.T": 0.0487,
         "8058.T": 0.0479,
         "3692.T": 0.043,
-        "7203.T": 0.0395,
-        "9432.T": 0.0351,
-        "6098.T": 0.0337,
+        "7974.T": 0.0359,
+        "6367.T": 0.0331,
         "4493.T": 0.033,
-        "6367.T": 0.033,
-        "4502.T": 0.0287,
-        "7974.T": 0.0237,
         "8035.T": 0.0237,
         "4704.T": 0.023,
+        "9432.T": 0.0212,
+        "4502.T": 0.0202,
         "6920.T": 0.0198,
-        "4180.T": 0.014,
-        "4478.T": 0.014,
+        "8001.T": 0.0173,
+        "4180.T": 0.015,
+        "4478.T": 0.015,
         "9984.T": 0.0132,
         "2326.T": 0.013,
         "4258.T": 0.013,
-        "6758.T": 0.0124,
-        "8001.T": 0.0102,
-        "3382.T": 0.009,
-        "4568.T": 0.0082
+        "4568.T": 0.0081
       },
       "mode": "JP_SHORT"
     },
     "jp_short_meta": {
       "name": "🧪[シャドウ] 日本株短期×メタラベリングAI",
       "alloc": {
-        "9983.T": 0.0394,
-        "8058.T": 0.0162,
-        "7203.T": 0.0159,
+        "9983.T": 0.0379,
+        "7203.T": 0.0182,
+        "8058.T": 0.0164,
+        "6098.T": 0.0155,
         "6501.T": 0.0153,
-        "9432.T": 0.0123,
+        "7974.T": 0.0124,
         "3692.T": 0.0107,
-        "6098.T": 0.0106,
-        "4502.T": 0.0102,
-        "7974.T": 0.0099,
-        "6367.T": 0.0089
+        "6367.T": 0.0084
       },
       "mode": "JP_SHORT"
     },
     "v3_fx_full": {
       "name": "★Crossandra V3.0 FXフル (17特徴+Carry+月末+COT)",
       "alloc": {
-        "USD/JPY": 0.7075,
+        "USD/JPY": 0.7057,
         "EUR/USD": -0.0984
       },
       "mode": "V3"
@@ -659,73 +784,73 @@
     "v3_fx_meta": {
       "name": "🧪[シャドウ] FX V3.0×メタラベリングAI",
       "alloc": {
-        "USD/JPY": 0.4438,
-        "EUR/USD": -0.0617
+        "USD/JPY": 0.4233,
+        "EUR/USD": -0.059
       },
       "mode": "V3"
     },
     "v2_hrp": {
       "name": "Crossandra V2 (HRP 守備)",
       "alloc": {
-        "GLD": 0.1433,
-        "SPY": 0.1241,
+        "GLD": 0.1434,
+        "SPY": 0.1242,
         "BTC": 0.0,
         "ETH": 0.0,
-        "USD/JPY": 1.3493,
-        "EUR/USD": -0.1507
+        "USD/JPY": 1.3489,
+        "EUR/USD": -0.1511
       },
       "alloc_prev": {
-        "GLD": 0.1435,
-        "SPY": 0.1244,
+        "GLD": 0.1431,
+        "SPY": 0.124,
         "BTC": 0.0,
         "ETH": 0.0,
         "USD/JPY": 1.3319,
         "EUR/USD": -0.1681
       },
       "risk_weights": {
-        "FX": 0.5324,
-        "GLD": 0.1627,
-        "SPY": 0.1714,
-        "CRYPTO": 0.1334
+        "FX": 0.5341,
+        "GLD": 0.1622,
+        "SPY": 0.1708,
+        "CRYPTO": 0.133
       },
-      "port_lev": 3.03,
+      "port_lev": 3.04,
       "mode": "V2"
     },
     "v2_hrp_3a": {
       "name": "Crossandra V2 (3資産 BTC無)",
       "alloc": {
-        "GLD": 0.1661,
-        "SPY": 0.1104,
+        "GLD": 0.1663,
+        "SPY": 0.1105,
         "BTC": 0.0,
         "ETH": 0.0,
-        "USD/JPY": 1.3493,
-        "EUR/USD": -0.1507
+        "USD/JPY": 1.3489,
+        "EUR/USD": -0.1511
       },
       "alloc_prev": {
-        "GLD": 0.166,
-        "SPY": 0.1104,
+        "GLD": 0.1654,
+        "SPY": 0.11,
         "BTC": 0.0,
         "ETH": 0.0,
         "USD/JPY": 1.3319,
         "EUR/USD": -0.1681
       },
       "risk_weights": {
-        "FX": 0.6488,
-        "GLD": 0.1942,
-        "SPY": 0.157
+        "FX": 0.6504,
+        "GLD": 0.1933,
+        "SPY": 0.1563
       },
-      "port_lev": 2.94,
+      "port_lev": 2.96,
       "mode": "V2"
     },
     "v2_simple": {
       "name": "Crossandra V2 (SIMPLE 攻め)",
       "alloc": {
-        "GLD": 0.1912,
-        "SPY": 0.1572,
+        "GLD": 0.1914,
+        "SPY": 0.1573,
         "BTC": 0.0,
         "ETH": 0.0,
-        "USD/JPY": 1.2596,
-        "EUR/USD": -0.2404
+        "USD/JPY": 1.2591,
+        "EUR/USD": -0.2409
       },
       "alloc_prev": {
         "GLD": 0.191,
@@ -783,11 +908,11 @@
   },
   "v3": {
     "armors": {
-      "credit_z": -1.14,
-      "w_cred": 0.839,
-      "vix_ratio": 0.977,
+      "credit_z": -1.43,
+      "w_cred": 0.767,
+      "vix_ratio": 0.972,
       "w_vix": 1.0,
-      "w_armor_2axis": 0.839,
+      "w_armor_2axis": 0.767,
       "spd_z": -0.185,
       "w_spd": 1.0,
       "koop_osc": 0.921,
@@ -799,52 +924,52 @@
       "w_nfci": 0.968,
       "w_us_3phys": 0.664,
       "w_us_final": 0.74,
-      "er_n225": 0.025,
-      "w_er_n225": 0.679,
-      "mot_collapse": 0.844,
-      "w_mot": 0.851,
+      "er_n225": 0.047,
+      "w_er_n225": 0.706,
+      "mot_collapse": 0.845,
+      "w_mot": 0.85,
       "tv18_mult": 0.91
     },
     "cta_vt12": {
       "mom60": {
-        "GLD": -8.62,
-        "SLV": -26.1,
-        "DBC": -9.14,
-        "TLT": 4.73,
-        "IEF": 4.86
+        "GLD": -8.66,
+        "SLV": -26.46,
+        "DBC": -9.04,
+        "TLT": 5.2,
+        "IEF": 5.11
       },
-      "fx_mom60_pct": 3.98,
+      "fx_mom60_pct": 4.1,
       "weights": {
+        "TLT": 0.4708,
         "IEF": 0.5,
-        "TLT": 0.471,
-        "SHY": 0.029
+        "SHY": 0.0292
       }
     },
     "hrp14": {
       "sleeve_weights": {
-        "E9_G10_Carry": 0.3917,
-        "G5_Gold_Silver_RV": 0.0628,
+        "E9_G10_Carry": 0.3918,
+        "G5_Gold_Silver_RV": 0.0629,
         "H10_Seasonality_Hedged": 0.0612,
         "F3_GEM_DualMom": 0.0605,
-        "H7_Quality_BRK_Hedged": 0.057,
-        "H2_Hedged_AntiCorr": 0.0546,
-        "F9_Asia_EM_Mom": 0.0539,
-        "F4_Commod_Trend": 0.0509,
-        "F10_SPD_Swap": 0.0434,
-        "G8_Cyclical_Barometer": 0.0376,
+        "H7_Quality_BRK_Hedged": 0.0569,
+        "H2_Hedged_AntiCorr": 0.0545,
+        "F9_Asia_EM_Mom": 0.054,
+        "F4_Commod_Trend": 0.051,
+        "F10_SPD_Swap": 0.0435,
+        "G8_Cyclical_Barometer": 0.0375,
         "G10_Downside_Income": 0.0374,
         "F5_Def3_MA200": 0.0322,
         "G7_Sector_AntiCorr": 0.0285,
-        "F8_REIT_DualMom": 0.0282
+        "F8_REIT_DualMom": 0.0283
       },
       "net_alloc": {
-        "SHY": 0.0942,
+        "SHY": 0.0943,
         "IEF": 0.0676,
         "EWH": 0.0487,
         "XLU": 0.0459,
-        "XLP": 0.0423,
+        "XLP": 0.0422,
         "TLT": 0.0391,
-        "XLV": 0.0241,
+        "XLV": 0.024,
         "DVY": 0.0226,
         "XLI": 0.0197,
         "XLE": 0.019,
@@ -857,22 +982,22 @@
         "EFA": 0.008,
         "USO": 0.0074
       },
-      "usd_hedge_frac": 0.1461,
+      "usd_hedge_frac": 0.1459,
       "vol20_pct": 5.11
     },
     "fx_v3_rules": {
       "g10_carry_sig": 0.0,
       "eom_in_window": false,
-      "spy_ewj_mtd_pct": -0.91,
+      "spy_ewj_mtd_pct": -0.54,
       "eom_sig": 0.0,
       "cot_z": 1.35,
       "cot_sig": 0.0,
       "cot_status": "平常 (Z=+1.35)"
     },
     "fx_v3_positions": {
-      "v21_jpy": 0.778,
-      "v3_simple_jpy": 0.505,
-      "v3_full_jpy": 0.544,
+      "v21_jpy": 0.775,
+      "v3_simple_jpy": 0.504,
+      "v3_full_jpy": 0.543,
       "v21_eur": -0.492
     },
     "governance": {
@@ -885,147 +1010,493 @@
       "conservative_dd": "-35%〜-46%"
     }
   },
+  "stockml_v3": {
+    "version": "V3.0_2026-12-08",
+    "timestamp_jst": "2026-12-09 00:52:07 JST",
+    "us_data_date": "2026-12-08",
+    "jp_data_date": "2026-12-08",
+    "usdjpy": 160.731,
+    "n225_close": 59623.4,
+    "r04_state": {
+      "p_crisis_3d": 0.9931,
+      "w_r04_us": 0.3748,
+      "w_r04_jp_mild": 0.7114
+    },
+    "us_orders": [
+      {
+        "ticker": "SPY",
+        "weight": 0.2249,
+        "target_jpy": 787080
+      },
+      {
+        "ticker": "QQQ",
+        "weight": 0.1499,
+        "target_jpy": 524720
+      },
+      {
+        "ticker": "JPY_CASH",
+        "weight": 0.6252,
+        "target_jpy": 2188200
+      }
+    ],
+    "us_r04_cta_orders": [
+      {
+        "ticker": "SPY",
+        "weight": 0.2249,
+        "target_jpy": 787150
+      },
+      {
+        "ticker": "QQQ",
+        "weight": 0.1499,
+        "target_jpy": 524650
+      },
+      {
+        "ticker": "TLT",
+        "weight": 0.2944,
+        "target_jpy": 1030400
+      },
+      {
+        "ticker": "IEF",
+        "weight": 0.3126,
+        "target_jpy": 1094100
+      },
+      {
+        "ticker": "SHY",
+        "weight": 0.0182,
+        "target_jpy": 63700
+      }
+    ],
+    "cta_orders": [
+      {
+        "ticker": "TLT",
+        "weight": 0.4708,
+        "target_jpy": 706275
+      },
+      {
+        "ticker": "IEF",
+        "weight": 0.5,
+        "target_jpy": 750000
+      },
+      {
+        "ticker": "SHY",
+        "weight": 0.0292,
+        "target_jpy": 43725
+      }
+    ],
+    "exec_signals": {
+      "qqq_ret1d_pct": 0.32,
+      "spy_mom60_pct": -4.56,
+      "us_hot_night": false,
+      "us_downtrend_60d": true
+    },
+    "hrp14_orders": [
+      {
+        "ticker": "JPY_CASH",
+        "weight": 0.4629,
+        "target_jpy": 925873
+      },
+      {
+        "ticker": "SHY",
+        "weight": 0.0964,
+        "target_jpy": 192776
+      },
+      {
+        "ticker": "IEF",
+        "weight": 0.0688,
+        "target_jpy": 137628
+      },
+      {
+        "ticker": "EWH",
+        "weight": 0.0495,
+        "target_jpy": 99033
+      },
+      {
+        "ticker": "XLU",
+        "weight": 0.0467,
+        "target_jpy": 93398
+      },
+      {
+        "ticker": "XLP",
+        "weight": 0.043,
+        "target_jpy": 85919
+      },
+      {
+        "ticker": "TLT",
+        "weight": 0.0399,
+        "target_jpy": 79776
+      },
+      {
+        "ticker": "XLV",
+        "weight": 0.0245,
+        "target_jpy": 48928
+      },
+      {
+        "ticker": "DVY",
+        "weight": 0.023,
+        "target_jpy": 45924
+      },
+      {
+        "ticker": "XLI",
+        "weight": 0.02,
+        "target_jpy": 40061
+      },
+      {
+        "ticker": "XLE",
+        "weight": 0.0194,
+        "target_jpy": 38828
+      },
+      {
+        "ticker": "DBC",
+        "weight": 0.0189,
+        "target_jpy": 37786
+      },
+      {
+        "ticker": "SPY",
+        "weight": 0.0177,
+        "target_jpy": 35492
+      },
+      {
+        "ticker": "GLD",
+        "weight": 0.0156,
+        "target_jpy": 31157
+      },
+      {
+        "ticker": "IWM",
+        "weight": 0.0145,
+        "target_jpy": 28969
+      },
+      {
+        "ticker": "BRK-B",
+        "weight": 0.0112,
+        "target_jpy": 22471
+      },
+      {
+        "ticker": "XLF",
+        "weight": 0.0096,
+        "target_jpy": 19272
+      },
+      {
+        "ticker": "EFA",
+        "weight": 0.0082,
+        "target_jpy": 16309
+      },
+      {
+        "ticker": "USO",
+        "weight": 0.0076,
+        "target_jpy": 15196
+      }
+    ],
+    "hrp14_usd_hedge_frac": 0.1483,
+    "jp_orders": [
+      {
+        "ticker": "9983.T",
+        "last_price": 79500.0,
+        "weight": 0.0895,
+        "target_jpy": 268588,
+        "shares_100": 0
+      },
+      {
+        "ticker": "3382.T",
+        "last_price": 2223.5,
+        "weight": 0.0727,
+        "target_jpy": 218239,
+        "shares_100": 0
+      },
+      {
+        "ticker": "6501.T",
+        "last_price": 5655.0,
+        "weight": 0.069,
+        "target_jpy": 207148,
+        "shares_100": 0
+      },
+      {
+        "ticker": "4502.T",
+        "last_price": 7384.0,
+        "weight": 0.0563,
+        "target_jpy": 168899,
+        "shares_100": 0
+      },
+      {
+        "ticker": "7203.T",
+        "last_price": 3484.0,
+        "weight": 0.0558,
+        "target_jpy": 167382,
+        "shares_100": 0
+      },
+      {
+        "ticker": "8058.T",
+        "last_price": 5340.0,
+        "weight": 0.0556,
+        "target_jpy": 166947,
+        "shares_100": 0
+      },
+      {
+        "ticker": "8001.T",
+        "last_price": 2328.0,
+        "weight": 0.0506,
+        "target_jpy": 151683,
+        "shares_100": 0
+      },
+      {
+        "ticker": "9432.T",
+        "last_price": 173.2,
+        "weight": 0.0497,
+        "target_jpy": 148992,
+        "shares_100": 800
+      },
+      {
+        "ticker": "3692.T",
+        "last_price": 7420.0,
+        "weight": 0.0435,
+        "target_jpy": 130500,
+        "shares_100": 0
+      },
+      {
+        "ticker": "4493.T",
+        "last_price": 2037.0,
+        "weight": 0.0323,
+        "target_jpy": 96750,
+        "shares_100": 0
+      },
+      {
+        "ticker": "6098.T",
+        "last_price": 16720.0,
+        "weight": 0.0303,
+        "target_jpy": 90917,
+        "shares_100": 0
+      },
+      {
+        "ticker": "6758.T",
+        "last_price": 4237.0,
+        "weight": 0.0269,
+        "target_jpy": 80674,
+        "shares_100": 0
+      },
+      {
+        "ticker": "7974.T",
+        "last_price": 8489.0,
+        "weight": 0.0258,
+        "target_jpy": 77250,
+        "shares_100": 0
+      },
+      {
+        "ticker": "4704.T",
+        "last_price": 8737.0,
+        "weight": 0.021,
+        "target_jpy": 63000,
+        "shares_100": 0
+      },
+      {
+        "ticker": "4568.T",
+        "last_price": 3007.0,
+        "weight": 0.0156,
+        "target_jpy": 46925,
+        "shares_100": 0
+      },
+      {
+        "ticker": "4180.T",
+        "last_price": 1389.0,
+        "weight": 0.015,
+        "target_jpy": 45000,
+        "shares_100": 0
+      },
+      {
+        "ticker": "4478.T",
+        "last_price": 2997.0,
+        "weight": 0.015,
+        "target_jpy": 45000,
+        "shares_100": 0
+      },
+      {
+        "ticker": "6367.T",
+        "last_price": 24130.0,
+        "weight": 0.0134,
+        "target_jpy": 40145,
+        "shares_100": 0
+      },
+      {
+        "ticker": "2326.T",
+        "last_price": 6800.0,
+        "weight": 0.0097,
+        "target_jpy": 29250,
+        "shares_100": 0
+      },
+      {
+        "ticker": "4258.T",
+        "last_price": 7400.0,
+        "weight": 0.0097,
+        "target_jpy": 29250,
+        "shares_100": 0
+      },
+      {
+        "ticker": "8306.T",
+        "last_price": 3228.0,
+        "weight": 0.0081,
+        "target_jpy": 24366,
+        "shares_100": 0
+      }
+    ],
+    "jp_net_weights": {
+      "9983.T": 0.0895,
+      "3382.T": 0.0727,
+      "6501.T": 0.069,
+      "4502.T": 0.0563,
+      "7203.T": 0.0558,
+      "8058.T": 0.0556,
+      "8001.T": 0.0506,
+      "9432.T": 0.0497,
+      "3692.T": 0.0435,
+      "4493.T": 0.0323,
+      "6098.T": 0.0303,
+      "6758.T": 0.0269,
+      "7974.T": 0.0258,
+      "4704.T": 0.021,
+      "4568.T": 0.0156,
+      "4180.T": 0.015,
+      "4478.T": 0.015,
+      "6367.T": 0.0134,
+      "2326.T": 0.0097,
+      "4258.T": 0.0097,
+      "8306.T": 0.0081
+    },
+    "jp_invested_w": 0.85,
+    "jp_cash_w": 0.15,
+    "monitors_2027": {
+      "q06_signals": {
+        "growth": 0,
+        "credit": 0,
+        "yield_curve": 1
+      },
+      "q06_eq_target": 0.533,
+      "sheaf_frustration_lmin": 0.0218,
+      "jp_waterfill_top": {
+        "9432.T": 0.3639,
+        "4502.T": 0.1122,
+        "3382.T": 0.081,
+        "9984.T": 0.0629,
+        "7735.T": 0.0558
+      }
+    }
+  },
   "jp_short": {
     "data_date": "2026-12-08",
-    "n225_close": 60012.3,
+    "n225_close": 59623.4,
     "n225_above_ma100": false,
-    "n225_hurst_vr": 0.381,
+    "n225_hurst_vr": 0.38,
     "n225_vol20_pct": 34.3,
     "invested_pct": 74.3,
     "cash_pct": 25.7,
     "net_weights": {
-      "9983.T": 0.0934,
+      "9983.T": 0.0872,
       "6501.T": 0.0612,
+      "7203.T": 0.0505,
+      "6098.T": 0.0487,
       "8058.T": 0.0479,
       "3692.T": 0.043,
-      "7203.T": 0.0395,
-      "9432.T": 0.0351,
-      "6098.T": 0.0337,
+      "7974.T": 0.0359,
+      "6367.T": 0.0331,
       "4493.T": 0.033,
-      "6367.T": 0.033,
-      "4502.T": 0.0287,
-      "7974.T": 0.0237,
       "8035.T": 0.0237,
       "4704.T": 0.023,
+      "9432.T": 0.0212,
+      "4502.T": 0.0202,
       "6920.T": 0.0198,
-      "4180.T": 0.014,
-      "4478.T": 0.014,
+      "8001.T": 0.0173,
+      "4180.T": 0.015,
+      "4478.T": 0.015,
       "9984.T": 0.0132,
       "2326.T": 0.013,
       "4258.T": 0.013,
-      "6758.T": 0.0124,
-      "8001.T": 0.0102,
-      "3382.T": 0.009,
-      "4568.T": 0.0082
+      "4568.T": 0.0081
     },
     "orders": [
       {
         "ticker": "9983.T",
         "code": "9983",
         "name": "ファストリ",
-        "price_jpy": 78300.0,
-        "weight": 0.0934,
-        "prev_weight": 0.1395,
-        "diff_weight": -0.0461,
-        "action": "SELL"
+        "price_jpy": 79500.0,
+        "weight": 0.0872,
+        "prev_weight": 0.0934,
+        "diff_weight": -0.0062,
+        "action": "据置"
       },
       {
         "ticker": "6501.T",
         "code": "6501",
         "name": "日立",
-        "price_jpy": 5559.0,
+        "price_jpy": 5655.0,
         "weight": 0.0612,
-        "prev_weight": 0.1024,
-        "diff_weight": -0.0412,
-        "action": "SELL"
-      },
-      {
-        "ticker": "8058.T",
-        "code": "8058",
-        "name": "三菱商事",
-        "price_jpy": 5286.0,
-        "weight": 0.0479,
-        "prev_weight": 0.0517,
-        "diff_weight": -0.0038,
-        "action": "据置"
-      },
-      {
-        "ticker": "3692.T",
-        "code": "3692",
-        "name": "FFRI",
-        "price_jpy": 7360.0,
-        "weight": 0.043,
-        "prev_weight": 0.042,
-        "diff_weight": 0.001,
+        "prev_weight": 0.0612,
+        "diff_weight": 0.0,
         "action": "据置"
       },
       {
         "ticker": "7203.T",
         "code": "7203",
         "name": "トヨタ",
-        "price_jpy": 3419.0,
-        "weight": 0.0395,
-        "prev_weight": 0.0296,
-        "diff_weight": 0.0099,
+        "price_jpy": 3484.0,
+        "weight": 0.0505,
+        "prev_weight": 0.0395,
+        "diff_weight": 0.011,
         "action": "据置"
-      },
-      {
-        "ticker": "9432.T",
-        "code": "9432",
-        "name": "NTT",
-        "price_jpy": 173.4,
-        "weight": 0.0351,
-        "prev_weight": 0.0142,
-        "diff_weight": 0.0209,
-        "action": "BUY"
       },
       {
         "ticker": "6098.T",
         "code": "6098",
         "name": "リクルート",
-        "price_jpy": 17360.0,
-        "weight": 0.0337,
+        "price_jpy": 16720.0,
+        "weight": 0.0487,
         "prev_weight": 0.0337,
+        "diff_weight": 0.015,
+        "action": "BUY"
+      },
+      {
+        "ticker": "8058.T",
+        "code": "8058",
+        "name": "三菱商事",
+        "price_jpy": 5340.0,
+        "weight": 0.0479,
+        "prev_weight": 0.0479,
         "diff_weight": 0.0,
         "action": "据置"
       },
       {
-        "ticker": "4493.T",
-        "code": "4493",
-        "name": "CSC",
-        "price_jpy": 2085.0,
-        "weight": 0.033,
-        "prev_weight": 0.032,
-        "diff_weight": 0.001,
-        "action": "据置"
-      },
-      {
-        "ticker": "6367.T",
-        "code": "6367",
-        "name": "ダイキン",
-        "price_jpy": 23830.0,
-        "weight": 0.033,
-        "prev_weight": 0.0348,
-        "diff_weight": -0.0018,
-        "action": "据置"
-      },
-      {
-        "ticker": "4502.T",
-        "code": "4502",
-        "name": "武田薬品",
-        "price_jpy": 7247.0,
-        "weight": 0.0287,
-        "prev_weight": 0.0156,
-        "diff_weight": 0.0131,
+        "ticker": "3692.T",
+        "code": "3692",
+        "name": "FFRI",
+        "price_jpy": 7420.0,
+        "weight": 0.043,
+        "prev_weight": 0.043,
+        "diff_weight": 0.0,
         "action": "据置"
       },
       {
         "ticker": "7974.T",
         "code": "7974",
         "name": "任天堂",
-        "price_jpy": 8401.0,
-        "weight": 0.0237,
+        "price_jpy": 8489.0,
+        "weight": 0.0359,
         "prev_weight": 0.0237,
+        "diff_weight": 0.0122,
+        "action": "据置"
+      },
+      {
+        "ticker": "6367.T",
+        "code": "6367",
+        "name": "ダイキン",
+        "price_jpy": 24130.0,
+        "weight": 0.0331,
+        "prev_weight": 0.033,
+        "diff_weight": 0.0001,
+        "action": "据置"
+      },
+      {
+        "ticker": "4493.T",
+        "code": "4493",
+        "name": "CSC",
+        "price_jpy": 2037.0,
+        "weight": 0.033,
+        "prev_weight": 0.033,
         "diff_weight": 0.0,
         "action": "据置"
       },
@@ -1033,7 +1504,7 @@
         "ticker": "8035.T",
         "code": "8035",
         "name": "東エレク",
-        "price_jpy": 8783.0,
+        "price_jpy": 8335.0,
         "weight": 0.0237,
         "prev_weight": 0.0237,
         "diff_weight": 0.0,
@@ -1043,47 +1514,77 @@
         "ticker": "4704.T",
         "code": "4704",
         "name": "トレンド",
-        "price_jpy": 8526.0,
+        "price_jpy": 8737.0,
         "weight": 0.023,
-        "prev_weight": 0.022,
-        "diff_weight": 0.001,
+        "prev_weight": 0.023,
+        "diff_weight": 0.0,
+        "action": "据置"
+      },
+      {
+        "ticker": "9432.T",
+        "code": "9432",
+        "name": "NTT",
+        "price_jpy": 173.2,
+        "weight": 0.0212,
+        "prev_weight": 0.0351,
+        "diff_weight": -0.0139,
+        "action": "据置"
+      },
+      {
+        "ticker": "4502.T",
+        "code": "4502",
+        "name": "武田薬品",
+        "price_jpy": 7384.0,
+        "weight": 0.0202,
+        "prev_weight": 0.0287,
+        "diff_weight": -0.0085,
         "action": "据置"
       },
       {
         "ticker": "6920.T",
         "code": "6920",
         "name": "レーザーテク",
-        "price_jpy": 38050.0,
+        "price_jpy": 36660.0,
         "weight": 0.0198,
         "prev_weight": 0.0198,
         "diff_weight": 0.0,
         "action": "据置"
       },
       {
+        "ticker": "8001.T",
+        "code": "8001",
+        "name": "伊藤忠",
+        "price_jpy": 2328.0,
+        "weight": 0.0173,
+        "prev_weight": 0.0102,
+        "diff_weight": 0.0071,
+        "action": "据置"
+      },
+      {
         "ticker": "4180.T",
         "code": "4180",
         "name": "Appier",
-        "price_jpy": 1351.0,
-        "weight": 0.014,
-        "prev_weight": 0.015,
-        "diff_weight": -0.001,
+        "price_jpy": 1389.0,
+        "weight": 0.015,
+        "prev_weight": 0.014,
+        "diff_weight": 0.001,
         "action": "据置"
       },
       {
         "ticker": "4478.T",
         "code": "4478",
         "name": "フリー",
-        "price_jpy": 2844.0,
-        "weight": 0.014,
-        "prev_weight": 0.015,
-        "diff_weight": -0.001,
+        "price_jpy": 2997.0,
+        "weight": 0.015,
+        "prev_weight": 0.014,
+        "diff_weight": 0.001,
         "action": "据置"
       },
       {
         "ticker": "9984.T",
         "code": "9984",
         "name": "SBG",
-        "price_jpy": 3362.0,
+        "price_jpy": 3127.0,
         "weight": 0.0132,
         "prev_weight": 0.0132,
         "diff_weight": 0.0,
@@ -1093,75 +1594,43 @@
         "ticker": "2326.T",
         "code": "2326",
         "name": "デジアーツ",
-        "price_jpy": 6790.0,
+        "price_jpy": 6800.0,
         "weight": 0.013,
-        "prev_weight": 0.012,
-        "diff_weight": 0.001,
+        "prev_weight": 0.013,
+        "diff_weight": 0.0,
         "action": "据置"
       },
       {
         "ticker": "4258.T",
         "code": "4258",
         "name": "網屋",
-        "price_jpy": 7850.0,
+        "price_jpy": 7400.0,
         "weight": 0.013,
-        "prev_weight": 0.012,
-        "diff_weight": 0.001,
-        "action": "据置"
-      },
-      {
-        "ticker": "6758.T",
-        "code": "6758",
-        "name": "ソニーG",
-        "price_jpy": 4186.0,
-        "weight": 0.0124,
-        "prev_weight": 0.0095,
-        "diff_weight": 0.0029,
-        "action": "据置"
-      },
-      {
-        "ticker": "8001.T",
-        "code": "8001",
-        "name": "伊藤忠",
-        "price_jpy": 2284.0,
-        "weight": 0.0102,
-        "prev_weight": 0.0,
-        "diff_weight": 0.0102,
-        "action": "据置"
-      },
-      {
-        "ticker": "3382.T",
-        "code": "3382",
-        "name": "セブン&アイ",
-        "price_jpy": 2200.0,
-        "weight": 0.009,
-        "prev_weight": 0.0,
-        "diff_weight": 0.009,
+        "prev_weight": 0.013,
+        "diff_weight": 0.0,
         "action": "据置"
       },
       {
         "ticker": "4568.T",
         "code": "4568",
         "name": "第一三共",
-        "price_jpy": 3021.0,
-        "weight": 0.0082,
-        "prev_weight": 0.0,
-        "diff_weight": 0.0082,
+        "price_jpy": 3007.0,
+        "weight": 0.0081,
+        "prev_weight": 0.0082,
+        "diff_weight": -0.0001,
         "action": "据置"
       }
     ],
     "today_new_entries": {
       "ST25_IBS5d": [
         "7203(トヨタ)",
-        "4502(武田薬品)",
-        "3382(セブン&アイ)",
-        "9432(NTT)"
+        "7974(任天堂)",
+        "6098(リクルート)"
       ],
       "ST12_VolClm3d": [],
       "ST30_Stoch5_5d": [
-        "6758(ソニーG)",
-        "9983(ファストリ)",
-        "8001(伊藤忠)"
+        "8001(伊藤忠)",
+        "6098(リクルート)"
       ],
       "ST34_Mom20d_5d": [
         "6501(日立)",
@@ -1175,98 +1644,98 @@
     "themes": [
       {
         "theme": "CyberSecurity",
-        "rel5_pct": 15.42,
+        "rel5_pct": 14.89,
+        "burst_pct": 0.0,
+        "news_per_day": 14.9,
+        "is_burst": false
+      },
+      {
+        "theme": "AI_DX",
+        "rel5_pct": 7.05,
+        "burst_pct": 0.0,
+        "news_per_day": 8.8,
+        "is_burst": false
+      },
+      {
+        "theme": "Defense",
+        "rel5_pct": 4.31,
+        "burst_pct": 0.0,
+        "news_per_day": 14.7,
+        "is_burst": false
+      },
+      {
+        "theme": "Semicon",
+        "rel5_pct": 0.71,
         "burst_pct": 0.0,
         "news_per_day": 15.5,
         "is_burst": false
       },
       {
-        "theme": "Defense",
-        "rel5_pct": 4.93,
-        "burst_pct": 0.0,
-        "news_per_day": 14.4,
-        "is_burst": false
-      },
-      {
-        "theme": "Semicon",
-        "rel5_pct": 4.16,
-        "burst_pct": 20.0,
-        "news_per_day": 14.6,
-        "is_burst": false
-      },
-      {
-        "theme": "AI_DX",
-        "rel5_pct": 4.04,
-        "burst_pct": 0.0,
-        "news_per_day": 8.6,
-        "is_burst": false
-      },
-      {
         "theme": "DataCenter",
-        "rel5_pct": 0.01,
+        "rel5_pct": -1.02,
         "burst_pct": 0.0,
-        "news_per_day": 16.4,
+        "news_per_day": 15.7,
         "is_burst": false
       },
       {
         "theme": "Banks",
-        "rel5_pct": -1.07,
+        "rel5_pct": -1.75,
         "burst_pct": 0.0,
-        "news_per_day": 7.6,
+        "news_per_day": 6.6,
         "is_burst": false
       }
     ],
     "jp_prices_jpy": {
-      "1942.T": 4983.0,
-      "1951.T": 2546.0,
-      "2326.T": 6790.0,
-      "3382.T": 2200.0,
-      "3692.T": 7360.0,
-      "3697.T": 1226.0,
-      "3993.T": 2954.0,
-      "4063.T": 5783.0,
-      "4180.T": 1351.0,
-      "4258.T": 7850.0,
-      "4478.T": 2844.0,
-      "4493.T": 2085.0,
-      "4502.T": 7247.0,
-      "4568.T": 3021.0,
-      "4704.T": 8526.0,
-      "5801.T": 2076.0,
-      "5802.T": 1492.5,
-      "5803.T": 2427.0,
-      "6098.T": 17360.0,
-      "6146.T": 47660.0,
-      "6273.T": 63210.0,
-      "6367.T": 23830.0,
-      "6501.T": 5559.0,
-      "6503.T": 4954.0,
-      "6526.T": 1737.5,
-      "6532.T": 14875.0,
-      "6758.T": 4186.0,
-      "6857.T": 28035.0,
+      "1942.T": 4966.0,
+      "1951.T": 2583.0,
+      "2326.T": 6800.0,
+      "3382.T": 2223.5,
+      "3692.T": 7420.0,
+      "3697.T": 1275.5,
+      "3993.T": 2904.0,
+      "4063.T": 5707.0,
+      "4180.T": 1389.0,
+      "4258.T": 7400.0,
+      "4478.T": 2997.0,
+      "4493.T": 2037.0,
+      "4502.T": 7384.0,
+      "4568.T": 3007.0,
+      "4704.T": 8737.0,
+      "5801.T": 2004.0,
+      "5802.T": 1452.5,
+      "5803.T": 2343.5,
+      "6098.T": 16720.0,
+      "6146.T": 45170.0,
+      "6273.T": 60510.0,
+      "6367.T": 24130.0,
+      "6501.T": 5655.0,
+      "6503.T": 4943.0,
+      "6526.T": 1732.5,
+      "6532.T": 15035.0,
+      "6758.T": 4237.0,
+      "6857.T": 27780.0,
       "6861.T": 15290.0,
-      "6920.T": 38050.0,
-      "6954.T": 5675.0,
-      "7011.T": 3007.0,
-      "7012.T": 1798.5,
-      "7013.T": 2609.5,
-      "7203.T": 3419.0,
-      "7721.T": 4860.0,
-      "7735.T": 7936.0,
-      "7974.T": 8401.0,
-      "8001.T": 2284.0,
-      "8031.T": 4632.0,
-      "8035.T": 8783.0,
-      "8058.T": 5286.0,
-      "8306.T": 3257.0,
-      "8308.T": 2098.0,
-      "8316.T": 3111.0,
-      "8354.T": 6456.0,
-      "8411.T": 7951.0,
-      "9432.T": 173.4,
-      "9983.T": 78300.0,
-      "9984.T": 3362.0
+      "6920.T": 36660.0,
+      "6954.T": 5510.0,
+      "7011.T": 3020.0,
+      "7012.T": 1746.5,
+      "7013.T": 2555.0,
+      "7203.T": 3484.0,
+      "7721.T": 4800.0,
+      "7735.T": 7555.0,
+      "7974.T": 8489.0,
+      "8001.T": 2328.0,
+      "8031.T": 4704.0,
+      "8035.T": 8335.0,
+      "8058.T": 5340.0,
+      "8306.T": 3228.0,
+      "8308.T": 2069.0,
+      "8316.T": 3074.0,
+      "8354.T": 6403.0,
+      "8411.T": 7755.0,
+      "9432.T": 173.2,
+      "9983.T": 79500.0,
+      "9984.T": 3127.0
     },
     "jp_names": {
       "7203.T": "トヨタ",
@@ -1353,90 +1822,60 @@
         "ticker": "8001.T",
         "code": "8001",
         "name": "伊藤忠",
-        "primary_w": 1.02,
-        "p_meta_pct": 54.7,
-        "scale": 0.48,
-        "meta_w": 0.49,
-        "verdict": "PASS"
-      },
-      {
-        "ticker": "6758.T",
-        "code": "6758",
-        "name": "ソニーG",
-        "primary_w": 1.24,
-        "p_meta_pct": 54.3,
-        "scale": 0.46,
-        "meta_w": 0.58,
-        "verdict": "PASS"
-      },
-      {
-        "ticker": "3382.T",
-        "code": "3382",
-        "name": "セブン&アイ",
-        "primary_w": 0.9,
-        "p_meta_pct": 53.7,
-        "scale": 0.43,
-        "meta_w": 0.39,
+        "primary_w": 1.73,
+        "p_meta_pct": 54.1,
+        "scale": 0.45,
+        "meta_w": 0.78,
         "verdict": "PASS"
       },
       {
         "ticker": "9983.T",
         "code": "9983",
         "name": "ファストリ",
-        "primary_w": 9.34,
-        "p_meta_pct": 53.4,
-        "scale": 0.42,
-        "meta_w": 3.94,
-        "verdict": "PASS"
-      },
-      {
-        "ticker": "7974.T",
-        "code": "7974",
-        "name": "任天堂",
-        "primary_w": 2.37,
-        "p_meta_pct": 53.4,
-        "scale": 0.42,
-        "meta_w": 0.99,
-        "verdict": "PASS"
-      },
-      {
-        "ticker": "7203.T",
-        "code": "7203",
-        "name": "トヨタ",
-        "primary_w": 3.95,
-        "p_meta_pct": 53.0,
-        "scale": 0.4,
-        "meta_w": 1.59,
+        "primary_w": 8.72,
+        "p_meta_pct": 53.7,
+        "scale": 0.43,
+        "meta_w": 3.79,
         "verdict": "PASS"
       },
       {
         "ticker": "4568.T",
         "code": "4568",
         "name": "第一三共",
-        "primary_w": 0.82,
-        "p_meta_pct": 52.5,
-        "scale": 0.37,
+        "primary_w": 0.81,
+        "p_meta_pct": 52.7,
+        "scale": 0.38,
         "meta_w": 0.31,
         "verdict": "PASS"
       },
       {
-        "ticker": "4502.T",
-        "code": "4502",
-        "name": "武田薬品",
-        "primary_w": 2.87,
-        "p_meta_pct": 52.1,
-        "scale": 0.35,
-        "meta_w": 1.02,
+        "ticker": "7203.T",
+        "code": "7203",
+        "name": "トヨタ",
+        "primary_w": 5.05,
+        "p_meta_pct": 52.2,
+        "scale": 0.36,
+        "meta_w": 1.82,
         "verdict": "PASS"
       },
       {
         "ticker": "9432.T",
         "code": "9432",
         "name": "NTT",
-        "primary_w": 3.51,
+        "primary_w": 2.12,
         "p_meta_pct": 52.0,
         "scale": 0.35,
-        "meta_w": 1.23,
+        "meta_w": 0.75,
+        "verdict": "PASS"
+      },
+      {
+        "ticker": "7974.T",
+        "code": "7974",
+        "name": "任天堂",
+        "primary_w": 3.59,
+        "p_meta_pct": 51.9,
+        "scale": 0.35,
+        "meta_w": 1.24,
         "verdict": "PASS"
       },
       {
@@ -1446,57 +1885,37 @@
         "primary_w": 4.79,
         "p_meta_pct": 51.8,
         "scale": 0.34,
-        "meta_w": 1.62,
+        "meta_w": 1.64,
         "verdict": "PASS"
       },
       {
         "ticker": "6098.T",
         "code": "6098",
         "name": "リクルート",
-        "primary_w": 3.37,
-        "p_meta_pct": 51.3,
-        "scale": 0.31,
-        "meta_w": 1.06,
+        "primary_w": 4.87,
+        "p_meta_pct": 51.4,
+        "scale": 0.32,
+        "meta_w": 1.55,
+        "verdict": "PASS"
+      },
+      {
+        "ticker": "4502.T",
+        "code": "4502",
+        "name": "武田薬品",
+        "primary_w": 2.02,
+        "p_meta_pct": 50.8,
+        "scale": 0.29,
+        "meta_w": 0.59,
         "verdict": "PASS"
       },
       {
         "ticker": "4478.T",
         "code": "4478",
         "name": "フリー",
-        "primary_w": 1.4,
-        "p_meta_pct": 50.8,
-        "scale": 0.29,
-        "meta_w": 0.41,
-        "verdict": "PASS"
-      },
-      {
-        "ticker": "6367.T",
-        "code": "6367",
-        "name": "ダイキン",
-        "primary_w": 3.3,
-        "p_meta_pct": 50.4,
-        "scale": 0.27,
-        "meta_w": 0.89,
-        "verdict": "PASS"
-      },
-      {
-        "ticker": "4180.T",
-        "code": "4180",
-        "name": "Appier",
-        "primary_w": 1.4,
+        "primary_w": 1.5,
         "p_meta_pct": 50.3,
         "scale": 0.26,
-        "meta_w": 0.37,
-        "verdict": "PASS"
-      },
-      {
-        "ticker": "4704.T",
-        "code": "4704",
-        "name": "トレンド",
-        "primary_w": 2.3,
-        "p_meta_pct": 50.2,
-        "scale": 0.26,
-        "meta_w": 0.6,
+        "meta_w": 0.39,
         "verdict": "PASS"
       },
       {
@@ -1504,9 +1923,39 @@
         "code": "2326",
         "name": "デジアーツ",
         "primary_w": 1.3,
+        "p_meta_pct": 50.3,
+        "scale": 0.27,
+        "meta_w": 0.34,
+        "verdict": "PASS"
+      },
+      {
+        "ticker": "4704.T",
+        "code": "4704",
+        "name": "トレンド",
+        "primary_w": 2.3,
         "p_meta_pct": 50.1,
-        "scale": 0.26,
-        "meta_w": 0.33,
+        "scale": 0.25,
+        "meta_w": 0.59,
+        "verdict": "PASS"
+      },
+      {
+        "ticker": "6367.T",
+        "code": "6367",
+        "name": "ダイキン",
+        "primary_w": 3.31,
+        "p_meta_pct": 50.0,
+        "scale": 0.25,
+        "meta_w": 0.84,
+        "verdict": "PASS"
+      },
+      {
+        "ticker": "4180.T",
+        "code": "4180",
+        "name": "Appier",
+        "primary_w": 1.5,
+        "p_meta_pct": 49.7,
+        "scale": 0.25,
+        "meta_w": 0.38,
         "verdict": "PASS"
       },
       {
@@ -1514,7 +1963,7 @@
         "code": "6501",
         "name": "日立",
         "primary_w": 6.12,
-        "p_meta_pct": 48.8,
+        "p_meta_pct": 48.5,
         "scale": 0.25,
         "meta_w": 1.53,
         "verdict": "PASS"
@@ -1530,31 +1979,31 @@
         "verdict": "PASS"
       },
       {
-        "ticker": "4493.T",
-        "code": "4493",
-        "name": "CSC",
-        "primary_w": 3.3,
-        "p_meta_pct": 47.5,
-        "scale": 0.0,
-        "meta_w": 0.0,
-        "verdict": "SKIP"
-      },
-      {
         "ticker": "8035.T",
         "code": "8035",
         "name": "東エレク",
         "primary_w": 2.37,
-        "p_meta_pct": 47.2,
-        "scale": 0.0,
-        "meta_w": 0.0,
-        "verdict": "SKIP"
+        "p_meta_pct": 48.1,
+        "scale": 0.25,
+        "meta_w": 0.59,
+        "verdict": "PASS"
       },
       {
         "ticker": "6920.T",
         "code": "6920",
         "name": "レーザーテク",
         "primary_w": 1.98,
-        "p_meta_pct": 47.0,
+        "p_meta_pct": 47.9,
+        "scale": 0.0,
+        "meta_w": 0.0,
+        "verdict": "SKIP"
+      },
+      {
+        "ticker": "4493.T",
+        "code": "4493",
+        "name": "CSC",
+        "primary_w": 3.3,
+        "p_meta_pct": 47.8,
         "scale": 0.0,
         "meta_w": 0.0,
         "verdict": "SKIP"
@@ -1564,7 +2013,7 @@
         "code": "4258",
         "name": "網屋",
         "primary_w": 1.3,
-        "p_meta_pct": 46.1,
+        "p_meta_pct": 46.6,
         "scale": 0.0,
         "meta_w": 0.0,
         "verdict": "SKIP"
@@ -1574,28 +2023,28 @@
         "code": "9984",
         "name": "SBG",
         "primary_w": 1.32,
-        "p_meta_pct": 44.7,
+        "p_meta_pct": 45.7,
         "scale": 0.0,
         "meta_w": 0.0,
         "verdict": "SKIP"
       }
     ],
     "fx_decision": {
-      "p_meta_pct": 57.5,
-      "scale": 0.63,
+      "p_meta_pct": 57.0,
+      "scale": 0.6,
       "verdict": "PASS",
-      "primary_jpy": 0.708,
-      "meta_jpy": 0.444
+      "primary_jpy": 0.706,
+      "meta_jpy": 0.423
     }
   },
   "tdnet": {
     "scan_date": "2026-12-08",
-    "scanned_total": 149,
-    "hits_count": 13,
-    "new_hits_count": 13,
+    "scanned_total": 174,
+    "hits_count": 15,
+    "new_hits_count": 2,
     "hits": [
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
         "time": "15:30",
         "code": "1436",
@@ -1609,7 +2058,7 @@
         "doc_key": "20261208_15:30_1436_業績予想の修正（上方修正）に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
         "time": "16:30",
         "code": "4488",
@@ -1623,7 +2072,7 @@
         "doc_key": "20261208_16:30_4488_自己株式の取得及び自己株式立会外買付取引（ToSTNeT-3"
       },
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
         "time": "16:20",
         "code": "2438",
@@ -1637,7 +2086,7 @@
         "doc_key": "20261208_16:20_2438_自己株式の取得及び自己株式立会外買付取引（ToSTNeT-3"
       },
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
         "time": "16:00",
         "code": "8103",
@@ -1651,7 +2100,7 @@
         "doc_key": "20261208_16:00_8103_自己株式取得及び自己株式消却に係る事項の決定に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
         "time": "16:00",
         "code": "9658",
@@ -1665,7 +2114,7 @@
         "doc_key": "20261208_16:00_9658_自己株式取得に係る事項の決定に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
         "time": "17:00",
         "code": "6989",
@@ -1679,7 +2128,7 @@
         "doc_key": "20261208_17:00_6989_（訂正）「株式会社BCJ-116による当社株式に対する公開買"
       },
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
         "time": "17:00",
         "code": "6989",
@@ -1693,7 +2142,7 @@
         "doc_key": "20261208_17:00_6989_（訂正）公開買付届出書の訂正届出書の提出に伴う「北陸電気工業"
       },
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
         "time": "15:30",
         "code": "7134",
@@ -1707,7 +2156,7 @@
         "doc_key": "20261208_15:30_7134_自己株式の公開買付けの結果及び取得終了に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
         "time": "15:30",
         "code": "7203",
@@ -1721,7 +2170,7 @@
         "doc_key": "20261208_15:30_7203_自己株式の公開買付けの結果に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
         "time": "14:30",
         "code": "2168",
@@ -1735,7 +2184,7 @@
         "doc_key": "20261208_14:30_2168_公開買付けへの応募結果及び特別利益の計上に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
         "time": "13:00",
         "code": "5029",
@@ -1749,7 +2198,21 @@
         "doc_key": "20261208_13:00_5029_ＨＨＨ１合同会社による当社株券等に対する公開買付けの結果並び"
       },
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
+        "date": "20261208",
+        "time": "18:30",
+        "code": "581A",
+        "name": "Ｇ－ＧＯ",
+        "score": 32,
+        "tier": "A-TIER",
+        "tags": "+自社株買い",
+        "pdf_note": "発行済比 2.20%",
+        "title": "自己株式取得に係る事項の決定に関するお知らせ",
+        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208593249.pdf",
+        "doc_key": "20261208_18:30_581A_自己株式取得に係る事項の決定に関するお知らせ"
+      },
+      {
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
         "time": "12:00",
         "code": "2656",
@@ -1763,7 +2226,21 @@
         "doc_key": "20261208_12:00_2656_合弁会社（子会社）の設立を伴う業務提携に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
+        "date": "20261208",
+        "time": "17:15",
+        "code": "7871",
+        "name": "フクビ化学工業",
+        "score": 24,
+        "tier": "B-TIER",
+        "tags": "+増配/配当修正",
+        "pdf_note": "",
+        "title": "（訂正）「剰余金の配当(増配)および期末配当予想の修正に関するお知らせ」の一部訂正に関するお知らせ",
+        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208593138.pdf",
+        "doc_key": "20261208_17:15_7871_（訂正）「剰余金の配当(増配)および期末配当予想の修正に関す"
+      },
+      {
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
         "time": "14:00",
         "code": "9824",
@@ -1779,236 +2256,82 @@
     ],
     "new_hits": [
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
-        "time": "17:00",
-        "code": "6989",
-        "name": "北電工業",
-        "score": 50,
-        "tier": "S-TIER",
-        "tags": "+TOB/MBO",
-        "pdf_note": "",
-        "title": "（訂正）「株式会社BCJ-116による当社株式に対する公開買付けに関する賛同の意見表明及び応募推奨のお知らせ」の一部訂正について",
-        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208593234.pdf",
-        "doc_key": "20261208_17:00_6989_（訂正）「株式会社BCJ-116による当社株式に対する公開買"
-      },
-      {
-        "timestamp_jst": "2026-12-08 17:03:08",
-        "date": "20261208",
-        "time": "17:00",
-        "code": "6989",
-        "name": "北電工業",
-        "score": 50,
-        "tier": "S-TIER",
-        "tags": "+TOB/MBO",
-        "pdf_note": "",
-        "title": "（訂正）公開買付届出書の訂正届出書の提出に伴う「北陸電気工業株式会社の普通株式に対する公開買付けの開始に関するお知らせ」の訂正に関するお知らせ",
-        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208593338.pdf",
-        "doc_key": "20261208_17:00_6989_（訂正）公開買付届出書の訂正届出書の提出に伴う「北陸電気工業"
-      },
-      {
-        "timestamp_jst": "2026-12-08 17:03:08",
-        "date": "20261208",
-        "time": "16:30",
-        "code": "4488",
-        "name": "Ｇ－ＡＩｉｎｓｉｄｅ",
-        "score": 57,
-        "tier": "S-TIER",
+        "time": "18:30",
+        "code": "581A",
+        "name": "Ｇ－ＧＯ",
+        "score": 32,
+        "tier": "A-TIER",
         "tags": "+自社株買い",
-        "pdf_note": "発行済比 8.10%",
-        "title": "自己株式の取得及び自己株式立会外買付取引（ToSTNeT-3）による自己株式の買付けに関するお知らせ",
-        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208593140.pdf",
-        "doc_key": "20261208_16:30_4488_自己株式の取得及び自己株式立会外買付取引（ToSTNeT-3"
-      },
-      {
-        "timestamp_jst": "2026-12-08 17:03:08",
-        "date": "20261208",
-        "time": "16:20",
-        "code": "2438",
-        "name": "Ｇ－アスカネット",
-        "score": 57,
-        "tier": "S-TIER",
-        "tags": "+自社株買い",
-        "pdf_note": "発行済比 5.90%",
-        "title": "自己株式の取得及び自己株式立会外買付取引（ToSTNeT-3） による自己株式の買付に関するお知らせ",
-        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208593368.pdf",
-        "doc_key": "20261208_16:20_2438_自己株式の取得及び自己株式立会外買付取引（ToSTNeT-3"
-      },
-      {
-        "timestamp_jst": "2026-12-08 17:03:08",
-        "date": "20261208",
-        "time": "16:00",
-        "code": "8103",
-        "name": "明和産",
-        "score": 57,
-        "tier": "S-TIER",
-        "tags": "+自社株買い",
-        "pdf_note": "発行済比 12.30%",
-        "title": "自己株式取得及び自己株式消却に係る事項の決定に関するお知らせ",
-        "pdf_url": "https://www.release.tdnet.info/inbs/140120261207592866.pdf",
-        "doc_key": "20261208_16:00_8103_自己株式取得及び自己株式消却に係る事項の決定に関するお知らせ"
-      },
-      {
-        "timestamp_jst": "2026-12-08 17:03:08",
-        "date": "20261208",
-        "time": "16:00",
-        "code": "9658",
-        "name": "ビジ太田昭和",
-        "score": 57,
-        "tier": "S-TIER",
-        "tags": "+自社株買い",
-        "pdf_note": "発行済比 11.11%",
+        "pdf_note": "発行済比 2.20%",
         "title": "自己株式取得に係る事項の決定に関するお知らせ",
-        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208592950.pdf",
-        "doc_key": "20261208_16:00_9658_自己株式取得に係る事項の決定に関するお知らせ"
+        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208593249.pdf",
+        "doc_key": "20261208_18:30_581A_自己株式取得に係る事項の決定に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-08 17:03:08",
+        "timestamp_jst": "2026-12-09 00:52:00",
         "date": "20261208",
-        "time": "15:30",
-        "code": "1436",
-        "name": "Ｇ－グリーンエナジー",
-        "score": 77,
-        "tier": "S-TIER",
-        "tags": "+上方修正, +業績修正(要確認)",
-        "pdf_note": "本文:上方/好調示唆",
-        "title": "業績予想の修正（上方修正）に関するお知らせ",
-        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208592971.pdf",
-        "doc_key": "20261208_15:30_1436_業績予想の修正（上方修正）に関するお知らせ"
-      },
-      {
-        "timestamp_jst": "2026-12-08 17:03:08",
-        "date": "20261208",
-        "time": "15:30",
-        "code": "7134",
-        "name": "アップガレージＧ",
-        "score": 50,
-        "tier": "S-TIER",
-        "tags": "+TOB/MBO",
-        "pdf_note": "",
-        "title": "自己株式の公開買付けの結果及び取得終了に関するお知らせ",
-        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208593135.pdf",
-        "doc_key": "20261208_15:30_7134_自己株式の公開買付けの結果及び取得終了に関するお知らせ"
-      },
-      {
-        "timestamp_jst": "2026-12-08 17:03:08",
-        "date": "20261208",
-        "time": "15:30",
-        "code": "7203",
-        "name": "トヨタ自",
-        "score": 50,
-        "tier": "S-TIER",
-        "tags": "+TOB/MBO",
-        "pdf_note": "",
-        "title": "自己株式の公開買付けの結果に関するお知らせ",
-        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208593182.pdf",
-        "doc_key": "20261208_15:30_7203_自己株式の公開買付けの結果に関するお知らせ"
-      },
-      {
-        "timestamp_jst": "2026-12-08 17:03:08",
-        "date": "20261208",
-        "time": "14:30",
-        "code": "2168",
-        "name": "パソナグループ",
-        "score": 50,
-        "tier": "S-TIER",
-        "tags": "+TOB/MBO",
-        "pdf_note": "",
-        "title": "公開買付けへの応募結果及び特別利益の計上に関するお知らせ",
-        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208593056.pdf",
-        "doc_key": "20261208_14:30_2168_公開買付けへの応募結果及び特別利益の計上に関するお知らせ"
-      },
-      {
-        "timestamp_jst": "2026-12-08 17:03:08",
-        "date": "20261208",
-        "time": "14:00",
-        "code": "9824",
-        "name": "泉州電業",
+        "time": "17:15",
+        "code": "7871",
+        "name": "フクビ化学工業",
         "score": 24,
         "tier": "B-TIER",
         "tags": "+増配/配当修正",
         "pdf_note": "",
-        "title": "剰余金の配当（増配）に関するお知らせ",
-        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208593026.pdf",
-        "doc_key": "20261208_14:00_9824_剰余金の配当（増配）に関するお知らせ"
-      },
-      {
-        "timestamp_jst": "2026-12-08 17:03:08",
-        "date": "20261208",
-        "time": "13:00",
-        "code": "5029",
-        "name": "Ｇ－サークレイス",
-        "score": 50,
-        "tier": "S-TIER",
-        "tags": "+TOB/MBO",
-        "pdf_note": "",
-        "title": "ＨＨＨ１合同会社による当社株券等に対する公開買付けの結果並びに親会社、主要株主、主要株主である筆頭株主及びその他の関係会社の異動に関するお知らせ",
-        "pdf_url": "https://www.release.tdnet.info/inbs/140120261204591832.pdf",
-        "doc_key": "20261208_13:00_5029_ＨＨＨ１合同会社による当社株券等に対する公開買付けの結果並び"
-      },
-      {
-        "timestamp_jst": "2026-12-08 17:03:08",
-        "date": "20261208",
-        "time": "12:00",
-        "code": "2656",
-        "name": "ベクターＨＤ",
-        "score": 28,
-        "tier": "B-TIER",
-        "tags": "+資本/業務提携",
-        "pdf_note": "",
-        "title": "合弁会社（子会社）の設立を伴う業務提携に関するお知らせ",
-        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208593081.pdf",
-        "doc_key": "20261208_12:00_2656_合弁会社（子会社）の設立を伴う業務提携に関するお知らせ"
+        "title": "（訂正）「剰余金の配当(増配)および期末配当予想の修正に関するお知らせ」の一部訂正に関するお知らせ",
+        "pdf_url": "https://www.release.tdnet.info/inbs/140120261208593138.pdf",
+        "doc_key": "20261208_17:15_7871_（訂正）「剰余金の配当(増配)および期末配当予想の修正に関す"
       }
     ]
   },
   "triggers": {
     "GLD": {
-      "ma50": 361.16,
-      "ma150": 382.99,
-      "dist_ma50": 4.27,
-      "dist_ma150": 10.57
+      "ma50": 361.15,
+      "ma150": 382.98,
+      "dist_ma50": 4.41,
+      "dist_ma150": 10.73
     },
     "SPY": {
       "ma50": 751.05,
       "ma150": 751.61,
-      "dist_ma50": 4.15,
-      "dist_ma150": 4.23
+      "dist_ma50": 4.18,
+      "dist_ma150": 4.25
     },
     "QQQ": {
-      "ma200": 687.07,
-      "dist_ma200": 6.66,
+      "ma200": 687.08,
+      "dist_ma200": 6.36,
       "risk_on": false
     },
     "BTC": {
-      "bar_jst": "12/08 13:00 JST",
+      "bar_jst": "12/08 17:00 JST",
       "don": "7d=OFF/14d=OFF",
       "ema_pct": 0.0,
       "sig_pct": 0,
-      "buy_7d": 61500.0,
+      "buy_7d": 61403.0,
       "stop_3_5d": 40833.0,
-      "dist_buy": 29.16,
-      "dist_stop": -14.24
+      "dist_buy": 28.26,
+      "dist_stop": -14.71
     },
     "ETH": {
-      "bar_jst": "12/08 13:00 JST",
+      "bar_jst": "12/08 17:00 JST",
       "don": "7d=OFF/14d=OFF",
       "ema_pct": 0.0,
       "sig_pct": 0,
       "buy_7d": 1726.0,
       "stop_3_5d": 1243.2,
-      "dist_buy": 19.69,
-      "dist_stop": -13.79
+      "dist_buy": 18.34,
+      "dist_stop": -14.77
     },
     "SOL": {
-      "bar_jst": "12/08 13:00 JST",
+      "bar_jst": "12/08 17:00 JST",
       "don": "7d=OFF/14d=OFF",
       "ema_pct": 0.0,
       "sig_pct": 0,
       "buy_7d": 74.25,
-      "stop_3_5d": 52.0,
-      "dist_buy": 24.81,
-      "dist_stop": -12.59
+      "stop_3_5d": 53.02,
+      "dist_buy": 22.99,
+      "dist_stop": -12.17
     }
   },
   "shap": {
@@ -2017,12 +2340,12 @@
         {
           "name": "政策金利差(キャリー)",
           "value": "+2.98%",
-          "impact": 0.211
+          "impact": 0.2116
         },
         {
           "name": "米10年債感応度変化",
           "value": "-0.004",
-          "impact": 0.146
+          "impact": 0.1456
         },
         {
           "name": "72日トレンド直線性R²",
@@ -2037,14 +2360,14 @@
           "impact": -0.1562
         },
         {
+          "name": "24日直線性R²",
+          "value": "0.63",
+          "impact": -0.0839
+        },
+        {
           "name": "米イールドカーブ(10Y-3M)",
           "value": "+0.77%",
           "impact": -0.0747
-        },
-        {
-          "name": "24日直線性R²",
-          "value": "0.62",
-          "impact": -0.0697
         }
       ]
     },
@@ -2053,34 +2376,34 @@
         {
           "name": "72日トレンド傾き",
           "value": "-6.93%",
-          "impact": 0.1498
+          "impact": 0.1469
         },
         {
           "name": "政策金利差(キャリー)",
           "value": "-1.73%",
-          "impact": 0.1128
+          "impact": 0.1136
         },
         {
           "name": "米イールドカーブ(10Y-3M)",
           "value": "+0.77%",
-          "impact": 0.1063
+          "impact": 0.1061
         }
       ],
       "bear": [
         {
           "name": "24日トレンド傾き",
-          "value": "-3.74%",
+          "value": "-3.75%",
           "impact": -0.2063
         },
         {
           "name": "72日トレンド直線性R²",
           "value": "0.93",
-          "impact": -0.1483
+          "impact": -0.1481
         },
         {
           "name": "ベース戦略強度",
           "value": "-0.88",
-          "impact": -0.1298
+          "impact": -0.1312
         }
       ]
     }
@@ -2092,10 +2415,10 @@
       "base_pos": 0.78,
       "final_pos": 0.78,
       "mult": 0.99,
-      "z_mh": 0.6,
-      "p5_pct": 68.4,
-      "p15_pct": 73.2,
-      "p_mh_pct": 70.8,
+      "z_mh": 0.56,
+      "p5_pct": 67.6,
+      "p15_pct": 73.1,
+      "p_mh_pct": 70.4,
       "tail_brake": 1.0,
       "carry_contrib": 0.33,
       "trend_contrib": 0.33
@@ -2106,11 +2429,11 @@
       "base_pos": -0.88,
       "final_pos": -0.49,
       "mult": 0.56,
-      "z_mh": -0.12,
-      "p5_pct": 48.8,
-      "p15_pct": 53.1,
+      "z_mh": -0.11,
+      "p5_pct": 49.0,
+      "p15_pct": 53.0,
       "p_mh_pct": 51.0,
-      "tail_brake": 0.52,
+      "tail_brake": 0.54,
       "carry_contrib": -0.24,
       "trend_contrib": -0.57
     }
@@ -2154,10 +2477,10 @@
     },
     {
       "date": "2026-12-08",
-      "price": 160.51,
+      "price": 160.72,
       "base_pos": 0.78,
-      "p_mh_pct": 70.8,
-      "z_mh": 0.6,
+      "p_mh_pct": 70.4,
+      "z_mh": 0.56,
       "tail_brake": 1.0,
       "final_pos": 0.78
     }
@@ -2177,124 +2500,124 @@
     ],
     "matrix": [
       [
-        1.849e-05,
-        -5.88e-06,
-        2.745e-05,
-        1.941e-05,
-        1.495e-05,
-        2.129e-05,
-        1.88e-05,
-        1.661e-05,
-        2.006e-05,
-        2.142e-05
+        1.848e-05,
+        -5.84e-06,
+        2.744e-05,
+        1.939e-05,
+        1.492e-05,
+        2.127e-05,
+        1.879e-05,
+        1.664e-05,
+        2.005e-05,
+        2.145e-05
       ],
       [
-        -5.88e-06,
-        8.72e-06,
+        -5.84e-06,
+        8.71e-06,
         -7.53e-06,
-        -8.34e-06,
-        -1.746e-05,
-        -1.299e-05,
-        -6.17e-06,
-        3.87e-06,
-        5e-08,
-        4.74e-06
+        -8.31e-06,
+        -1.72e-05,
+        -1.297e-05,
+        -6.12e-06,
+        4.05e-06,
+        3.8e-07,
+        5.15e-06
       ],
       [
-        2.745e-05,
+        2.744e-05,
         -7.53e-06,
         0.00028,
-        0.00010712,
-        0.00037077,
+        0.00010711,
+        0.00037075,
         0.00026473,
         3.332e-05,
-        0.00017634,
-        0.00024214,
-        0.00024022
+        0.00017633,
+        0.00024211,
+        0.00024018
       ],
       [
-        1.941e-05,
-        -8.34e-06,
-        0.00010712,
-        0.00011641,
-        0.00045536,
-        0.00030762,
-        2.012e-05,
+        1.939e-05,
+        -8.31e-06,
+        0.00010711,
+        0.00011639,
+        0.0004553,
+        0.0003076,
+        2.01e-05,
         0.00013178,
-        0.00016529,
-        0.00017188
+        0.00016523,
+        0.00017184
       ],
       [
-        1.495e-05,
-        -1.746e-05,
-        0.00037077,
-        0.00045536,
-        0.00229533,
-        0.00132508,
-        1.433e-05,
-        0.00054015,
-        0.00067985,
-        0.00076088
+        1.492e-05,
+        -1.72e-05,
+        0.00037075,
+        0.0004553,
+        0.00229566,
+        0.00132498,
+        1.431e-05,
+        0.00054074,
+        0.00068046,
+        0.00076196
       ],
       [
-        2.129e-05,
-        -1.299e-05,
+        2.127e-05,
+        -1.297e-05,
         0.00026473,
-        0.00030762,
-        0.00132508,
-        0.00087274,
-        2.275e-05,
-        0.00036166,
-        0.0004543,
-        0.00047176
+        0.0003076,
+        0.00132498,
+        0.00087273,
+        2.273e-05,
+        0.00036161,
+        0.00045417,
+        0.00047161
       ],
       [
-        1.88e-05,
-        -6.17e-06,
+        1.879e-05,
+        -6.12e-06,
         3.332e-05,
-        2.012e-05,
-        1.433e-05,
-        2.275e-05,
-        2.021e-05,
-        1.779e-05,
-        2.235e-05,
-        2.335e-05
+        2.01e-05,
+        1.431e-05,
+        2.273e-05,
+        2.019e-05,
+        1.784e-05,
+        2.236e-05,
+        2.341e-05
       ],
       [
-        1.661e-05,
-        3.87e-06,
-        0.00017634,
+        1.664e-05,
+        4.05e-06,
+        0.00017633,
         0.00013178,
-        0.00054015,
-        0.00036166,
-        1.779e-05,
-        0.00070262,
-        0.00075302,
-        0.00077541
+        0.00054074,
+        0.00036161,
+        1.784e-05,
+        0.00070327,
+        0.00075389,
+        0.00077674
       ],
       [
-        2.006e-05,
-        5e-08,
-        0.00024214,
-        0.00016529,
-        0.00067985,
-        0.0004543,
-        2.235e-05,
-        0.00075302,
-        0.00106656,
-        0.00097876
+        2.005e-05,
+        3.8e-07,
+        0.00024211,
+        0.00016523,
+        0.00068046,
+        0.00045417,
+        2.236e-05,
+        0.00075389,
+        0.00106756,
+        0.00098044
       ],
       [
-        2.142e-05,
-        4.74e-06,
-        0.00024022,
-        0.00017188,
-        0.00076088,
-        0.00047176,
-        2.335e-05,
-        0.00077541,
-        0.00097876,
-        0.0012733
+        2.145e-05,
+        5.15e-06,
+        0.00024018,
+        0.00017184,
+        0.00076196,
+        0.00047161,
+        2.341e-05,
+        0.00077674,
+        0.00098044,
+        0.00127595
       ]
     ]
   },
@@ -2302,102 +2625,102 @@
     "asset_performance": [
       {
         "asset": "USD/JPY",
-        "r1d": -0.14,
-        "r1w": 0.56,
-        "r1m": 1.4,
-        "r3m": 4.52,
-        "r1y": 3.7,
-        "dd1y": -2.05
+        "r1d": -0.01,
+        "r1w": 0.7,
+        "r1m": 1.54,
+        "r3m": 4.66,
+        "r1y": 3.84,
+        "dd1y": -1.92
       },
       {
         "asset": "EUR/USD",
-        "r1d": 0.42,
-        "r1w": -0.14,
-        "r1m": -2.51,
-        "r3m": -6.59,
-        "r1y": -7.51,
-        "dd1y": -9.57
+        "r1d": 0.4,
+        "r1w": -0.17,
+        "r1m": -2.53,
+        "r3m": -6.61,
+        "r1y": -7.53,
+        "dd1y": -9.59
       },
       {
         "asset": "GLD",
-        "r1d": 0.0,
-        "r1w": 4.77,
-        "r1m": -8.73,
-        "r3m": -12.61,
-        "r1y": -13.25,
-        "dd1y": -30.15
+        "r1d": -0.14,
+        "r1w": 4.62,
+        "r1m": -8.87,
+        "r3m": -12.74,
+        "r1y": -13.38,
+        "dd1y": -30.25
       },
       {
         "asset": "SPY",
-        "r1d": 0.0,
-        "r1w": -2.42,
-        "r1m": -4.19,
-        "r3m": -4.61,
-        "r1y": 8.57,
-        "dd1y": -7.44
+        "r1d": -0.03,
+        "r1w": -2.45,
+        "r1m": -4.22,
+        "r3m": -4.63,
+        "r1y": 8.54,
+        "dd1y": -7.46
       },
       {
         "asset": "QQQ",
-        "r1d": 0.0,
-        "r1w": -3.86,
-        "r1m": -5.18,
-        "r3m": -9.01,
-        "r1y": 7.79,
-        "dd1y": -15.2
+        "r1d": 0.28,
+        "r1w": -3.59,
+        "r1m": -4.91,
+        "r3m": -8.75,
+        "r1y": 8.1,
+        "dd1y": -14.96
       },
       {
         "asset": "TQQQ",
-        "r1d": 0.0,
-        "r1w": -11.5,
-        "r1m": -18.34,
-        "r3m": -31.93,
-        "r1y": -4.11,
-        "dd1y": -45.86
+        "r1d": 0.87,
+        "r1w": -10.73,
+        "r1m": -17.63,
+        "r3m": -31.34,
+        "r1y": -3.27,
+        "dd1y": -45.39
       },
       {
         "asset": "UPRO",
-        "r1d": 0.0,
-        "r1w": -7.42,
-        "r1m": -14.19,
-        "r3m": -17.96,
-        "r1y": 8.18,
-        "dd1y": -24.82
+        "r1d": -0.08,
+        "r1w": -7.49,
+        "r1m": -14.26,
+        "r3m": -18.03,
+        "r1y": 8.09,
+        "dd1y": -24.88
       },
       {
         "asset": "SHY",
-        "r1d": 0.0,
-        "r1w": 0.15,
-        "r1m": -0.42,
-        "r3m": 0.4,
-        "r1y": 1.18,
-        "dd1y": -0.51
+        "r1d": 0.02,
+        "r1w": 0.17,
+        "r1m": -0.39,
+        "r3m": 0.43,
+        "r1y": 1.21,
+        "dd1y": -0.49
       },
       {
         "asset": "BTC",
-        "r1d": 0.39,
-        "r1w": -9.91,
-        "r1m": -26.69,
-        "r3m": -44.34,
-        "r1y": -30.27,
-        "dd1y": -45.03
+        "r1d": 0.94,
+        "r1w": -9.42,
+        "r1m": -26.29,
+        "r3m": -44.04,
+        "r1y": -29.89,
+        "dd1y": -44.73
       },
       {
         "asset": "ETH",
-        "r1d": -0.06,
-        "r1w": -10.68,
-        "r1m": -20.98,
-        "r3m": -46.54,
-        "r1y": -31.51,
-        "dd1y": -48.06
+        "r1d": 1.08,
+        "r1w": -9.66,
+        "r1m": -20.07,
+        "r3m": -45.93,
+        "r1y": -30.72,
+        "dd1y": -47.46
       },
       {
         "asset": "SOL",
-        "r1d": 0.57,
-        "r1w": -13.48,
-        "r1m": -20.88,
-        "r3m": -50.72,
-        "r1y": -27.03,
-        "dd1y": -51.3
+        "r1d": 2.06,
+        "r1w": -12.2,
+        "r1m": -19.71,
+        "r3m": -49.99,
+        "r1y": -25.95,
+        "dd1y": -50.58
       }
     ],
     "strategy_perf_1y": {
@@ -2467,78 +2790,78 @@
         "2026-12-03"
       ],
       "v2_hrp": {
-        "ret_1y": 20.02,
+        "ret_1y": 20.4,
         "max_dd": -5.81,
-        "sharpe": 1.58,
+        "sharpe": 1.6,
         "curve": [
           100.62,
           102.13,
-          101.75,
+          101.76,
           103.2,
           105.98,
           105.26,
           106.56,
-          105.97,
+          105.95,
           106.04,
-          106.75,
+          106.74,
           103.95,
           106.01,
-          106.81,
+          106.8,
           107.81,
           107.14,
-          108.79,
-          105.16,
-          105.85,
-          106.0,
-          107.24,
+          108.8,
+          105.17,
+          105.87,
+          106.01,
+          107.25,
           108.66,
-          110.04,
+          110.03,
           110.21,
           109.65,
-          108.49,
-          108.89,
-          110.09,
-          110.9,
+          108.48,
+          108.88,
+          110.08,
+          110.89,
           111.53,
-          112.65,
+          112.64,
           112.62,
           112.2,
-          113.29,
-          113.85,
-          115.04,
+          113.3,
+          113.86,
+          115.05,
           115.19,
-          116.88,
-          115.88,
+          116.89,
+          115.89,
           117.64,
-          116.47,
+          116.48,
           114.51,
           118.16,
-          119.01,
-          121.35,
-          123.3,
+          119.02,
+          121.34,
+          123.29,
           122.45,
-          119.55,
-          116.36,
-          116.76,
-          120.22,
-          118.97,
-          119.64,
-          119.59,
           119.53,
-          119.76,
-          117.63,
+          116.35,
+          116.75,
+          120.21,
+          118.96,
+          119.63,
+          119.58,
+          119.52,
+          119.75,
+          117.62,
           117.65,
           117.34,
           118.33,
-          118.62,
-          117.53,
-          118.07,
-          120.41,
-          120.02
+          118.63,
+          117.54,
+          118.08,
+          120.43,
+          120.4
         ]
       },
       "spy": {
-        "ret_1y": 8.57,
+        "ret_1y": 8.54,
         "max_dd": -11.46,
         "sharpe": 0.62,
         "curve": [
@@ -2605,13 +2928,13 @@
           108.74,
           109.65,
           111.28,
-          108.57
+          108.54
         ]
       },
       "tqqq": {
-        "ret_1y": -4.11,
+        "ret_1y": -3.27,
         "max_dd": -52.56,
-        "sharpe": 0.29,
+        "sharpe": 0.3,
         "curve": [
           104.27,
           112.24,
@@ -2676,13 +2999,13 @@
           100.14,
           99.63,
           109.46,
-          95.89
+          96.73
         ]
       },
       "btc": {
-        "ret_1y": -44.79,
+        "ret_1y": -44.49,
         "max_dd": -53.07,
-        "sharpe": -1.09,
+        "sharpe": -1.07,
         "curve": [
           99.16,
           101.65,
@@ -2747,7 +3070,7 @@
           71.04,
           69.48,
           61.28,
-          55.21
+          55.51
         ]
       }
     },
@@ -2779,14 +3102,14 @@
       {
         "key": "RealizedVol_20",
         "name": "20日実現ボラ",
-        "display": "4.4%",
-        "raw": 0.00276
+        "display": "4.3%",
+        "raw": 0.00272
       },
       {
         "key": "Vol_Ratio_20_60",
         "name": "短期/長期ボラ比",
-        "display": "0.86x",
-        "raw": 0.85626
+        "display": "0.85x",
+        "raw": 0.84611
       },
       {
         "key": "VIX_Z",
@@ -2803,8 +3126,8 @@
       {
         "key": "Spread_Z",
         "name": "金利・DXY比割安/割高",
-        "display": "+0.50σ",
-        "raw": 0.49668
+        "display": "+0.71σ",
+        "raw": 0.71409
       },
       {
         "key": "Beta_TNX_Diff",
@@ -2815,26 +3138,26 @@
       {
         "key": "Slope_24",
         "name": "24日トレンド傾き",
-        "display": "+1.49%",
-        "raw": 0.01487
+        "display": "+1.52%",
+        "raw": 0.0152
       },
       {
         "key": "R2_24",
         "name": "24日直線性R²",
-        "display": "0.62",
-        "raw": 0.6239
+        "display": "0.63",
+        "raw": 0.63369
       },
       {
         "key": "Slope_72",
         "name": "72日トレンド傾き",
-        "display": "+2.49%",
-        "raw": 0.02491
+        "display": "+2.50%",
+        "raw": 0.02502
       },
       {
         "key": "R2_72",
         "name": "72日トレンド直線性R²",
         "display": "0.42",
-        "raw": 0.42315
+        "raw": 0.42479
       },
       {
         "key": "Credit_Z",
@@ -2852,7 +3175,7 @@
         "key": "Base_Pos",
         "name": "ベース戦略強度",
         "display": "+0.78",
-        "raw": 0.78276
+        "raw": 0.7845
       }
     ]
   },
@@ -3039,7 +3362,7 @@
       160.58,
       160.93,
       160.74,
-      160.51
+      160.72
     ],
     "usdjpy_pos": [
       0.447,
@@ -3131,7 +3454,7 @@
       0.562,
       0.609,
       0.688,
-      0.778
+      0.775
     ],
     "btc_dates": [
       "2026-09-10",
@@ -3315,7 +3638,7 @@
       43078.7,
       46428.7,
       47428.1,
-      47614.4
+      47875.0
     ],
     "btc_hh42": [
       82300.0,
@@ -3743,7 +4066,7 @@
       672.16,
       654.41,
       644.16,
-      644.16
+      645.98
     ],
     "qqq_ma200": [
       630.6,
@@ -3865,7 +4188,7 @@
       686.41,
       686.65,
       686.84,
-      687.07
+      687.08
     ]
   },
   "history_tail": [
@@ -3913,15 +4236,15 @@
     },
     {
       "Date": "2026-12-08",
-      "Run_JST": "2026-12-08 17:02",
-      "USDJPY": 160.508,
-      "VIX": 23.26,
-      "USDJPY_Z": 0.601,
+      "Run_JST": "2026-12-09 00:51",
+      "USDJPY": 160.724,
+      "VIX": 22.68,
+      "USDJPY_Z": 0.558,
       "QQQ_Above_MA200": 0,
-      "BTC_USD": 47614.4,
-      "W_USDJPY": 1.3493,
-      "W_GLD": 0.1433,
-      "W_SPY": 0.1241,
+      "BTC_USD": 47875.0,
+      "W_USDJPY": 1.3489,
+      "W_GLD": 0.1434,
+      "W_SPY": 0.1242,
       "W_BTC": 0.0,
       "W_ETH": 0.0
     }
@@ -3995,32 +4318,1959 @@
     "updated_at": "2026-12-01 21:25 JST"
   },
   "paper_bots": {
+    "stockml_v3_all": {
+      "label": "★新V3.0 統合マスター",
+      "generation": "NEW",
+      "tier": "PROD_NEW",
+      "tier_label": "新V3.0本番",
+      "cadence_label": "US(R-04×CTA循環)35%+JP5本柱30%+HRP14 20%+CTA15%",
+      "started_at": "2026-12-08",
+      "last_date": "2026-12-08",
+      "initial_capital": 3000000.0,
+      "equity_ideal_jpy": 3000000.0,
+      "equity_jpy": 2996583.0,
+      "equity_strict_2x_jpy": 2993167.0,
+      "equity_after_tax_jpy": 2996583.0,
+      "est_tax_jpy": 0.0,
+      "cash_jpy": 857660.0,
+      "total_pnl_jpy": -3417.0,
+      "ret_ideal_pct": 0.0,
+      "ret_pct": -0.11,
+      "ret_strict_2x_pct": -0.23,
+      "dd_pct": -0.11,
+      "bench_ret_pct": 0.0,
+      "alpha_vs_spy_pct": -0.11,
+      "realized_pnl_jpy": 0.0,
+      "unrealized_pnl_jpy": -3417.0,
+      "total_cost_jpy": 3417.0,
+      "total_swap_jpy": 0.0,
+      "trades_today": 29,
+      "last_exec_summary": "約定 29件 (初回ポートフォリオ構築)",
+      "governance_status": "NORMAL",
+      "pit_snapshots_count": 2,
+      "positions": [
+        {
+          "asset": "2326.T",
+          "qty": 1.0,
+          "unit": "株",
+          "avg_cost": 6808.024,
+          "cur_price": 6800.0,
+          "value_jpy": 6800.0,
+          "pnl_jpy": -8.0
+        },
+        {
+          "asset": "3382.T",
+          "qty": 29.0,
+          "unit": "株",
+          "avg_cost": 2226.124,
+          "cur_price": 2223.5,
+          "value_jpy": 64482.0,
+          "pnl_jpy": -76.0
+        },
+        {
+          "asset": "3692.T",
+          "qty": 5.0,
+          "unit": "株",
+          "avg_cost": 7428.756,
+          "cur_price": 7420.0,
+          "value_jpy": 37100.0,
+          "pnl_jpy": -44.0
+        },
+        {
+          "asset": "4180.T",
+          "qty": 9.0,
+          "unit": "株",
+          "avg_cost": 1390.639,
+          "cur_price": 1389.0,
+          "value_jpy": 12501.0,
+          "pnl_jpy": -15.0
+        },
+        {
+          "asset": "4258.T",
+          "qty": 1.0,
+          "unit": "株",
+          "avg_cost": 7408.732,
+          "cur_price": 7400.0,
+          "value_jpy": 7400.0,
+          "pnl_jpy": -9.0
+        },
+        {
+          "asset": "4478.T",
+          "qty": 4.0,
+          "unit": "株",
+          "avg_cost": 3000.536,
+          "cur_price": 2997.0,
+          "value_jpy": 11988.0,
+          "pnl_jpy": -14.0
+        },
+        {
+          "asset": "4493.T",
+          "qty": 14.0,
+          "unit": "株",
+          "avg_cost": 2039.404,
+          "cur_price": 2037.0,
+          "value_jpy": 28518.0,
+          "pnl_jpy": -34.0
+        },
+        {
+          "asset": "4502.T",
+          "qty": 6.0,
+          "unit": "株",
+          "avg_cost": 7392.713,
+          "cur_price": 7384.0,
+          "value_jpy": 44304.0,
+          "pnl_jpy": -52.0
+        },
+        {
+          "asset": "4568.T",
+          "qty": 4.0,
+          "unit": "株",
+          "avg_cost": 3010.548,
+          "cur_price": 3007.0,
+          "value_jpy": 12028.0,
+          "pnl_jpy": -14.0
+        },
+        {
+          "asset": "4704.T",
+          "qty": 2.0,
+          "unit": "株",
+          "avg_cost": 8747.31,
+          "cur_price": 8737.0,
+          "value_jpy": 17474.0,
+          "pnl_jpy": -21.0
+        },
+        {
+          "asset": "6098.T",
+          "qty": 1.0,
+          "unit": "株",
+          "avg_cost": 16739.73,
+          "cur_price": 16720.0,
+          "value_jpy": 16720.0,
+          "pnl_jpy": -20.0
+        },
+        {
+          "asset": "6501.T",
+          "qty": 10.0,
+          "unit": "株",
+          "avg_cost": 5661.673,
+          "cur_price": 5655.0,
+          "value_jpy": 56550.0,
+          "pnl_jpy": -67.0
+        },
+        {
+          "asset": "6758.T",
+          "qty": 5.0,
+          "unit": "株",
+          "avg_cost": 4242.0,
+          "cur_price": 4237.0,
+          "value_jpy": 21185.0,
+          "pnl_jpy": -25.0
+        },
+        {
+          "asset": "7203.T",
+          "qty": 14.0,
+          "unit": "株",
+          "avg_cost": 3488.111,
+          "cur_price": 3484.0,
+          "value_jpy": 48776.0,
+          "pnl_jpy": -58.0
+        },
+        {
+          "asset": "7974.T",
+          "qty": 2.0,
+          "unit": "株",
+          "avg_cost": 8499.017,
+          "cur_price": 8489.0,
+          "value_jpy": 16978.0,
+          "pnl_jpy": -20.0
+        },
+        {
+          "asset": "8001.T",
+          "qty": 19.0,
+          "unit": "株",
+          "avg_cost": 2330.747,
+          "cur_price": 2328.0,
+          "value_jpy": 44232.0,
+          "pnl_jpy": -52.0
+        },
+        {
+          "asset": "8058.T",
+          "qty": 9.0,
+          "unit": "株",
+          "avg_cost": 5346.301,
+          "cur_price": 5340.0,
+          "value_jpy": 48060.0,
+          "pnl_jpy": -57.0
+        },
+        {
+          "asset": "8306.T",
+          "qty": 2.0,
+          "unit": "株",
+          "avg_cost": 3231.809,
+          "cur_price": 3228.0,
+          "value_jpy": 6456.0,
+          "pnl_jpy": -8.0
+        },
+        {
+          "asset": "9432.T",
+          "qty": 258.0,
+          "unit": "株",
+          "avg_cost": 173.404,
+          "cur_price": 173.2,
+          "value_jpy": 44686.0,
+          "pnl_jpy": -53.0
+        },
+        {
+          "asset": "9983.T",
+          "qty": 1.0,
+          "unit": "株",
+          "avg_cost": 79593.81,
+          "cur_price": 79500.0,
+          "value_jpy": 79500.0,
+          "pnl_jpy": -94.0
+        },
+        {
+          "asset": "DBC",
+          "qty": 2.0,
+          "unit": "株",
+          "avg_cost": 29.482,
+          "cur_price": 29.43,
+          "value_jpy": 9460.0,
+          "pnl_jpy": -17.0
+        },
+        {
+          "asset": "EWH",
+          "qty": 8.0,
+          "unit": "株",
+          "avg_cost": 22.62,
+          "cur_price": 22.58,
+          "value_jpy": 29033.0,
+          "pnl_jpy": -51.0
+        },
+        {
+          "asset": "IEF",
+          "qty": 40.0,
+          "unit": "株",
+          "avg_cost": 91.241,
+          "cur_price": 91.08,
+          "value_jpy": 585548.0,
+          "pnl_jpy": -1036.0
+        },
+        {
+          "asset": "SHY",
+          "qty": 6.0,
+          "unit": "株",
+          "avg_cost": 81.414,
+          "cur_price": 81.27,
+          "value_jpy": 78372.0,
+          "pnl_jpy": -139.0
+        },
+        {
+          "asset": "SPY",
+          "qty": 2.0,
+          "unit": "株",
+          "avg_cost": 722.216,
+          "cur_price": 720.94,
+          "value_jpy": 231745.0,
+          "pnl_jpy": -410.0
+        },
+        {
+          "asset": "TLT",
+          "qty": 41.0,
+          "unit": "株",
+          "avg_cost": 81.043,
+          "cur_price": 80.9,
+          "value_jpy": 533107.0,
+          "pnl_jpy": -944.0
+        },
+        {
+          "asset": "XLE",
+          "qty": 1.0,
+          "unit": "株",
+          "avg_cost": 62.53,
+          "cur_price": 62.42,
+          "value_jpy": 10032.0,
+          "pnl_jpy": -18.0
+        },
+        {
+          "asset": "XLP",
+          "qty": 1.0,
+          "unit": "株",
+          "avg_cost": 92.303,
+          "cur_price": 92.14,
+          "value_jpy": 14809.0,
+          "pnl_jpy": -26.0
+        },
+        {
+          "asset": "XLU",
+          "qty": 3.0,
+          "unit": "株",
+          "avg_cost": 43.797,
+          "cur_price": 43.72,
+          "value_jpy": 21081.0,
+          "pnl_jpy": -37.0
+        }
+      ],
+      "equity_curve": [
+        {
+          "date": "2026-12-08",
+          "equity": 2996583.0,
+          "bench": 3000000.0,
+          "dd_pct": -0.11
+        }
+      ],
+      "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "2326.T",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "exec_price": 6808.024,
+          "notional_jpy": 6800.0,
+          "cost_jpy": 8.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "3382.T",
+          "side": "BUY",
+          "qty": 29.0,
+          "unit": "株",
+          "exec_price": 2226.1237,
+          "notional_jpy": 64482.0,
+          "cost_jpy": 76.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "3692.T",
+          "side": "BUY",
+          "qty": 5.0,
+          "unit": "株",
+          "exec_price": 7428.7556,
+          "notional_jpy": 37100.0,
+          "cost_jpy": 44.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "4180.T",
+          "side": "BUY",
+          "qty": 9.0,
+          "unit": "株",
+          "exec_price": 1390.639,
+          "notional_jpy": 12501.0,
+          "cost_jpy": 15.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "4258.T",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "exec_price": 7408.732,
+          "notional_jpy": 7400.0,
+          "cost_jpy": 9.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "4478.T",
+          "side": "BUY",
+          "qty": 4.0,
+          "unit": "株",
+          "exec_price": 3000.5365,
+          "notional_jpy": 11988.0,
+          "cost_jpy": 14.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "4493.T",
+          "side": "BUY",
+          "qty": 14.0,
+          "unit": "株",
+          "exec_price": 2039.4037,
+          "notional_jpy": 28518.0,
+          "cost_jpy": 34.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "4502.T",
+          "side": "BUY",
+          "qty": 6.0,
+          "unit": "株",
+          "exec_price": 7392.7131,
+          "notional_jpy": 44304.0,
+          "cost_jpy": 52.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "4568.T",
+          "side": "BUY",
+          "qty": 4.0,
+          "unit": "株",
+          "exec_price": 3010.5483,
+          "notional_jpy": 12028.0,
+          "cost_jpy": 14.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "4704.T",
+          "side": "BUY",
+          "qty": 2.0,
+          "unit": "株",
+          "exec_price": 8747.3097,
+          "notional_jpy": 17474.0,
+          "cost_jpy": 21.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "6098.T",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "exec_price": 16739.7296,
+          "notional_jpy": 16720.0,
+          "cost_jpy": 20.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "6501.T",
+          "side": "BUY",
+          "qty": 10.0,
+          "unit": "株",
+          "exec_price": 5661.6729,
+          "notional_jpy": 56550.0,
+          "cost_jpy": 67.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "6758.T",
+          "side": "BUY",
+          "qty": 5.0,
+          "unit": "株",
+          "exec_price": 4241.9997,
+          "notional_jpy": 21185.0,
+          "cost_jpy": 25.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "7203.T",
+          "side": "BUY",
+          "qty": 14.0,
+          "unit": "株",
+          "exec_price": 3488.1111,
+          "notional_jpy": 48776.0,
+          "cost_jpy": 58.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "7974.T",
+          "side": "BUY",
+          "qty": 2.0,
+          "unit": "株",
+          "exec_price": 8499.017,
+          "notional_jpy": 16978.0,
+          "cost_jpy": 20.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "8001.T",
+          "side": "BUY",
+          "qty": 19.0,
+          "unit": "株",
+          "exec_price": 2330.747,
+          "notional_jpy": 44232.0,
+          "cost_jpy": 52.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "8058.T",
+          "side": "BUY",
+          "qty": 9.0,
+          "unit": "株",
+          "exec_price": 5346.3012,
+          "notional_jpy": 48060.0,
+          "cost_jpy": 57.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "8306.T",
+          "side": "BUY",
+          "qty": 2.0,
+          "unit": "株",
+          "exec_price": 3231.809,
+          "notional_jpy": 6456.0,
+          "cost_jpy": 8.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "9432.T",
+          "side": "BUY",
+          "qty": 258.0,
+          "unit": "株",
+          "exec_price": 173.4044,
+          "notional_jpy": 44686.0,
+          "cost_jpy": 53.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "9983.T",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "exec_price": 79593.81,
+          "notional_jpy": 79500.0,
+          "cost_jpy": 94.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "DBC",
+          "side": "BUY",
+          "qty": 2.0,
+          "unit": "株",
+          "exec_price": 29.4821,
+          "notional_jpy": 9460.0,
+          "cost_jpy": 17.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "EWH",
+          "side": "BUY",
+          "qty": 8.0,
+          "unit": "株",
+          "exec_price": 22.62,
+          "notional_jpy": 29033.0,
+          "cost_jpy": 51.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "IEF",
+          "side": "BUY",
+          "qty": 40.0,
+          "unit": "株",
+          "exec_price": 91.2412,
+          "notional_jpy": 585548.0,
+          "cost_jpy": 1036.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "SHY",
+          "side": "BUY",
+          "qty": 6.0,
+          "unit": "株",
+          "exec_price": 81.4138,
+          "notional_jpy": 78372.0,
+          "cost_jpy": 139.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "SPY",
+          "side": "BUY",
+          "qty": 2.0,
+          "unit": "株",
+          "exec_price": 722.2161,
+          "notional_jpy": 231745.0,
+          "cost_jpy": 410.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        }
+      ]
+    },
+    "stockml_v3_us_r04_cta": {
+      "label": "★新V3.0 米国R-04×CTA循環",
+      "generation": "NEW",
+      "tier": "PROD_NEW",
+      "tier_label": "新US最適",
+      "cadence_label": "R-04退避キャッシュをCTA_NE6へ自動循環(パラメータ0)",
+      "started_at": "2026-12-08",
+      "last_date": "2026-12-08",
+      "initial_capital": 3500000.0,
+      "equity_ideal_jpy": 3500000.0,
+      "equity_jpy": 3494941.0,
+      "equity_strict_2x_jpy": 3489883.0,
+      "equity_after_tax_jpy": 3494941.0,
+      "est_tax_jpy": 0.0,
+      "cash_jpy": 636990.0,
+      "total_pnl_jpy": -5059.0,
+      "ret_ideal_pct": 0.0,
+      "ret_pct": -0.14,
+      "ret_strict_2x_pct": -0.29,
+      "dd_pct": -0.14,
+      "bench_ret_pct": 0.0,
+      "alpha_vs_spy_pct": -0.14,
+      "realized_pnl_jpy": 0.0,
+      "unrealized_pnl_jpy": -5058.0,
+      "total_cost_jpy": 5059.0,
+      "total_swap_jpy": 0.0,
+      "trades_today": 4,
+      "last_exec_summary": "約定 4件 (初回ポートフォリオ構築)",
+      "governance_status": "NORMAL",
+      "pit_snapshots_count": 2,
+      "positions": [
+        {
+          "asset": "IEF",
+          "qty": 74.0,
+          "unit": "株",
+          "avg_cost": 91.241,
+          "cur_price": 91.08,
+          "value_jpy": 1083264.0,
+          "pnl_jpy": -1917.0
+        },
+        {
+          "asset": "SHY",
+          "qty": 4.0,
+          "unit": "株",
+          "avg_cost": 81.414,
+          "cur_price": 81.27,
+          "value_jpy": 52248.0,
+          "pnl_jpy": -92.0
+        },
+        {
+          "asset": "SPY",
+          "qty": 6.0,
+          "unit": "株",
+          "avg_cost": 722.216,
+          "cur_price": 720.94,
+          "value_jpy": 695234.0,
+          "pnl_jpy": -1231.0
+        },
+        {
+          "asset": "TLT",
+          "qty": 79.0,
+          "unit": "株",
+          "avg_cost": 81.043,
+          "cur_price": 80.9,
+          "value_jpy": 1027205.0,
+          "pnl_jpy": -1818.0
+        }
+      ],
+      "equity_curve": [
+        {
+          "date": "2026-12-08",
+          "equity": 3494941.0,
+          "bench": 3500000.0,
+          "dd_pct": -0.14
+        }
+      ],
+      "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_us_r04_cta",
+          "tier": "PROD_NEW",
+          "asset": "IEF",
+          "side": "BUY",
+          "qty": 74.0,
+          "unit": "株",
+          "exec_price": 91.2412,
+          "notional_jpy": 1083264.0,
+          "cost_jpy": 1917.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_us_r04_cta",
+          "tier": "PROD_NEW",
+          "asset": "SHY",
+          "side": "BUY",
+          "qty": 4.0,
+          "unit": "株",
+          "exec_price": 81.4138,
+          "notional_jpy": 52248.0,
+          "cost_jpy": 92.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_us_r04_cta",
+          "tier": "PROD_NEW",
+          "asset": "SPY",
+          "side": "BUY",
+          "qty": 6.0,
+          "unit": "株",
+          "exec_price": 722.2161,
+          "notional_jpy": 695234.0,
+          "cost_jpy": 1231.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_us_r04_cta",
+          "tier": "PROD_NEW",
+          "asset": "TLT",
+          "side": "BUY",
+          "qty": 79.0,
+          "unit": "株",
+          "exec_price": 81.0432,
+          "notional_jpy": 1027205.0,
+          "cost_jpy": 1818.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        }
+      ]
+    },
+    "stockml_v3_us_r04": {
+      "label": "新V3.0 米国株 R-04(L=3)",
+      "generation": "NEW",
+      "tier": "PROD_NEW",
+      "tier_label": "新US本番",
+      "cadence_label": "SPY60/QQQ40×R-04単層装甲(DB±8%・危機時即時)",
+      "started_at": "2026-12-08",
+      "last_date": "2026-12-08",
+      "initial_capital": 3500000.0,
+      "equity_ideal_jpy": 3500000.0,
+      "equity_jpy": 3498769.0,
+      "equity_strict_2x_jpy": 3497539.0,
+      "equity_after_tax_jpy": 3498769.0,
+      "est_tax_jpy": 0.0,
+      "cash_jpy": 2803535.0,
+      "total_pnl_jpy": -1231.0,
+      "ret_ideal_pct": 0.0,
+      "ret_pct": -0.04,
+      "ret_strict_2x_pct": -0.07,
+      "dd_pct": -0.04,
+      "bench_ret_pct": 0.0,
+      "alpha_vs_spy_pct": -0.04,
+      "realized_pnl_jpy": 0.0,
+      "unrealized_pnl_jpy": -1231.0,
+      "total_cost_jpy": 1231.0,
+      "total_swap_jpy": 0.0,
+      "trades_today": 1,
+      "last_exec_summary": "約定 1件 (初回ポートフォリオ構築)",
+      "governance_status": "NORMAL",
+      "pit_snapshots_count": 2,
+      "positions": [
+        {
+          "asset": "SPY",
+          "qty": 6.0,
+          "unit": "株",
+          "avg_cost": 722.216,
+          "cur_price": 720.94,
+          "value_jpy": 695234.0,
+          "pnl_jpy": -1231.0
+        }
+      ],
+      "equity_curve": [
+        {
+          "date": "2026-12-08",
+          "equity": 3498769.0,
+          "bench": 3500000.0,
+          "dd_pct": -0.04
+        }
+      ],
+      "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_us_r04",
+          "tier": "PROD_NEW",
+          "asset": "SPY",
+          "side": "BUY",
+          "qty": 6.0,
+          "unit": "株",
+          "exec_price": 722.2161,
+          "notional_jpy": 695234.0,
+          "cost_jpy": 1231.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        }
+      ]
+    },
+    "stockml_v3_jp5": {
+      "label": "新V3.0 日本株5本柱 (+SE11)",
+      "generation": "NEW",
+      "tier": "PROD_NEW",
+      "tier_label": "新JP本番",
+      "cadence_label": "ST25/TH6/TH5/MF8/SE11 毎営業日(DB±1.5%・整数1株)",
+      "started_at": "2026-12-08",
+      "last_date": "2026-12-08",
+      "initial_capital": 3000000.0,
+      "equity_ideal_jpy": 3000000.0,
+      "equity_jpy": 2997393.0,
+      "equity_strict_2x_jpy": 2994785.0,
+      "equity_after_tax_jpy": 2997393.0,
+      "est_tax_jpy": 0.0,
+      "cash_jpy": 787742.0,
+      "total_pnl_jpy": -2607.0,
+      "ret_ideal_pct": 0.0,
+      "ret_pct": -0.09,
+      "ret_strict_2x_pct": -0.17,
+      "dd_pct": -0.09,
+      "bench_ret_pct": 0.0,
+      "alpha_vs_spy_pct": -0.09,
+      "realized_pnl_jpy": 0.0,
+      "unrealized_pnl_jpy": -2607.0,
+      "total_cost_jpy": 2607.0,
+      "total_swap_jpy": 0.0,
+      "trades_today": 21,
+      "last_exec_summary": "約定 21件 (初回ポートフォリオ構築)",
+      "governance_status": "NORMAL",
+      "pit_snapshots_count": 2,
+      "positions": [
+        {
+          "asset": "2326.T",
+          "qty": 4.0,
+          "unit": "株",
+          "avg_cost": 6808.024,
+          "cur_price": 6800.0,
+          "value_jpy": 27200.0,
+          "pnl_jpy": -32.0
+        },
+        {
+          "asset": "3382.T",
+          "qty": 98.0,
+          "unit": "株",
+          "avg_cost": 2226.124,
+          "cur_price": 2223.5,
+          "value_jpy": 217903.0,
+          "pnl_jpy": -257.0
+        },
+        {
+          "asset": "3692.T",
+          "qty": 17.0,
+          "unit": "株",
+          "avg_cost": 7428.756,
+          "cur_price": 7420.0,
+          "value_jpy": 126140.0,
+          "pnl_jpy": -149.0
+        },
+        {
+          "asset": "4180.T",
+          "qty": 32.0,
+          "unit": "株",
+          "avg_cost": 1390.639,
+          "cur_price": 1389.0,
+          "value_jpy": 44448.0,
+          "pnl_jpy": -52.0
+        },
+        {
+          "asset": "4258.T",
+          "qty": 3.0,
+          "unit": "株",
+          "avg_cost": 7408.732,
+          "cur_price": 7400.0,
+          "value_jpy": 22200.0,
+          "pnl_jpy": -26.0
+        },
+        {
+          "asset": "4478.T",
+          "qty": 15.0,
+          "unit": "株",
+          "avg_cost": 3000.536,
+          "cur_price": 2997.0,
+          "value_jpy": 44955.0,
+          "pnl_jpy": -53.0
+        },
+        {
+          "asset": "4493.T",
+          "qty": 47.0,
+          "unit": "株",
+          "avg_cost": 2039.404,
+          "cur_price": 2037.0,
+          "value_jpy": 95739.0,
+          "pnl_jpy": -113.0
+        },
+        {
+          "asset": "4502.T",
+          "qty": 22.0,
+          "unit": "株",
+          "avg_cost": 7392.713,
+          "cur_price": 7384.0,
+          "value_jpy": 162448.0,
+          "pnl_jpy": -192.0
+        },
+        {
+          "asset": "4568.T",
+          "qty": 15.0,
+          "unit": "株",
+          "avg_cost": 3010.548,
+          "cur_price": 3007.0,
+          "value_jpy": 45105.0,
+          "pnl_jpy": -53.0
+        },
+        {
+          "asset": "4704.T",
+          "qty": 7.0,
+          "unit": "株",
+          "avg_cost": 8747.31,
+          "cur_price": 8737.0,
+          "value_jpy": 61159.0,
+          "pnl_jpy": -72.0
+        },
+        {
+          "asset": "6098.T",
+          "qty": 5.0,
+          "unit": "株",
+          "avg_cost": 16739.73,
+          "cur_price": 16720.0,
+          "value_jpy": 83600.0,
+          "pnl_jpy": -99.0
+        },
+        {
+          "asset": "6367.T",
+          "qty": 1.0,
+          "unit": "株",
+          "avg_cost": 24158.473,
+          "cur_price": 24130.0,
+          "value_jpy": 24130.0,
+          "pnl_jpy": -28.0
+        },
+        {
+          "asset": "6501.T",
+          "qty": 36.0,
+          "unit": "株",
+          "avg_cost": 5661.673,
+          "cur_price": 5655.0,
+          "value_jpy": 203580.0,
+          "pnl_jpy": -240.0
+        },
+        {
+          "asset": "6758.T",
+          "qty": 19.0,
+          "unit": "株",
+          "avg_cost": 4242.0,
+          "cur_price": 4237.0,
+          "value_jpy": 80503.0,
+          "pnl_jpy": -95.0
+        },
+        {
+          "asset": "7203.T",
+          "qty": 48.0,
+          "unit": "株",
+          "avg_cost": 3488.111,
+          "cur_price": 3484.0,
+          "value_jpy": 167232.0,
+          "pnl_jpy": -197.0
+        },
+        {
+          "asset": "7974.T",
+          "qty": 9.0,
+          "unit": "株",
+          "avg_cost": 8499.017,
+          "cur_price": 8489.0,
+          "value_jpy": 76401.0,
+          "pnl_jpy": -90.0
+        },
+        {
+          "asset": "8001.T",
+          "qty": 65.0,
+          "unit": "株",
+          "avg_cost": 2330.747,
+          "cur_price": 2328.0,
+          "value_jpy": 151320.0,
+          "pnl_jpy": -179.0
+        },
+        {
+          "asset": "8058.T",
+          "qty": 31.0,
+          "unit": "株",
+          "avg_cost": 5346.301,
+          "cur_price": 5340.0,
+          "value_jpy": 165540.0,
+          "pnl_jpy": -195.0
+        },
+        {
+          "asset": "8306.T",
+          "qty": 7.0,
+          "unit": "株",
+          "avg_cost": 3231.809,
+          "cur_price": 3228.0,
+          "value_jpy": 22596.0,
+          "pnl_jpy": -27.0
+        },
+        {
+          "asset": "9432.T",
+          "qty": 860.0,
+          "unit": "株",
+          "avg_cost": 173.404,
+          "cur_price": 173.2,
+          "value_jpy": 148952.0,
+          "pnl_jpy": -176.0
+        },
+        {
+          "asset": "9983.T",
+          "qty": 3.0,
+          "unit": "株",
+          "avg_cost": 79593.81,
+          "cur_price": 79500.0,
+          "value_jpy": 238500.0,
+          "pnl_jpy": -281.0
+        }
+      ],
+      "equity_curve": [
+        {
+          "date": "2026-12-08",
+          "equity": 2997393.0,
+          "bench": 3000000.0,
+          "dd_pct": -0.09
+        }
+      ],
+      "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "2326.T",
+          "side": "BUY",
+          "qty": 4.0,
+          "unit": "株",
+          "exec_price": 6808.024,
+          "notional_jpy": 27200.0,
+          "cost_jpy": 32.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "3382.T",
+          "side": "BUY",
+          "qty": 98.0,
+          "unit": "株",
+          "exec_price": 2226.1237,
+          "notional_jpy": 217903.0,
+          "cost_jpy": 257.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "3692.T",
+          "side": "BUY",
+          "qty": 17.0,
+          "unit": "株",
+          "exec_price": 7428.7556,
+          "notional_jpy": 126140.0,
+          "cost_jpy": 149.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "4180.T",
+          "side": "BUY",
+          "qty": 32.0,
+          "unit": "株",
+          "exec_price": 1390.639,
+          "notional_jpy": 44448.0,
+          "cost_jpy": 52.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "4258.T",
+          "side": "BUY",
+          "qty": 3.0,
+          "unit": "株",
+          "exec_price": 7408.732,
+          "notional_jpy": 22200.0,
+          "cost_jpy": 26.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "4478.T",
+          "side": "BUY",
+          "qty": 15.0,
+          "unit": "株",
+          "exec_price": 3000.5365,
+          "notional_jpy": 44955.0,
+          "cost_jpy": 53.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "4493.T",
+          "side": "BUY",
+          "qty": 47.0,
+          "unit": "株",
+          "exec_price": 2039.4037,
+          "notional_jpy": 95739.0,
+          "cost_jpy": 113.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "4502.T",
+          "side": "BUY",
+          "qty": 22.0,
+          "unit": "株",
+          "exec_price": 7392.7131,
+          "notional_jpy": 162448.0,
+          "cost_jpy": 192.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "4568.T",
+          "side": "BUY",
+          "qty": 15.0,
+          "unit": "株",
+          "exec_price": 3010.5483,
+          "notional_jpy": 45105.0,
+          "cost_jpy": 53.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "4704.T",
+          "side": "BUY",
+          "qty": 7.0,
+          "unit": "株",
+          "exec_price": 8747.3097,
+          "notional_jpy": 61159.0,
+          "cost_jpy": 72.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "6098.T",
+          "side": "BUY",
+          "qty": 5.0,
+          "unit": "株",
+          "exec_price": 16739.7296,
+          "notional_jpy": 83600.0,
+          "cost_jpy": 99.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "6367.T",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "exec_price": 24158.4734,
+          "notional_jpy": 24130.0,
+          "cost_jpy": 28.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "6501.T",
+          "side": "BUY",
+          "qty": 36.0,
+          "unit": "株",
+          "exec_price": 5661.6729,
+          "notional_jpy": 203580.0,
+          "cost_jpy": 240.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "6758.T",
+          "side": "BUY",
+          "qty": 19.0,
+          "unit": "株",
+          "exec_price": 4241.9997,
+          "notional_jpy": 80503.0,
+          "cost_jpy": 95.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "7203.T",
+          "side": "BUY",
+          "qty": 48.0,
+          "unit": "株",
+          "exec_price": 3488.1111,
+          "notional_jpy": 167232.0,
+          "cost_jpy": 197.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "7974.T",
+          "side": "BUY",
+          "qty": 9.0,
+          "unit": "株",
+          "exec_price": 8499.017,
+          "notional_jpy": 76401.0,
+          "cost_jpy": 90.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "8001.T",
+          "side": "BUY",
+          "qty": 65.0,
+          "unit": "株",
+          "exec_price": 2330.747,
+          "notional_jpy": 151320.0,
+          "cost_jpy": 179.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "8058.T",
+          "side": "BUY",
+          "qty": 31.0,
+          "unit": "株",
+          "exec_price": 5346.3012,
+          "notional_jpy": 165540.0,
+          "cost_jpy": 195.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "8306.T",
+          "side": "BUY",
+          "qty": 7.0,
+          "unit": "株",
+          "exec_price": 3231.809,
+          "notional_jpy": 22596.0,
+          "cost_jpy": 27.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "9432.T",
+          "side": "BUY",
+          "qty": 860.0,
+          "unit": "株",
+          "exec_price": 173.4044,
+          "notional_jpy": 148952.0,
+          "cost_jpy": 176.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "9983.T",
+          "side": "BUY",
+          "qty": 3.0,
+          "unit": "株",
+          "exec_price": 79593.81,
+          "notional_jpy": 238500.0,
+          "cost_jpy": 281.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        }
+      ]
+    },
+    "stockml_v3_cta": {
+      "label": "新V3.0 CTA_NE6_VT12",
+      "generation": "NEW",
+      "tier": "PROD_NEW",
+      "tier_label": "新CTA本番",
+      "cadence_label": "金/銀/商品/国債60日モメンタムVT12%・週次",
+      "started_at": "2026-12-08",
+      "last_date": "2026-12-08",
+      "initial_capital": 1500000.0,
+      "equity_ideal_jpy": 1500000.0,
+      "equity_jpy": 1497366.0,
+      "equity_strict_2x_jpy": 1494733.0,
+      "equity_after_tax_jpy": 1497366.0,
+      "est_tax_jpy": 0.0,
+      "cash_jpy": 9466.0,
+      "total_pnl_jpy": -2634.0,
+      "ret_ideal_pct": 0.0,
+      "ret_pct": -0.18,
+      "ret_strict_2x_pct": -0.35,
+      "dd_pct": -0.18,
+      "bench_ret_pct": 0.0,
+      "alpha_vs_spy_pct": -0.18,
+      "realized_pnl_jpy": 0.0,
+      "unrealized_pnl_jpy": -2633.0,
+      "total_cost_jpy": 2634.0,
+      "total_swap_jpy": 0.0,
+      "trades_today": 3,
+      "last_exec_summary": "約定 3件 (初回ポートフォリオ構築)",
+      "governance_status": "NORMAL",
+      "pit_snapshots_count": 2,
+      "positions": [
+        {
+          "asset": "IEF",
+          "qty": 51.0,
+          "unit": "株",
+          "avg_cost": 91.241,
+          "cur_price": 91.08,
+          "value_jpy": 746574.0,
+          "pnl_jpy": -1321.0
+        },
+        {
+          "asset": "SHY",
+          "qty": 3.0,
+          "unit": "株",
+          "avg_cost": 81.414,
+          "cur_price": 81.27,
+          "value_jpy": 39186.0,
+          "pnl_jpy": -69.0
+        },
+        {
+          "asset": "TLT",
+          "qty": 54.0,
+          "unit": "株",
+          "avg_cost": 81.043,
+          "cur_price": 80.9,
+          "value_jpy": 702140.0,
+          "pnl_jpy": -1243.0
+        }
+      ],
+      "equity_curve": [
+        {
+          "date": "2026-12-08",
+          "equity": 1497366.0,
+          "bench": 1500000.0,
+          "dd_pct": -0.18
+        }
+      ],
+      "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_cta",
+          "tier": "PROD_NEW",
+          "asset": "IEF",
+          "side": "BUY",
+          "qty": 51.0,
+          "unit": "株",
+          "exec_price": 91.2412,
+          "notional_jpy": 746574.0,
+          "cost_jpy": 1321.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_cta",
+          "tier": "PROD_NEW",
+          "asset": "SHY",
+          "side": "BUY",
+          "qty": 3.0,
+          "unit": "株",
+          "exec_price": 81.4138,
+          "notional_jpy": 39186.0,
+          "cost_jpy": 69.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_cta",
+          "tier": "PROD_NEW",
+          "asset": "TLT",
+          "side": "BUY",
+          "qty": 54.0,
+          "unit": "株",
+          "exec_price": 81.0432,
+          "notional_jpy": 702140.0,
+          "cost_jpy": 1243.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        }
+      ]
+    },
+    "stockml_v3_hrp14": {
+      "label": "新V3.0 14本因果HRP",
+      "generation": "NEW",
+      "tier": "PROD_NEW",
+      "tier_label": "新HRP本番",
+      "cadence_label": "厳選14本因果252日HRP(ETF合算・為替ヘッジ付)",
+      "started_at": "2026-12-08",
+      "last_date": "2026-12-08",
+      "initial_capital": 2000000.0,
+      "equity_ideal_jpy": 2000000.0,
+      "equity_jpy": 1998453.0,
+      "equity_strict_2x_jpy": 1996906.0,
+      "equity_after_tax_jpy": 1998453.0,
+      "est_tax_jpy": 0.0,
+      "cash_jpy": 1163160.0,
+      "total_pnl_jpy": -1547.0,
+      "ret_ideal_pct": 0.0,
+      "ret_pct": -0.08,
+      "ret_strict_2x_pct": -0.15,
+      "dd_pct": -0.08,
+      "bench_ret_pct": 0.0,
+      "alpha_vs_spy_pct": -0.08,
+      "realized_pnl_jpy": 0.0,
+      "unrealized_pnl_jpy": -1547.0,
+      "total_cost_jpy": 1547.0,
+      "total_swap_jpy": 0.0,
+      "trades_today": 14,
+      "last_exec_summary": "約定 14件 (初回ポートフォリオ構築)",
+      "governance_status": "NORMAL",
+      "pit_snapshots_count": 2,
+      "positions": [
+        {
+          "asset": "DBC",
+          "qty": 7.0,
+          "unit": "株",
+          "avg_cost": 29.482,
+          "cur_price": 29.43,
+          "value_jpy": 33111.0,
+          "pnl_jpy": -59.0
+        },
+        {
+          "asset": "DVY",
+          "qty": 1.0,
+          "unit": "株",
+          "avg_cost": 159.352,
+          "cur_price": 159.07,
+          "value_jpy": 25566.0,
+          "pnl_jpy": -45.0
+        },
+        {
+          "asset": "EFA",
+          "qty": 1.0,
+          "unit": "株",
+          "avg_cost": 101.199,
+          "cur_price": 101.02,
+          "value_jpy": 16236.0,
+          "pnl_jpy": -29.0
+        },
+        {
+          "asset": "EWH",
+          "qty": 27.0,
+          "unit": "株",
+          "avg_cost": 22.62,
+          "cur_price": 22.58,
+          "value_jpy": 97986.0,
+          "pnl_jpy": -173.0
+        },
+        {
+          "asset": "IEF",
+          "qty": 9.0,
+          "unit": "株",
+          "avg_cost": 91.241,
+          "cur_price": 91.08,
+          "value_jpy": 131748.0,
+          "pnl_jpy": -233.0
+        },
+        {
+          "asset": "SHY",
+          "qty": 14.0,
+          "unit": "株",
+          "avg_cost": 81.414,
+          "cur_price": 81.27,
+          "value_jpy": 182868.0,
+          "pnl_jpy": -324.0
+        },
+        {
+          "asset": "TLT",
+          "qty": 6.0,
+          "unit": "株",
+          "avg_cost": 81.043,
+          "cur_price": 80.9,
+          "value_jpy": 78016.0,
+          "pnl_jpy": -138.0
+        },
+        {
+          "asset": "USD/JPY",
+          "qty": -0.18,
+          "unit": "万通貨",
+          "avg_cost": 160.686,
+          "cur_price": 160.724,
+          "value_jpy": -289303.0,
+          "pnl_jpy": -68.0
+        },
+        {
+          "asset": "XLE",
+          "qty": 3.0,
+          "unit": "株",
+          "avg_cost": 62.53,
+          "cur_price": 62.42,
+          "value_jpy": 30097.0,
+          "pnl_jpy": -53.0
+        },
+        {
+          "asset": "XLF",
+          "qty": 2.0,
+          "unit": "株",
+          "avg_cost": 56.069,
+          "cur_price": 55.97,
+          "value_jpy": 17991.0,
+          "pnl_jpy": -32.0
+        },
+        {
+          "asset": "XLI",
+          "qty": 1.0,
+          "unit": "株",
+          "avg_cost": 165.583,
+          "cur_price": 165.29,
+          "value_jpy": 26566.0,
+          "pnl_jpy": -47.0
+        },
+        {
+          "asset": "XLP",
+          "qty": 5.0,
+          "unit": "株",
+          "avg_cost": 92.303,
+          "cur_price": 92.14,
+          "value_jpy": 74046.0,
+          "pnl_jpy": -131.0
+        },
+        {
+          "asset": "XLU",
+          "qty": 13.0,
+          "unit": "株",
+          "avg_cost": 43.797,
+          "cur_price": 43.72,
+          "value_jpy": 91350.0,
+          "pnl_jpy": -162.0
+        },
+        {
+          "asset": "XLV",
+          "qty": 1.0,
+          "unit": "株",
+          "avg_cost": 185.618,
+          "cur_price": 185.29,
+          "value_jpy": 29780.0,
+          "pnl_jpy": -53.0
+        }
+      ],
+      "equity_curve": [
+        {
+          "date": "2026-12-08",
+          "equity": 1998453.0,
+          "bench": 2000000.0,
+          "dd_pct": -0.08
+        }
+      ],
+      "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "DBC",
+          "side": "BUY",
+          "qty": 7.0,
+          "unit": "株",
+          "exec_price": 29.4821,
+          "notional_jpy": 33111.0,
+          "cost_jpy": 59.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "DVY",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "exec_price": 159.3516,
+          "notional_jpy": 25566.0,
+          "cost_jpy": 45.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "EFA",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "exec_price": 101.1988,
+          "notional_jpy": 16236.0,
+          "cost_jpy": 29.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "EWH",
+          "side": "BUY",
+          "qty": 27.0,
+          "unit": "株",
+          "exec_price": 22.62,
+          "notional_jpy": 97986.0,
+          "cost_jpy": 173.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "IEF",
+          "side": "BUY",
+          "qty": 9.0,
+          "unit": "株",
+          "exec_price": 91.2412,
+          "notional_jpy": 131748.0,
+          "cost_jpy": 233.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "SHY",
+          "side": "BUY",
+          "qty": 14.0,
+          "unit": "株",
+          "exec_price": 81.4138,
+          "notional_jpy": 182868.0,
+          "cost_jpy": 324.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "TLT",
+          "side": "BUY",
+          "qty": 6.0,
+          "unit": "株",
+          "exec_price": 81.0432,
+          "notional_jpy": 78016.0,
+          "cost_jpy": 138.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "USD/JPY",
+          "side": "SELL",
+          "qty": 0.18,
+          "unit": "万通貨",
+          "exec_price": 160.6861,
+          "notional_jpy": 289303.0,
+          "cost_jpy": 68.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "XLE",
+          "side": "BUY",
+          "qty": 3.0,
+          "unit": "株",
+          "exec_price": 62.5305,
+          "notional_jpy": 30097.0,
+          "cost_jpy": 53.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "XLF",
+          "side": "BUY",
+          "qty": 2.0,
+          "unit": "株",
+          "exec_price": 56.0691,
+          "notional_jpy": 17991.0,
+          "cost_jpy": 32.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "XLI",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "exec_price": 165.5826,
+          "notional_jpy": 26566.0,
+          "cost_jpy": 47.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "XLP",
+          "side": "BUY",
+          "qty": 5.0,
+          "unit": "株",
+          "exec_price": 92.3031,
+          "notional_jpy": 74046.0,
+          "cost_jpy": 131.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "XLU",
+          "side": "BUY",
+          "qty": 13.0,
+          "unit": "株",
+          "exec_price": 43.7974,
+          "notional_jpy": 91350.0,
+          "cost_jpy": 162.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        },
+        {
+          "timestamp_jst": "2026-12-09 00:52 JST",
+          "date": "2026-12-08",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "XLV",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "exec_price": 185.618,
+          "notional_jpy": 29780.0,
+          "cost_jpy": 53.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        }
+      ]
+    },
     "v3_grand_master": {
       "label": "V3.0 グランドマスター",
+      "generation": "LEGACY",
       "tier": "PROD_FROZEN",
       "tier_label": "本番1軍",
       "cadence_label": "株ETF/CTA:週次・FX:日次・緊急装甲:即時",
       "started_at": "2026-12-04",
       "last_date": "2026-12-08",
       "initial_capital": 3000000.0,
-      "equity_ideal_jpy": 2969228.0,
-      "equity_jpy": 2965186.0,
-      "equity_strict_2x_jpy": 2961143.0,
-      "equity_after_tax_jpy": 2965186.0,
+      "equity_ideal_jpy": 2970484.0,
+      "equity_jpy": 2966442.0,
+      "equity_strict_2x_jpy": 2962399.0,
+      "equity_after_tax_jpy": 2966442.0,
       "est_tax_jpy": 0.0,
       "cash_jpy": 995619.0,
-      "total_pnl_jpy": -34814.0,
-      "ret_ideal_pct": -1.03,
-      "ret_pct": -1.16,
-      "ret_strict_2x_pct": -1.3,
-      "dd_pct": -1.16,
-      "bench_ret_pct": -1.22,
-      "alpha_vs_spy_pct": 0.06,
+      "total_pnl_jpy": -33558.0,
+      "ret_ideal_pct": -0.98,
+      "ret_pct": -1.12,
+      "ret_strict_2x_pct": -1.25,
+      "dd_pct": -1.12,
+      "bench_ret_pct": -1.11,
+      "alpha_vs_spy_pct": -0.01,
       "realized_pnl_jpy": -1093.0,
-      "unrealized_pnl_jpy": -29156.0,
+      "unrealized_pnl_jpy": -30589.0,
       "total_cost_jpy": 4042.0,
       "total_swap_jpy": 753.0,
-      "trades_today": 1,
+      "trades_today": 0,
       "last_exec_summary": "約定 1件 (日次FX V3.0/ヘッジ調整)",
       "governance_status": "NORMAL",
       "pit_snapshots_count": 2,
@@ -4031,71 +6281,71 @@
           "unit": "万通貨",
           "avg_cost": 1.081,
           "cur_price": 1.087,
-          "value_jpy": -369559.0,
-          "pnl_jpy": -1918.0
+          "value_jpy": -369976.0,
+          "pnl_jpy": -1852.0
         },
         {
           "asset": "EWJ",
           "qty": 20.2513,
           "unit": "株",
           "avg_cost": 90.912,
-          "cur_price": 89.51,
-          "value_jpy": 290952.0,
-          "pnl_jpy": -4556.0
+          "cur_price": 89.16,
+          "value_jpy": 290205.0,
+          "pnl_jpy": -5701.0
         },
         {
           "asset": "IEF",
           "qty": 16.9222,
           "unit": "株",
           "avg_cost": 91.032,
-          "cur_price": 90.97,
-          "value_jpy": 247087.0,
-          "pnl_jpy": -168.0
+          "cur_price": 91.08,
+          "value_jpy": 247718.0,
+          "pnl_jpy": 131.0
         },
         {
           "asset": "IWM",
           "qty": 12.2674,
           "unit": "株",
           "avg_cost": 276.261,
-          "cur_price": 271.44,
-          "value_jpy": 534470.0,
-          "pnl_jpy": -9492.0
+          "cur_price": 269.48,
+          "value_jpy": 531325.0,
+          "pnl_jpy": -13369.0
         },
         {
           "asset": "SHY",
           "qty": 2.7535,
           "unit": "株",
           "avg_cost": 81.376,
-          "cur_price": 81.25,
-          "value_jpy": 35909.0,
-          "pnl_jpy": -56.0
+          "cur_price": 81.27,
+          "value_jpy": 35966.0,
+          "pnl_jpy": -47.0
         },
         {
           "asset": "SPY",
           "qty": 5.6788,
           "unit": "株",
           "avg_cost": 729.296,
-          "cur_price": 721.14,
-          "value_jpy": 657308.0,
-          "pnl_jpy": -7434.0
+          "cur_price": 720.94,
+          "value_jpy": 658011.0,
+          "pnl_jpy": -7626.0
         },
         {
           "asset": "TLT",
           "qty": 16.3233,
           "unit": "株",
           "avg_cost": 80.644,
-          "cur_price": 80.63,
-          "value_jpy": 211254.0,
-          "pnl_jpy": -38.0
+          "cur_price": 80.9,
+          "value_jpy": 212246.0,
+          "pnl_jpy": 670.0
         },
         {
           "asset": "USD/JPY",
           "qty": 1.25,
           "unit": "万通貨",
           "avg_cost": 160.948,
-          "cur_price": 160.508,
-          "value_jpy": 2006350.0,
-          "pnl_jpy": -5495.0
+          "cur_price": 160.724,
+          "value_jpy": 2009050.0,
+          "pnl_jpy": -2795.0
         }
       ],
       "equity_curve": [
@@ -4119,9 +6369,9 @@
         },
         {
           "date": "2026-12-08",
-          "equity": 2965186.0,
-          "bench": 2963518.0,
-          "dd_pct": -1.16
+          "equity": 2966442.0,
+          "bench": 2966685.0,
+          "dd_pct": -1.12
         }
       ],
       "recent_trades": [
@@ -4270,30 +6520,31 @@
     },
     "v3_hrp14_small": {
       "label": "V3.0 14本因果HRP",
+      "generation": "LEGACY",
       "tier": "PROD_FROZEN",
       "tier_label": "本番1軍",
       "cadence_label": "ETF合算:週次(DB±2%)・為替ヘッジ:日次",
       "started_at": "2026-12-04",
       "last_date": "2026-12-08",
       "initial_capital": 2000000.0,
-      "equity_ideal_jpy": 1994055.0,
-      "equity_jpy": 1992474.0,
-      "equity_strict_2x_jpy": 1990894.0,
-      "equity_after_tax_jpy": 1992474.0,
+      "equity_ideal_jpy": 1993495.0,
+      "equity_jpy": 1991914.0,
+      "equity_strict_2x_jpy": 1990334.0,
+      "equity_after_tax_jpy": 1991914.0,
       "est_tax_jpy": 0.0,
       "cash_jpy": 1205872.0,
-      "total_pnl_jpy": -7526.0,
-      "ret_ideal_pct": -0.3,
-      "ret_pct": -0.38,
-      "ret_strict_2x_pct": -0.46,
-      "dd_pct": -0.38,
-      "bench_ret_pct": -1.22,
-      "alpha_vs_spy_pct": 0.84,
+      "total_pnl_jpy": -8086.0,
+      "ret_ideal_pct": -0.33,
+      "ret_pct": -0.4,
+      "ret_strict_2x_pct": -0.48,
+      "dd_pct": -0.4,
+      "bench_ret_pct": -1.11,
+      "alpha_vs_spy_pct": 0.71,
       "realized_pnl_jpy": -1336.0,
-      "unrealized_pnl_jpy": -4217.0,
+      "unrealized_pnl_jpy": -5838.0,
       "total_cost_jpy": 1580.0,
       "total_swap_jpy": 130.0,
-      "trades_today": 1,
+      "trades_today": 0,
       "last_exec_summary": "約定 1件 (日次FX V3.0/ヘッジ調整)",
       "governance_status": "NORMAL",
       "pit_snapshots_count": 2,
@@ -4303,9 +6554,9 @@
           "qty": 0.1858,
           "unit": "株",
           "avg_cost": 582.922,
-          "cur_price": 576.28,
-          "value_jpy": 17185.0,
-          "pnl_jpy": -198.0
+          "cur_price": 574.78,
+          "value_jpy": 17163.0,
+          "pnl_jpy": -243.0
         },
         {
           "asset": "DBC",
@@ -4313,161 +6564,161 @@
           "unit": "株",
           "avg_cost": 29.81,
           "cur_price": 29.43,
-          "value_jpy": 29392.0,
-          "pnl_jpy": -379.0
+          "value_jpy": 29431.0,
+          "pnl_jpy": -380.0
         },
         {
           "asset": "DVY",
           "qty": 1.3189,
           "unit": "株",
           "avg_cost": 161.399,
-          "cur_price": 160.2,
-          "value_jpy": 33912.0,
-          "pnl_jpy": -254.0
+          "cur_price": 159.07,
+          "value_jpy": 33718.0,
+          "pnl_jpy": -494.0
         },
         {
           "asset": "EFA",
           "qty": 0.7342,
           "unit": "株",
           "avg_cost": 101.73,
-          "cur_price": 101.52,
-          "value_jpy": 11963.0,
-          "pnl_jpy": -25.0
+          "cur_price": 101.02,
+          "value_jpy": 11920.0,
+          "pnl_jpy": -84.0
         },
         {
           "asset": "EWH",
           "qty": 21.3907,
           "unit": "株",
           "avg_cost": 22.638,
-          "cur_price": 22.56,
-          "value_jpy": 77458.0,
-          "pnl_jpy": -267.0
+          "cur_price": 22.58,
+          "value_jpy": 77629.0,
+          "pnl_jpy": -199.0
         },
         {
           "asset": "GLD",
           "qty": 0.3833,
           "unit": "株",
           "avg_cost": 347.489,
-          "cur_price": 346.38,
-          "value_jpy": 21311.0,
-          "pnl_jpy": -68.0
+          "cur_price": 345.88,
+          "value_jpy": 21308.0,
+          "pnl_jpy": -99.0
         },
         {
           "asset": "IEF",
           "qty": 6.1262,
           "unit": "株",
           "avg_cost": 91.032,
-          "cur_price": 90.97,
-          "value_jpy": 89451.0,
-          "pnl_jpy": -61.0
+          "cur_price": 91.08,
+          "value_jpy": 89679.0,
+          "pnl_jpy": 47.0
         },
         {
           "asset": "IWM",
           "qty": 0.4821,
           "unit": "株",
           "avg_cost": 276.261,
-          "cur_price": 271.44,
-          "value_jpy": 21006.0,
-          "pnl_jpy": -373.0
+          "cur_price": 269.48,
+          "value_jpy": 20882.0,
+          "pnl_jpy": -525.0
         },
         {
           "asset": "SHY",
           "qty": 11.794,
           "unit": "株",
           "avg_cost": 81.376,
-          "cur_price": 81.25,
-          "value_jpy": 153810.0,
-          "pnl_jpy": -238.0
+          "cur_price": 81.27,
+          "value_jpy": 154054.0,
+          "pnl_jpy": -200.0
         },
         {
           "asset": "SPY",
           "qty": 0.1929,
           "unit": "株",
           "avg_cost": 729.296,
-          "cur_price": 721.14,
-          "value_jpy": 22325.0,
-          "pnl_jpy": -252.0
+          "cur_price": 720.94,
+          "value_jpy": 22349.0,
+          "pnl_jpy": -259.0
         },
         {
           "asset": "TLT",
           "qty": 5.279,
           "unit": "株",
           "avg_cost": 80.644,
-          "cur_price": 80.63,
-          "value_jpy": 68320.0,
-          "pnl_jpy": -12.0
+          "cur_price": 80.9,
+          "value_jpy": 68641.0,
+          "pnl_jpy": 217.0
         },
         {
           "asset": "USD/JPY",
           "qty": -0.15,
           "unit": "万通貨",
           "avg_cost": 160.469,
-          "cur_price": 160.508,
-          "value_jpy": -240762.0,
-          "pnl_jpy": -59.0
+          "cur_price": 160.724,
+          "value_jpy": -241086.0,
+          "pnl_jpy": -383.0
         },
         {
           "asset": "USO",
           "qty": 0.5381,
           "unit": "株",
           "avg_cost": 138.811,
-          "cur_price": 135.47,
-          "value_jpy": 11700.0,
-          "pnl_jpy": -289.0
+          "cur_price": 136.18,
+          "value_jpy": 11777.0,
+          "pnl_jpy": -228.0
         },
         {
           "asset": "XLE",
           "qty": 2.6076,
           "unit": "株",
           "avg_cost": 63.015,
-          "cur_price": 62.49,
-          "value_jpy": 26154.0,
-          "pnl_jpy": -220.0
+          "cur_price": 62.42,
+          "value_jpy": 26160.0,
+          "pnl_jpy": -249.0
         },
         {
           "asset": "XLF",
           "qty": 1.1888,
           "unit": "株",
           "avg_cost": 56.544,
-          "cur_price": 56.25,
-          "value_jpy": 10733.0,
-          "pnl_jpy": -56.0
+          "cur_price": 55.97,
+          "value_jpy": 10694.0,
+          "pnl_jpy": -110.0
         },
         {
           "asset": "XLI",
           "qty": 1.0487,
           "unit": "株",
           "avg_cost": 170.935,
-          "cur_price": 166.91,
-          "value_jpy": 28094.0,
-          "pnl_jpy": -677.0
+          "cur_price": 165.29,
+          "value_jpy": 27859.0,
+          "pnl_jpy": -951.0
         },
         {
           "asset": "XLP",
           "qty": 3.8777,
           "unit": "株",
           "avg_cost": 92.775,
-          "cur_price": 92.45,
-          "value_jpy": 57541.0,
-          "pnl_jpy": -202.0
+          "cur_price": 92.14,
+          "value_jpy": 57425.0,
+          "pnl_jpy": -396.0
         },
         {
           "asset": "XLU",
           "qty": 9.9901,
           "unit": "株",
           "avg_cost": 44.484,
-          "cur_price": 44.16,
-          "value_jpy": 70810.0,
-          "pnl_jpy": -520.0
+          "cur_price": 43.72,
+          "value_jpy": 70199.0,
+          "pnl_jpy": -1227.0
         },
         {
           "asset": "XLV",
           "qty": 1.1933,
           "unit": "株",
           "avg_cost": 185.69,
-          "cur_price": 185.34,
-          "value_jpy": 35498.0,
-          "pnl_jpy": -67.0
+          "cur_price": 185.29,
+          "value_jpy": 35536.0,
+          "pnl_jpy": -77.0
         }
       ],
       "equity_curve": [
@@ -4491,9 +6742,9 @@
         },
         {
           "date": "2026-12-08",
-          "equity": 1992474.0,
-          "bench": 1975679.0,
-          "dd_pct": -0.38
+          "equity": 1991914.0,
+          "bench": 1977790.0,
+          "dd_pct": -0.4
         }
       ],
       "recent_trades": [
@@ -4782,30 +7033,31 @@
     },
     "v3_fx_full": {
       "label": "FX V3.0 フル単体",
+      "generation": "LEGACY",
       "tier": "PROD_FROZEN",
       "tier_label": "FX単体",
       "cadence_label": "USD/JPY+EUR/USD:日次(DB±4%)・スワップ計上",
       "started_at": "2026-12-07",
       "last_date": "2026-12-08",
       "initial_capital": 1000000.0,
-      "equity_ideal_jpy": 1000009.0,
-      "equity_jpy": 999783.0,
-      "equity_strict_2x_jpy": 999558.0,
-      "equity_after_tax_jpy": 999783.0,
+      "equity_ideal_jpy": 1000975.0,
+      "equity_jpy": 1000750.0,
+      "equity_strict_2x_jpy": 1000524.0,
+      "equity_after_tax_jpy": 1000750.0,
       "est_tax_jpy": 0.0,
       "cash_jpy": 1000024.0,
-      "total_pnl_jpy": -217.0,
-      "ret_ideal_pct": 0.0,
-      "ret_pct": -0.02,
-      "ret_strict_2x_pct": -0.04,
-      "dd_pct": -0.22,
-      "bench_ret_pct": -0.94,
-      "alpha_vs_spy_pct": 0.92,
+      "total_pnl_jpy": 750.0,
+      "ret_ideal_pct": 0.1,
+      "ret_pct": 0.07,
+      "ret_strict_2x_pct": 0.05,
+      "dd_pct": -0.13,
+      "bench_ret_pct": -0.84,
+      "alpha_vs_spy_pct": 0.91,
       "realized_pnl_jpy": -42.0,
-      "unrealized_pnl_jpy": -240.0,
+      "unrealized_pnl_jpy": 726.0,
       "total_cost_jpy": 225.0,
       "total_swap_jpy": 66.0,
-      "trades_today": 1,
+      "trades_today": 0,
       "last_exec_summary": "約定 1件 (日次FX V3.0/ヘッジ調整)",
       "governance_status": "NORMAL",
       "pit_snapshots_count": 2,
@@ -4816,17 +7068,17 @@
           "unit": "万通貨",
           "avg_cost": 1.085,
           "cur_price": 1.087,
-          "value_jpy": -87214.0,
-          "pnl_jpy": -148.0
+          "value_jpy": -87312.0,
+          "pnl_jpy": -132.0
         },
         {
           "asset": "USD/JPY",
           "qty": 0.44,
           "unit": "万通貨",
           "avg_cost": 160.529,
-          "cur_price": 160.508,
-          "value_jpy": 706235.0,
-          "pnl_jpy": -93.0
+          "cur_price": 160.724,
+          "value_jpy": 707186.0,
+          "pnl_jpy": 858.0
         }
       ],
       "equity_curve": [
@@ -4838,9 +7090,9 @@
         },
         {
           "date": "2026-12-08",
-          "equity": 999783.0,
-          "bench": 990554.0,
-          "dd_pct": -0.22
+          "equity": 1000750.0,
+          "bench": 991613.0,
+          "dd_pct": -0.13
         }
       ],
       "recent_trades": [
@@ -4893,27 +7145,28 @@
     },
     "v2_hrp": {
       "label": "旧Crossandra V2 (HRP)",
+      "generation": "LEGACY",
       "tier": "BENCHMARK",
       "tier_label": "旧王者",
       "cadence_label": "GLD/SPY:週次・FX:日次・BTC/ETH4H:日次",
       "started_at": "2026-12-07",
       "last_date": "2026-12-08",
       "initial_capital": 3000000.0,
-      "equity_ideal_jpy": 2996136.0,
-      "equity_jpy": 2993942.0,
-      "equity_strict_2x_jpy": 2991748.0,
-      "equity_after_tax_jpy": 2993942.0,
+      "equity_ideal_jpy": 3001971.0,
+      "equity_jpy": 2999777.0,
+      "equity_strict_2x_jpy": 2997583.0,
+      "equity_after_tax_jpy": 2999777.0,
       "est_tax_jpy": 0.0,
       "cash_jpy": 2258815.0,
-      "total_pnl_jpy": -6058.0,
-      "ret_ideal_pct": -0.13,
-      "ret_pct": -0.2,
-      "ret_strict_2x_pct": -0.28,
-      "dd_pct": -0.56,
-      "bench_ret_pct": -0.94,
-      "alpha_vs_spy_pct": 0.74,
+      "total_pnl_jpy": -223.0,
+      "ret_ideal_pct": 0.07,
+      "ret_pct": -0.01,
+      "ret_strict_2x_pct": -0.08,
+      "dd_pct": -0.36,
+      "bench_ret_pct": -0.84,
+      "alpha_vs_spy_pct": 0.83,
       "realized_pnl_jpy": 0.0,
-      "unrealized_pnl_jpy": -6449.0,
+      "unrealized_pnl_jpy": -1610.0,
       "total_cost_jpy": 2194.0,
       "total_swap_jpy": 326.0,
       "trades_today": 0,
@@ -4927,35 +7180,35 @@
           "unit": "万通貨",
           "avg_cost": 1.085,
           "cur_price": 1.087,
-          "value_jpy": -453511.0,
-          "pnl_jpy": -768.0
+          "value_jpy": -454023.0,
+          "pnl_jpy": -685.0
         },
         {
           "asset": "GLD",
           "qty": 7.0,
           "unit": "株",
           "avg_cost": 347.479,
-          "cur_price": 346.38,
-          "value_jpy": 389178.0,
-          "pnl_jpy": -1235.0
+          "cur_price": 345.88,
+          "value_jpy": 389138.0,
+          "pnl_jpy": -1799.0
         },
         {
           "asset": "SPY",
           "qty": 3.0,
           "unit": "株",
           "avg_cost": 729.274,
-          "cur_price": 721.14,
-          "value_jpy": 347246.0,
-          "pnl_jpy": -3917.0
+          "cur_price": 720.94,
+          "value_jpy": 347617.0,
+          "pnl_jpy": -4018.0
         },
         {
           "asset": "USD/JPY",
           "qty": 2.51,
           "unit": "万通貨",
           "avg_cost": 160.529,
-          "cur_price": 160.508,
-          "value_jpy": 4028751.0,
-          "pnl_jpy": -529.0
+          "cur_price": 160.724,
+          "value_jpy": 4034172.0,
+          "pnl_jpy": 4892.0
         }
       ],
       "equity_curve": [
@@ -4967,9 +7220,9 @@
         },
         {
           "date": "2026-12-08",
-          "equity": 2993942.0,
-          "bench": 2971662.0,
-          "dd_pct": -0.56
+          "equity": 2999777.0,
+          "bench": 2974838.0,
+          "dd_pct": -0.36
         }
       ],
       "recent_trades": [
@@ -5037,27 +7290,28 @@
     },
     "boost_blend": {
       "label": "Boost V1 混合(10万)",
+      "generation": "LEGACY",
       "tier": "PROD_FROZEN",
       "tier_label": "少額本番",
       "cadence_label": "米国3x:MA200切替即時・暗号4H:日次",
       "started_at": "2026-12-04",
       "last_date": "2026-12-08",
       "initial_capital": 100000.0,
-      "equity_ideal_jpy": 99747.0,
-      "equity_jpy": 99580.0,
-      "equity_strict_2x_jpy": 99413.0,
-      "equity_after_tax_jpy": 99580.0,
+      "equity_ideal_jpy": 99905.0,
+      "equity_jpy": 99738.0,
+      "equity_strict_2x_jpy": 99571.0,
+      "equity_after_tax_jpy": 99738.0,
       "est_tax_jpy": 0.0,
       "cash_jpy": -167.0,
-      "total_pnl_jpy": -420.0,
-      "ret_ideal_pct": -0.25,
-      "ret_pct": -0.42,
-      "ret_strict_2x_pct": -0.59,
-      "dd_pct": -0.42,
-      "bench_ret_pct": -1.22,
-      "alpha_vs_spy_pct": 0.8,
+      "total_pnl_jpy": -262.0,
+      "ret_ideal_pct": -0.09,
+      "ret_pct": -0.26,
+      "ret_strict_2x_pct": -0.43,
+      "dd_pct": -0.26,
+      "bench_ret_pct": -1.11,
+      "alpha_vs_spy_pct": 0.85,
       "realized_pnl_jpy": 0.0,
-      "unrealized_pnl_jpy": -154.0,
+      "unrealized_pnl_jpy": -130.0,
       "total_cost_jpy": 167.0,
       "total_swap_jpy": 0.0,
       "trades_today": 0,
@@ -5070,9 +7324,9 @@
           "qty": 7.6485,
           "unit": "株",
           "avg_cost": 81.376,
-          "cur_price": 81.25,
-          "value_jpy": 99747.0,
-          "pnl_jpy": -154.0
+          "cur_price": 81.27,
+          "value_jpy": 99905.0,
+          "pnl_jpy": -130.0
         }
       ],
       "equity_curve": [
@@ -5096,9 +7350,9 @@
         },
         {
           "date": "2026-12-08",
-          "equity": 99580.0,
-          "bench": 98784.0,
-          "dd_pct": -0.42
+          "equity": 99738.0,
+          "bench": 98890.0,
+          "dd_pct": -0.26
         }
       ],
       "recent_trades": [
@@ -5120,27 +7374,28 @@
     },
     "boost_us3x": {
       "label": "Boost 米国3倍単体",
+      "generation": "LEGACY",
       "tier": "BENCHMARK",
       "tier_label": "3倍比較",
       "cadence_label": "QQQ MA200切替時のみ執行(超低回転)",
       "started_at": "2026-12-07",
       "last_date": "2026-12-08",
       "initial_capital": 100000.0,
-      "equity_ideal_jpy": 100020.0,
-      "equity_jpy": 99870.0,
-      "equity_strict_2x_jpy": 99720.0,
-      "equity_after_tax_jpy": 99870.0,
+      "equity_ideal_jpy": 100164.0,
+      "equity_jpy": 100015.0,
+      "equity_strict_2x_jpy": 99865.0,
+      "equity_after_tax_jpy": 100015.0,
       "est_tax_jpy": 0.0,
       "cash_jpy": 8581.0,
-      "total_pnl_jpy": -130.0,
-      "ret_ideal_pct": 0.02,
-      "ret_pct": -0.13,
-      "ret_strict_2x_pct": -0.28,
-      "dd_pct": -0.23,
-      "bench_ret_pct": -0.94,
-      "alpha_vs_spy_pct": 0.81,
+      "total_pnl_jpy": 15.0,
+      "ret_ideal_pct": 0.16,
+      "ret_pct": 0.01,
+      "ret_strict_2x_pct": -0.13,
+      "dd_pct": -0.09,
+      "bench_ret_pct": -0.84,
+      "alpha_vs_spy_pct": 0.85,
       "realized_pnl_jpy": 0.0,
-      "unrealized_pnl_jpy": -138.0,
+      "unrealized_pnl_jpy": -116.0,
       "total_cost_jpy": 150.0,
       "total_swap_jpy": 0.0,
       "trades_today": 0,
@@ -5153,9 +7408,9 @@
           "qty": 7.0,
           "unit": "株",
           "avg_cost": 81.373,
-          "cur_price": 81.25,
-          "value_jpy": 91289.0,
-          "pnl_jpy": -138.0
+          "cur_price": 81.27,
+          "value_jpy": 91434.0,
+          "pnl_jpy": -116.0
         }
       ],
       "equity_curve": [
@@ -5167,9 +7422,9 @@
         },
         {
           "date": "2026-12-08",
-          "equity": 99870.0,
-          "bench": 99055.0,
-          "dd_pct": -0.23
+          "equity": 100015.0,
+          "bench": 99161.0,
+          "dd_pct": -0.09
         }
       ],
       "recent_trades": [
@@ -5192,27 +7447,28 @@
     },
     "boost_crypto": {
       "label": "Boost 暗号3強4H単体",
+      "generation": "LEGACY",
       "tier": "BENCHMARK",
       "tier_label": "暗号比較",
       "cadence_label": "BTC/ETH/SOL 4H現物1.0x:日次(DB±6%)",
       "started_at": "2026-12-07",
       "last_date": "2026-12-08",
       "initial_capital": 100000.0,
-      "equity_ideal_jpy": 100020.0,
-      "equity_jpy": 99870.0,
-      "equity_strict_2x_jpy": 99720.0,
-      "equity_after_tax_jpy": 99870.0,
+      "equity_ideal_jpy": 100164.0,
+      "equity_jpy": 100015.0,
+      "equity_strict_2x_jpy": 99865.0,
+      "equity_after_tax_jpy": 100015.0,
       "est_tax_jpy": 0.0,
       "cash_jpy": 8581.0,
-      "total_pnl_jpy": -130.0,
-      "ret_ideal_pct": 0.02,
-      "ret_pct": -0.13,
-      "ret_strict_2x_pct": -0.28,
-      "dd_pct": -0.23,
-      "bench_ret_pct": -0.94,
-      "alpha_vs_spy_pct": 0.81,
+      "total_pnl_jpy": 15.0,
+      "ret_ideal_pct": 0.16,
+      "ret_pct": 0.01,
+      "ret_strict_2x_pct": -0.13,
+      "dd_pct": -0.09,
+      "bench_ret_pct": -0.84,
+      "alpha_vs_spy_pct": 0.85,
       "realized_pnl_jpy": 0.0,
-      "unrealized_pnl_jpy": -138.0,
+      "unrealized_pnl_jpy": -116.0,
       "total_cost_jpy": 150.0,
       "total_swap_jpy": 0.0,
       "trades_today": 0,
@@ -5225,9 +7481,9 @@
           "qty": 7.0,
           "unit": "株",
           "avg_cost": 81.373,
-          "cur_price": 81.25,
-          "value_jpy": 91289.0,
-          "pnl_jpy": -138.0
+          "cur_price": 81.27,
+          "value_jpy": 91434.0,
+          "pnl_jpy": -116.0
         }
       ],
       "equity_curve": [
@@ -5239,9 +7495,9 @@
         },
         {
           "date": "2026-12-08",
-          "equity": 99870.0,
-          "bench": 99055.0,
-          "dd_pct": -0.23
+          "equity": 100015.0,
+          "bench": 99161.0,
+          "dd_pct": -0.09
         }
       ],
       "recent_trades": [
@@ -5264,30 +7520,31 @@
     },
     "jp_short_term": {
       "label": "日本株 短期スイング",
+      "generation": "LEGACY",
       "tier": "SHADOW",
       "tier_label": "シャドウ",
       "cadence_label": "東京大引け後 毎営業日(DB±1.5%・整数1株)",
       "started_at": "2026-12-04",
       "last_date": "2026-12-08",
       "initial_capital": 3000000.0,
-      "equity_ideal_jpy": 2997370.0,
-      "equity_jpy": 2993905.0,
-      "equity_strict_2x_jpy": 2990440.0,
-      "equity_after_tax_jpy": 2993905.0,
+      "equity_ideal_jpy": 3000699.0,
+      "equity_jpy": 2997234.0,
+      "equity_strict_2x_jpy": 2993769.0,
+      "equity_after_tax_jpy": 2997234.0,
       "est_tax_jpy": 0.0,
       "cash_jpy": 1204336.0,
-      "total_pnl_jpy": -6095.0,
-      "ret_ideal_pct": -0.09,
-      "ret_pct": -0.2,
-      "ret_strict_2x_pct": -0.32,
-      "dd_pct": -0.27,
-      "bench_ret_pct": -1.22,
-      "alpha_vs_spy_pct": 1.01,
+      "total_pnl_jpy": -2766.0,
+      "ret_ideal_pct": 0.02,
+      "ret_pct": -0.09,
+      "ret_strict_2x_pct": -0.21,
+      "dd_pct": -0.15,
+      "bench_ret_pct": -1.11,
+      "alpha_vs_spy_pct": 1.02,
       "realized_pnl_jpy": -8766.0,
-      "unrealized_pnl_jpy": 2672.0,
+      "unrealized_pnl_jpy": 6000.0,
       "total_cost_jpy": 3465.0,
       "total_swap_jpy": 0.0,
-      "trades_today": 4,
+      "trades_today": 0,
       "last_exec_summary": "約定 4件 (日本株短期スイング日次執行)",
       "governance_status": "NORMAL",
       "pit_snapshots_count": 2,
@@ -5297,180 +7554,180 @@
           "qty": 5.0926,
           "unit": "株",
           "avg_cost": 6487.214,
-          "cur_price": 6790.0,
-          "value_jpy": 34579.0,
-          "pnl_jpy": 1542.0
+          "cur_price": 6800.0,
+          "value_jpy": 34630.0,
+          "pnl_jpy": 1593.0
         },
         {
           "asset": "3692.T",
           "qty": 16.9953,
           "unit": "株",
           "avg_cost": 7453.1,
-          "cur_price": 7360.0,
-          "value_jpy": 125086.0,
-          "pnl_jpy": -1582.0
+          "cur_price": 7420.0,
+          "value_jpy": 126105.0,
+          "pnl_jpy": -563.0
         },
         {
           "asset": "4180.T",
           "qty": 36.5297,
           "unit": "株",
           "avg_cost": 1315.463,
-          "cur_price": 1351.0,
-          "value_jpy": 49352.0,
-          "pnl_jpy": 1298.0
+          "cur_price": 1389.0,
+          "value_jpy": 50740.0,
+          "pnl_jpy": 2686.0
         },
         {
           "asset": "4258.T",
           "qty": 4.5961,
           "unit": "株",
           "avg_cost": 7187.994,
-          "cur_price": 7850.0,
-          "value_jpy": 36079.0,
-          "pnl_jpy": 3043.0
+          "cur_price": 7400.0,
+          "value_jpy": 34011.0,
+          "pnl_jpy": 974.0
         },
         {
           "asset": "4478.T",
           "qty": 16.9312,
           "unit": "株",
           "avg_cost": 2838.156,
-          "cur_price": 2844.0,
-          "value_jpy": 48152.0,
-          "pnl_jpy": 99.0
+          "cur_price": 2997.0,
+          "value_jpy": 50743.0,
+          "pnl_jpy": 2689.0
         },
         {
           "asset": "4493.T",
           "qty": 47.1675,
           "unit": "株",
           "avg_cost": 2057.682,
-          "cur_price": 2085.0,
-          "value_jpy": 98344.0,
-          "pnl_jpy": 1289.0
+          "cur_price": 2037.0,
+          "value_jpy": 96080.0,
+          "pnl_jpy": -976.0
         },
         {
           "asset": "4502.T",
           "qty": 6.3433,
           "unit": "株",
           "avg_cost": 7402.232,
-          "cur_price": 7247.0,
-          "value_jpy": 45970.0,
-          "pnl_jpy": -985.0
+          "cur_price": 7384.0,
+          "value_jpy": 46839.0,
+          "pnl_jpy": -116.0
         },
         {
           "asset": "4704.T",
           "qty": 7.6475,
           "unit": "株",
           "avg_cost": 8247.172,
-          "cur_price": 8526.0,
-          "value_jpy": 65202.0,
-          "pnl_jpy": 2132.0
+          "cur_price": 8737.0,
+          "value_jpy": 66816.0,
+          "pnl_jpy": 3746.0
         },
         {
           "asset": "6098.T",
           "qty": 6.0517,
           "unit": "株",
           "avg_cost": 16738.615,
-          "cur_price": 17360.0,
-          "value_jpy": 105058.0,
-          "pnl_jpy": 3760.0
+          "cur_price": 16720.0,
+          "value_jpy": 101184.0,
+          "pnl_jpy": -113.0
         },
         {
           "asset": "6367.T",
           "qty": 4.4444,
           "unit": "株",
           "avg_cost": 24327.054,
-          "cur_price": 23830.0,
-          "value_jpy": 105911.0,
-          "pnl_jpy": -2209.0
+          "cur_price": 24130.0,
+          "value_jpy": 107244.0,
+          "pnl_jpy": -876.0
         },
         {
           "asset": "6501.T",
           "qty": 32.0,
           "unit": "株",
           "avg_cost": 5688.326,
-          "cur_price": 5559.0,
-          "value_jpy": 177888.0,
-          "pnl_jpy": -4138.0
+          "cur_price": 5655.0,
+          "value_jpy": 180960.0,
+          "pnl_jpy": -1066.0
         },
         {
           "asset": "6758.T",
           "qty": 9.96,
           "unit": "株",
           "avg_cost": 4251.728,
-          "cur_price": 4186.0,
-          "value_jpy": 41692.0,
-          "pnl_jpy": -655.0
+          "cur_price": 4237.0,
+          "value_jpy": 42200.0,
+          "pnl_jpy": -147.0
         },
         {
           "asset": "6920.T",
           "qty": 1.608,
           "unit": "株",
           "avg_cost": 36981.127,
-          "cur_price": 38050.0,
-          "value_jpy": 61185.0,
-          "pnl_jpy": 1719.0
+          "cur_price": 36660.0,
+          "value_jpy": 58950.0,
+          "pnl_jpy": -516.0
         },
         {
           "asset": "7203.T",
           "qty": 34.0,
           "unit": "株",
           "avg_cost": 3452.762,
-          "cur_price": 3419.0,
-          "value_jpy": 116246.0,
-          "pnl_jpy": -1148.0
+          "cur_price": 3484.0,
+          "value_jpy": 118456.0,
+          "pnl_jpy": 1062.0
         },
         {
           "asset": "7974.T",
           "qty": 8.3324,
           "unit": "株",
           "avg_cost": 8650.62,
-          "cur_price": 8401.0,
-          "value_jpy": 70000.0,
-          "pnl_jpy": -2080.0
+          "cur_price": 8489.0,
+          "value_jpy": 70733.0,
+          "pnl_jpy": -1347.0
         },
         {
           "asset": "8035.T",
           "qty": 8.3294,
           "unit": "株",
           "avg_cost": 8545.503,
-          "cur_price": 8783.0,
-          "value_jpy": 73157.0,
-          "pnl_jpy": 1978.0
+          "cur_price": 8335.0,
+          "value_jpy": 69426.0,
+          "pnl_jpy": -1753.0
         },
         {
           "asset": "8058.T",
           "qty": 29.0722,
           "unit": "株",
           "avg_cost": 5340.94,
-          "cur_price": 5286.0,
-          "value_jpy": 153675.0,
-          "pnl_jpy": -1597.0
+          "cur_price": 5340.0,
+          "value_jpy": 155245.0,
+          "pnl_jpy": -27.0
         },
         {
           "asset": "9432.T",
           "qty": 606.0,
           "unit": "株",
           "avg_cost": 173.612,
-          "cur_price": 173.4,
-          "value_jpy": 105080.0,
-          "pnl_jpy": -128.0
+          "cur_price": 173.2,
+          "value_jpy": 104959.0,
+          "pnl_jpy": -249.0
         },
         {
           "asset": "9983.T",
           "qty": 3.0,
           "unit": "株",
           "avg_cost": 78977.831,
-          "cur_price": 78300.0,
-          "value_jpy": 234900.0,
-          "pnl_jpy": -2033.0
+          "cur_price": 79500.0,
+          "value_jpy": 238500.0,
+          "pnl_jpy": 1567.0
         },
         {
           "asset": "9984.T",
           "qty": 12.4961,
           "unit": "株",
           "avg_cost": 3172.528,
-          "cur_price": 3362.0,
-          "value_jpy": 42012.0,
-          "pnl_jpy": 2368.0
+          "cur_price": 3127.0,
+          "value_jpy": 39075.0,
+          "pnl_jpy": -569.0
         }
       ],
       "equity_curve": [
@@ -5494,9 +7751,9 @@
         },
         {
           "date": "2026-12-08",
-          "equity": 2993905.0,
-          "bench": 2963518.0,
-          "dd_pct": -0.27
+          "equity": 2997234.0,
+          "bench": 2966685.0,
+          "dd_pct": -0.15
         }
       ],
       "recent_trades": [
@@ -5858,30 +8115,31 @@
     },
     "jp_short_meta": {
       "label": "日本株短期×メタML",
+      "generation": "LEGACY",
       "tier": "SHADOW",
       "tier_label": "シャドウML",
       "cadence_label": "既存6エンジン×2次メタAI(コスト控除勝率フィルター)",
       "started_at": "2026-12-07",
       "last_date": "2026-12-08",
       "initial_capital": 3000000.0,
-      "equity_ideal_jpy": 2998082.0,
-      "equity_jpy": 2997664.0,
-      "equity_strict_2x_jpy": 2997245.0,
-      "equity_after_tax_jpy": 2997568.0,
+      "equity_ideal_jpy": 3001296.0,
+      "equity_jpy": 3000878.0,
+      "equity_strict_2x_jpy": 3000459.0,
+      "equity_after_tax_jpy": 3000782.0,
       "est_tax_jpy": 96.0,
       "cash_jpy": 2702581.0,
-      "total_pnl_jpy": -2336.0,
-      "ret_ideal_pct": -0.06,
-      "ret_pct": -0.08,
-      "ret_strict_2x_pct": -0.09,
-      "dd_pct": -0.08,
-      "bench_ret_pct": 0.12,
+      "total_pnl_jpy": 878.0,
+      "ret_ideal_pct": 0.04,
+      "ret_pct": 0.03,
+      "ret_strict_2x_pct": 0.02,
+      "dd_pct": 0.0,
+      "bench_ret_pct": 0.22,
       "alpha_vs_spy_pct": -0.19,
       "realized_pnl_jpy": 473.0,
-      "unrealized_pnl_jpy": -2809.0,
+      "unrealized_pnl_jpy": 405.0,
       "total_cost_jpy": 418.0,
       "total_swap_jpy": 0.0,
-      "trades_today": 2,
+      "trades_today": 0,
       "last_exec_summary": "約定 2件 (日本株短期スイング日次執行)",
       "governance_status": "NORMAL",
       "pit_snapshots_count": 2,
@@ -5891,72 +8149,72 @@
           "qty": 4.0,
           "unit": "株",
           "avg_cost": 7429.052,
-          "cur_price": 7360.0,
-          "value_jpy": 29440.0,
-          "pnl_jpy": -276.0
+          "cur_price": 7420.0,
+          "value_jpy": 29680.0,
+          "pnl_jpy": -36.0
         },
         {
           "asset": "6098.T",
           "qty": 1.0,
           "unit": "株",
           "avg_cost": 16740.398,
-          "cur_price": 17360.0,
-          "value_jpy": 17360.0,
-          "pnl_jpy": 620.0
+          "cur_price": 16720.0,
+          "value_jpy": 16720.0,
+          "pnl_jpy": -20.0
         },
         {
           "asset": "6367.T",
           "qty": 1.0,
           "unit": "株",
           "avg_cost": 24159.439,
-          "cur_price": 23830.0,
-          "value_jpy": 23830.0,
-          "pnl_jpy": -329.0
+          "cur_price": 24130.0,
+          "value_jpy": 24130.0,
+          "pnl_jpy": -29.0
         },
         {
           "asset": "6501.T",
           "qty": 8.0,
           "unit": "株",
           "avg_cost": 5565.782,
-          "cur_price": 5559.0,
-          "value_jpy": 44472.0,
-          "pnl_jpy": -54.0
+          "cur_price": 5655.0,
+          "value_jpy": 45240.0,
+          "pnl_jpy": 714.0
         },
         {
           "asset": "7203.T",
           "qty": 10.0,
           "unit": "株",
           "avg_cost": 3488.25,
-          "cur_price": 3419.0,
-          "value_jpy": 34190.0,
-          "pnl_jpy": -693.0
+          "cur_price": 3484.0,
+          "value_jpy": 34840.0,
+          "pnl_jpy": -43.0
         },
         {
           "asset": "7974.T",
           "qty": 3.0,
           "unit": "株",
           "avg_cost": 8499.357,
-          "cur_price": 8401.0,
-          "value_jpy": 25203.0,
-          "pnl_jpy": -295.0
+          "cur_price": 8489.0,
+          "value_jpy": 25467.0,
+          "pnl_jpy": -31.0
         },
         {
           "asset": "8058.T",
           "qty": 8.0,
           "unit": "株",
           "avg_cost": 5346.515,
-          "cur_price": 5286.0,
-          "value_jpy": 42288.0,
-          "pnl_jpy": -484.0
+          "cur_price": 5340.0,
+          "value_jpy": 42720.0,
+          "pnl_jpy": -52.0
         },
         {
           "asset": "9983.T",
           "qty": 1.0,
           "unit": "株",
           "avg_cost": 79596.99,
-          "cur_price": 78300.0,
-          "value_jpy": 78300.0,
-          "pnl_jpy": -1297.0
+          "cur_price": 79500.0,
+          "value_jpy": 79500.0,
+          "pnl_jpy": -97.0
         }
       ],
       "equity_curve": [
@@ -5968,9 +8226,9 @@
         },
         {
           "date": "2026-12-08",
-          "equity": 2997664.0,
-          "bench": 3003480.0,
-          "dd_pct": -0.08
+          "equity": 3000878.0,
+          "bench": 3006689.0,
+          "dd_pct": 0.0
         }
       ],
       "recent_trades": [
@@ -6128,30 +8386,31 @@
     },
     "v3_fx_meta": {
       "label": "FX V3.0×メタML",
+      "generation": "LEGACY",
       "tier": "SHADOW",
       "tier_label": "シャドウML",
       "cadence_label": "既存FX V3.0×2次メタAI(ダマシ見送り＆サイズ調整)",
       "started_at": "2026-12-07",
       "last_date": "2026-12-08",
       "initial_capital": 1000000.0,
-      "equity_ideal_jpy": 1000371.0,
-      "equity_jpy": 1000257.0,
-      "equity_strict_2x_jpy": 1000143.0,
-      "equity_after_tax_jpy": 1000257.0,
+      "equity_ideal_jpy": 1000961.0,
+      "equity_jpy": 1000846.0,
+      "equity_strict_2x_jpy": 1000732.0,
+      "equity_after_tax_jpy": 1000846.0,
       "est_tax_jpy": 0.0,
       "cash_jpy": 1000023.0,
-      "total_pnl_jpy": 257.0,
-      "ret_ideal_pct": 0.04,
-      "ret_pct": 0.03,
-      "ret_strict_2x_pct": 0.01,
+      "total_pnl_jpy": 846.0,
+      "ret_ideal_pct": 0.1,
+      "ret_pct": 0.08,
+      "ret_strict_2x_pct": 0.07,
       "dd_pct": 0.0,
-      "bench_ret_pct": 0.12,
-      "alpha_vs_spy_pct": -0.09,
+      "bench_ret_pct": 0.22,
+      "alpha_vs_spy_pct": -0.14,
       "realized_pnl_jpy": 0.0,
-      "unrealized_pnl_jpy": 233.0,
+      "unrealized_pnl_jpy": 823.0,
       "total_cost_jpy": 114.0,
       "total_swap_jpy": 23.0,
-      "trades_today": 1,
+      "trades_today": 0,
       "last_exec_summary": "約定 1件 (日次FX V3.0/ヘッジ調整)",
       "governance_status": "NORMAL",
       "pit_snapshots_count": 2,
@@ -6162,17 +8421,17 @@
           "unit": "万通貨",
           "avg_cost": 1.087,
           "cur_price": 1.087,
-          "value_jpy": -34885.0,
-          "pnl_jpy": 4.0
+          "value_jpy": -34925.0,
+          "pnl_jpy": 11.0
         },
         {
           "asset": "USD/JPY",
           "qty": 0.27,
           "unit": "万通貨",
           "avg_cost": 160.423,
-          "cur_price": 160.508,
-          "value_jpy": 433372.0,
-          "pnl_jpy": 229.0
+          "cur_price": 160.724,
+          "value_jpy": 433955.0,
+          "pnl_jpy": 812.0
         }
       ],
       "equity_curve": [
@@ -6184,8 +8443,8 @@
         },
         {
           "date": "2026-12-08",
-          "equity": 1000257.0,
-          "bench": 1001160.0,
+          "equity": 1000846.0,
+          "bench": 1002230.0,
           "dd_pct": 0.0
         }
       ],
@@ -6244,14 +8503,15 @@
       {
         "bot_key": "v3_fx_meta",
         "label": "FX V3.0×メタML",
+        "generation": "LEGACY",
         "tier_label": "シャドウML",
         "n_days": 2,
         "n_ret": 1,
         "stat_ready": false,
-        "ret_pct": 0.03,
-        "ret_ideal_pct": 0.04,
-        "ret_2x_pct": 0.01,
-        "cost_drag_1x_pct": 0.01,
+        "ret_pct": 0.08,
+        "ret_ideal_pct": 0.1,
+        "ret_2x_pct": 0.07,
+        "cost_drag_1x_pct": 0.02,
         "cost_drag_2x_pct": 0.03,
         "vol_ann_pct": 0.0,
         "sharpe": 0.0,
@@ -6266,15 +8526,16 @@
       {
         "bot_key": "v3_fx_full",
         "label": "FX V3.0 フル単体",
+        "generation": "LEGACY",
         "tier_label": "FX単体",
         "n_days": 2,
         "n_ret": 1,
         "stat_ready": false,
-        "ret_pct": -0.02,
-        "ret_ideal_pct": 0.0,
-        "ret_2x_pct": -0.04,
-        "cost_drag_1x_pct": 0.02,
-        "cost_drag_2x_pct": 0.04,
+        "ret_pct": 0.07,
+        "ret_ideal_pct": 0.1,
+        "ret_2x_pct": 0.05,
+        "cost_drag_1x_pct": 0.03,
+        "cost_drag_2x_pct": 0.05,
         "vol_ann_pct": 0.0,
         "sharpe": 0.0,
         "t_stat": 0.0,
@@ -6288,15 +8549,16 @@
       {
         "bot_key": "jp_short_meta",
         "label": "日本株短期×メタML",
+        "generation": "LEGACY",
         "tier_label": "シャドウML",
         "n_days": 2,
         "n_ret": 1,
         "stat_ready": false,
-        "ret_pct": -0.08,
-        "ret_ideal_pct": -0.06,
-        "ret_2x_pct": -0.09,
-        "cost_drag_1x_pct": 0.02,
-        "cost_drag_2x_pct": 0.03,
+        "ret_pct": 0.03,
+        "ret_ideal_pct": 0.04,
+        "ret_2x_pct": 0.02,
+        "cost_drag_1x_pct": 0.01,
+        "cost_drag_2x_pct": 0.02,
         "vol_ann_pct": 0.0,
         "sharpe": 0.0,
         "t_stat": 0.0,
@@ -6310,15 +8572,16 @@
       {
         "bot_key": "boost_crypto",
         "label": "Boost 暗号3強4H単体",
+        "generation": "LEGACY",
         "tier_label": "暗号比較",
         "n_days": 2,
         "n_ret": 1,
         "stat_ready": false,
-        "ret_pct": -0.13,
-        "ret_ideal_pct": 0.02,
-        "ret_2x_pct": -0.28,
+        "ret_pct": 0.01,
+        "ret_ideal_pct": 0.16,
+        "ret_2x_pct": -0.13,
         "cost_drag_1x_pct": 0.15,
-        "cost_drag_2x_pct": 0.3,
+        "cost_drag_2x_pct": 0.29,
         "vol_ann_pct": 0.0,
         "sharpe": 0.0,
         "t_stat": 0.0,
@@ -6332,15 +8595,16 @@
       {
         "bot_key": "boost_us3x",
         "label": "Boost 米国3倍単体",
+        "generation": "LEGACY",
         "tier_label": "3倍比較",
         "n_days": 2,
         "n_ret": 1,
         "stat_ready": false,
-        "ret_pct": -0.13,
-        "ret_ideal_pct": 0.02,
-        "ret_2x_pct": -0.28,
+        "ret_pct": 0.01,
+        "ret_ideal_pct": 0.16,
+        "ret_2x_pct": -0.13,
         "cost_drag_1x_pct": 0.15,
-        "cost_drag_2x_pct": 0.3,
+        "cost_drag_2x_pct": 0.29,
         "vol_ann_pct": 0.0,
         "sharpe": 0.0,
         "t_stat": 0.0,
@@ -6354,14 +8618,15 @@
       {
         "bot_key": "v2_hrp",
         "label": "旧Crossandra V2 (HRP)",
+        "generation": "LEGACY",
         "tier_label": "旧王者",
         "n_days": 2,
         "n_ret": 1,
         "stat_ready": false,
-        "ret_pct": -0.2,
-        "ret_ideal_pct": -0.13,
-        "ret_2x_pct": -0.28,
-        "cost_drag_1x_pct": 0.07,
+        "ret_pct": -0.01,
+        "ret_ideal_pct": 0.07,
+        "ret_2x_pct": -0.08,
+        "cost_drag_1x_pct": 0.08,
         "cost_drag_2x_pct": 0.15,
         "vol_ann_pct": 0.0,
         "sharpe": 0.0,
@@ -6374,15 +8639,154 @@
         "max_dd_pct": -0.56
       },
       {
+        "bot_key": "stockml_v3_us_r04",
+        "label": "新V3.0 米国株 R-04(L=3)",
+        "generation": "NEW",
+        "tier_label": "新US本番",
+        "n_days": 1,
+        "n_ret": 0,
+        "stat_ready": false,
+        "ret_pct": -0.04,
+        "ret_ideal_pct": 0.0,
+        "ret_2x_pct": -0.07,
+        "cost_drag_1x_pct": 0.04,
+        "cost_drag_2x_pct": 0.07,
+        "vol_ann_pct": 0.0,
+        "sharpe": 0.0,
+        "t_stat": 0.0,
+        "p_value": 0.5,
+        "dsr_pct": 50.0,
+        "ir_vs_spy": 0.0,
+        "win_rate_pct": 0.0,
+        "profit_factor": 1.0,
+        "max_dd_pct": -0.04
+      },
+      {
+        "bot_key": "stockml_v3_hrp14",
+        "label": "新V3.0 14本因果HRP",
+        "generation": "NEW",
+        "tier_label": "新HRP本番",
+        "n_days": 1,
+        "n_ret": 0,
+        "stat_ready": false,
+        "ret_pct": -0.08,
+        "ret_ideal_pct": 0.0,
+        "ret_2x_pct": -0.15,
+        "cost_drag_1x_pct": 0.08,
+        "cost_drag_2x_pct": 0.15,
+        "vol_ann_pct": 0.0,
+        "sharpe": 0.0,
+        "t_stat": 0.0,
+        "p_value": 0.5,
+        "dsr_pct": 50.0,
+        "ir_vs_spy": 0.0,
+        "win_rate_pct": 0.0,
+        "profit_factor": 1.0,
+        "max_dd_pct": -0.08
+      },
+      {
+        "bot_key": "stockml_v3_jp5",
+        "label": "新V3.0 日本株5本柱 (+SE11)",
+        "generation": "NEW",
+        "tier_label": "新JP本番",
+        "n_days": 1,
+        "n_ret": 0,
+        "stat_ready": false,
+        "ret_pct": -0.09,
+        "ret_ideal_pct": 0.0,
+        "ret_2x_pct": -0.17,
+        "cost_drag_1x_pct": 0.09,
+        "cost_drag_2x_pct": 0.17,
+        "vol_ann_pct": 0.0,
+        "sharpe": 0.0,
+        "t_stat": 0.0,
+        "p_value": 0.5,
+        "dsr_pct": 50.0,
+        "ir_vs_spy": 0.0,
+        "win_rate_pct": 0.0,
+        "profit_factor": 1.0,
+        "max_dd_pct": -0.09
+      },
+      {
+        "bot_key": "stockml_v3_all",
+        "label": "★新V3.0 統合マスター",
+        "generation": "NEW",
+        "tier_label": "新V3.0本番",
+        "n_days": 1,
+        "n_ret": 0,
+        "stat_ready": false,
+        "ret_pct": -0.11,
+        "ret_ideal_pct": 0.0,
+        "ret_2x_pct": -0.23,
+        "cost_drag_1x_pct": 0.11,
+        "cost_drag_2x_pct": 0.23,
+        "vol_ann_pct": 0.0,
+        "sharpe": 0.0,
+        "t_stat": 0.0,
+        "p_value": 0.5,
+        "dsr_pct": 50.0,
+        "ir_vs_spy": 0.0,
+        "win_rate_pct": 0.0,
+        "profit_factor": 1.0,
+        "max_dd_pct": -0.11
+      },
+      {
+        "bot_key": "stockml_v3_us_r04_cta",
+        "label": "★新V3.0 米国R-04×CTA循環",
+        "generation": "NEW",
+        "tier_label": "新US最適",
+        "n_days": 1,
+        "n_ret": 0,
+        "stat_ready": false,
+        "ret_pct": -0.14,
+        "ret_ideal_pct": 0.0,
+        "ret_2x_pct": -0.29,
+        "cost_drag_1x_pct": 0.14,
+        "cost_drag_2x_pct": 0.29,
+        "vol_ann_pct": 0.0,
+        "sharpe": 0.0,
+        "t_stat": 0.0,
+        "p_value": 0.5,
+        "dsr_pct": 50.0,
+        "ir_vs_spy": 0.0,
+        "win_rate_pct": 0.0,
+        "profit_factor": 1.0,
+        "max_dd_pct": -0.14
+      },
+      {
+        "bot_key": "stockml_v3_cta",
+        "label": "新V3.0 CTA_NE6_VT12",
+        "generation": "NEW",
+        "tier_label": "新CTA本番",
+        "n_days": 1,
+        "n_ret": 0,
+        "stat_ready": false,
+        "ret_pct": -0.18,
+        "ret_ideal_pct": 0.0,
+        "ret_2x_pct": -0.35,
+        "cost_drag_1x_pct": 0.18,
+        "cost_drag_2x_pct": 0.35,
+        "vol_ann_pct": 0.0,
+        "sharpe": 0.0,
+        "t_stat": 0.0,
+        "p_value": 0.5,
+        "dsr_pct": 50.0,
+        "ir_vs_spy": 0.0,
+        "win_rate_pct": 0.0,
+        "profit_factor": 1.0,
+        "max_dd_pct": -0.18
+      },
+      {
         "bot_key": "jp_short_term",
         "label": "日本株 短期スイング",
+        "generation": "LEGACY",
         "tier_label": "シャドウ",
         "n_days": 4,
         "n_ret": 3,
         "stat_ready": false,
-        "ret_pct": -0.2,
-        "ret_ideal_pct": -0.09,
-        "ret_2x_pct": -0.32,
+        "ret_pct": -0.09,
+        "ret_ideal_pct": 0.02,
+        "ret_2x_pct": -0.21,
         "cost_drag_1x_pct": 0.11,
         "cost_drag_2x_pct": 0.23,
         "vol_ann_pct": 3.3,
@@ -6398,13 +8802,14 @@
       {
         "bot_key": "boost_blend",
         "label": "Boost V1 混合(10万)",
+        "generation": "LEGACY",
         "tier_label": "少額本番",
         "n_days": 4,
         "n_ret": 3,
         "stat_ready": false,
-        "ret_pct": -0.42,
-        "ret_ideal_pct": -0.25,
-        "ret_2x_pct": -0.59,
+        "ret_pct": -0.26,
+        "ret_ideal_pct": -0.09,
+        "ret_2x_pct": -0.43,
         "cost_drag_1x_pct": 0.17,
         "cost_drag_2x_pct": 0.34,
         "vol_ann_pct": 1.2,
@@ -6420,14 +8825,15 @@
       {
         "bot_key": "v3_grand_master",
         "label": "V3.0 グランドマスター",
+        "generation": "LEGACY",
         "tier_label": "本番1軍",
         "n_days": 4,
         "n_ret": 3,
         "stat_ready": false,
-        "ret_pct": -1.16,
-        "ret_ideal_pct": -1.03,
-        "ret_2x_pct": -1.3,
-        "cost_drag_1x_pct": 0.13,
+        "ret_pct": -1.12,
+        "ret_ideal_pct": -0.98,
+        "ret_2x_pct": -1.25,
+        "cost_drag_1x_pct": 0.14,
         "cost_drag_2x_pct": 0.27,
         "vol_ann_pct": 4.9,
         "sharpe": -17.65,
@@ -6442,15 +8848,16 @@
       {
         "bot_key": "v3_hrp14_small",
         "label": "V3.0 14本因果HRP",
+        "generation": "LEGACY",
         "tier_label": "本番1軍",
         "n_days": 4,
         "n_ret": 3,
         "stat_ready": false,
-        "ret_pct": -0.38,
-        "ret_ideal_pct": -0.3,
-        "ret_2x_pct": -0.46,
-        "cost_drag_1x_pct": 0.08,
-        "cost_drag_2x_pct": 0.16,
+        "ret_pct": -0.4,
+        "ret_ideal_pct": -0.33,
+        "ret_2x_pct": -0.48,
+        "cost_drag_1x_pct": 0.07,
+        "cost_drag_2x_pct": 0.15,
         "vol_ann_pct": 1.1,
         "sharpe": -23.17,
         "t_stat": -2.53,
@@ -6509,22 +8916,22 @@
       "horizons": {
         "1d": {
           "blend_weight": {
-            "n": 1,
-            "mean_ic": -0.2653,
-            "ic_ir": 0.0,
-            "pos_rate": 0.0
+            "n": 0,
+            "mean_ic": null,
+            "ic_ir": null,
+            "pos_rate": null
           },
           "neg_ibs": {
-            "n": 1,
-            "mean_ic": 0.205,
-            "ic_ir": 0.0,
-            "pos_rate": 100.0
+            "n": 0,
+            "mean_ic": null,
+            "ic_ir": null,
+            "pos_rate": null
           },
           "mom_20d": {
-            "n": 1,
-            "mean_ic": -0.287,
-            "ic_ir": 0.0,
-            "pos_rate": 0.0
+            "n": 0,
+            "mean_ic": null,
+            "ic_ir": null,
+            "pos_rate": null
           }
         },
         "5d": {
@@ -6601,9 +9008,291 @@
     },
     "feature_drift": {
       "status": "NORMAL",
-      "max_abs_z": 1.49,
+      "max_abs_z": 1.51,
       "alert_count": 0,
       "alerts": []
+    },
+    "elord_fdr": {
+      "alpha_target": 0.1,
+      "tested": 0,
+      "discoveries": [],
+      "status": "ACCUMULATING (20営業日〜)"
+    }
+  },
+  "execution_lab": {
+    "version": "V2.0_Stage1_SRL_Markout",
+    "updated_at_jst": "2026-12-09 00:52 JST",
+    "safety_audit": {
+      "status": "ALL_CLEAR",
+      "checked_tickers": 75,
+      "passed_tickers": 75,
+      "blocked_count": 0,
+      "blocked": [],
+      "sanitized_count": 0,
+      "us_hot_night": false,
+      "qqq_ret1d_pct": 0.32,
+      "us_downtrend_60d": true,
+      "spy_mom60_pct": -4.56
+    },
+    "srl_capacity": [
+      {
+        "capital": "300万円",
+        "oneway_srl_bps": 5.36
+      },
+      {
+        "capital": "1,000万円",
+        "oneway_srl_bps": 5.96
+      },
+      {
+        "capital": "3,000万円",
+        "oneway_srl_bps": 6.92
+      },
+      {
+        "capital": "1億円",
+        "oneway_srl_bps": 8.93
+      }
+    ],
+    "sleeves": {
+      "stockml_v3_jp5": {
+        "label": "新V3.0 日本株5本柱",
+        "date": "2026-12-08",
+        "policies": [
+          {
+            "policy": "close_base",
+            "label": "① 基準: 終値成行(固定DB)",
+            "desc": "当日終値での理想約定ベースライン",
+            "n_days": 1,
+            "ret_pct": -0.04,
+            "after_tax_ret_pct": -0.04,
+            "diff_vs_base_pct": 0.0,
+            "dd_pct": -0.04,
+            "avg_rs_bps": 0.0,
+            "mo1d_bps": null,
+            "mo5d_bps": null,
+            "limit_hit_rate_pct": null,
+            "trades_total": 17,
+            "turnover_pct": 70.5,
+            "cost_jpy": 1130.0,
+            "est_tax_jpy": 0.0,
+            "last_note": "約定 17件"
+          },
+          {
+            "policy": "next_open",
+            "label": "② ★翌朝Open成行(Stage1王者)",
+            "desc": "大引けシグナルを翌営業日の実Openで100%即約定",
+            "n_days": 1,
+            "ret_pct": 0.0,
+            "after_tax_ret_pct": 0.0,
+            "diff_vs_base_pct": 0.04,
+            "dd_pct": 0.0,
+            "avg_rs_bps": 0.0,
+            "mo1d_bps": null,
+            "mo5d_bps": null,
+            "limit_hit_rate_pct": null,
+            "trades_total": 0,
+            "turnover_pct": 0.0,
+            "cost_jpy": 0.0,
+            "est_tax_jpy": 0.0,
+            "last_note": "初回予約済(翌朝Open約定)"
+          },
+          {
+            "policy": "winhold_ma20",
+            "label": "③ ★X1勝ち馬延長(MA20繰延)",
+            "desc": "含み益+2%超&MA20上は売りDB3倍で課税繰延,割れ即売",
+            "n_days": 1,
+            "ret_pct": 0.0,
+            "after_tax_ret_pct": 0.0,
+            "diff_vs_base_pct": 0.04,
+            "dd_pct": 0.0,
+            "avg_rs_bps": 0.0,
+            "mo1d_bps": null,
+            "mo5d_bps": null,
+            "limit_hit_rate_pct": null,
+            "trades_total": 0,
+            "turnover_pct": 0.0,
+            "cost_jpy": 0.0,
+            "est_tax_jpy": 0.0,
+            "last_note": "初回予約済(翌朝Open約定)"
+          },
+          {
+            "policy": "skip_hot_night",
+            "label": "④ N4米急騰翌朝回避",
+            "desc": "米国QQQ+2%超急騰の翌朝は高値追い新規買い回避",
+            "n_days": 1,
+            "ret_pct": 0.0,
+            "after_tax_ret_pct": 0.0,
+            "diff_vs_base_pct": 0.04,
+            "dd_pct": 0.0,
+            "avg_rs_bps": 0.0,
+            "mo1d_bps": null,
+            "mo5d_bps": null,
+            "limit_hit_rate_pct": null,
+            "trades_total": 0,
+            "turnover_pct": 0.0,
+            "cost_jpy": 0.0,
+            "est_tax_jpy": 0.0,
+            "last_note": "初回予約済(翌朝Open約定)"
+          },
+          {
+            "policy": "h11_strat_rebal",
+            "label": "⑤ ★H11下降時買増凍結",
+            "desc": "株60日下降トレンド中の株買い増しリバランスを凍結",
+            "n_days": 1,
+            "ret_pct": 0.0,
+            "after_tax_ret_pct": 0.0,
+            "diff_vs_base_pct": 0.04,
+            "dd_pct": 0.0,
+            "avg_rs_bps": 0.0,
+            "mo1d_bps": null,
+            "mo5d_bps": null,
+            "limit_hit_rate_pct": null,
+            "trades_total": 0,
+            "turnover_pct": 0.0,
+            "cost_jpy": 0.0,
+            "est_tax_jpy": 0.0,
+            "last_note": "初回予約済(翌朝Open約定)"
+          },
+          {
+            "policy": "atr_limit_ref",
+            "label": "⑥ 参考: 押し目指値(±0.3ATR)",
+            "desc": "Barzykin逆選択コスト(Markout)のライブ対照監視",
+            "n_days": 1,
+            "ret_pct": 0.0,
+            "after_tax_ret_pct": 0.0,
+            "diff_vs_base_pct": 0.04,
+            "dd_pct": 0.0,
+            "avg_rs_bps": 0.0,
+            "mo1d_bps": null,
+            "mo5d_bps": null,
+            "limit_hit_rate_pct": null,
+            "trades_total": 0,
+            "turnover_pct": 0.0,
+            "cost_jpy": 0.0,
+            "est_tax_jpy": 0.0,
+            "last_note": "初回予約済(翌朝Open約定)"
+          }
+        ]
+      },
+      "stockml_v3_all": {
+        "label": "★新V3.0 統合マスター",
+        "date": "2026-12-08",
+        "policies": [
+          {
+            "policy": "close_base",
+            "label": "① 基準: 終値成行(固定DB)",
+            "desc": "当日終値での理想約定ベースライン",
+            "n_days": 1,
+            "ret_pct": -0.04,
+            "after_tax_ret_pct": -0.04,
+            "diff_vs_base_pct": 0.0,
+            "dd_pct": -0.04,
+            "avg_rs_bps": 0.0,
+            "mo1d_bps": null,
+            "mo5d_bps": null,
+            "limit_hit_rate_pct": null,
+            "trades_total": 5,
+            "turnover_pct": 50.3,
+            "cost_jpy": 1184.0,
+            "est_tax_jpy": 0.0,
+            "last_note": "約定 5件"
+          },
+          {
+            "policy": "next_open",
+            "label": "② ★翌朝Open成行(Stage1王者)",
+            "desc": "大引けシグナルを翌営業日の実Openで100%即約定",
+            "n_days": 1,
+            "ret_pct": 0.0,
+            "after_tax_ret_pct": 0.0,
+            "diff_vs_base_pct": 0.04,
+            "dd_pct": 0.0,
+            "avg_rs_bps": 0.0,
+            "mo1d_bps": null,
+            "mo5d_bps": null,
+            "limit_hit_rate_pct": null,
+            "trades_total": 0,
+            "turnover_pct": 0.0,
+            "cost_jpy": 0.0,
+            "est_tax_jpy": 0.0,
+            "last_note": "初回予約済(翌朝Open約定)"
+          },
+          {
+            "policy": "winhold_ma20",
+            "label": "③ ★X1勝ち馬延長(MA20繰延)",
+            "desc": "含み益+2%超&MA20上は売りDB3倍で課税繰延,割れ即売",
+            "n_days": 1,
+            "ret_pct": 0.0,
+            "after_tax_ret_pct": 0.0,
+            "diff_vs_base_pct": 0.04,
+            "dd_pct": 0.0,
+            "avg_rs_bps": 0.0,
+            "mo1d_bps": null,
+            "mo5d_bps": null,
+            "limit_hit_rate_pct": null,
+            "trades_total": 0,
+            "turnover_pct": 0.0,
+            "cost_jpy": 0.0,
+            "est_tax_jpy": 0.0,
+            "last_note": "初回予約済(翌朝Open約定)"
+          },
+          {
+            "policy": "skip_hot_night",
+            "label": "④ N4米急騰翌朝回避",
+            "desc": "米国QQQ+2%超急騰の翌朝は高値追い新規買い回避",
+            "n_days": 1,
+            "ret_pct": 0.0,
+            "after_tax_ret_pct": 0.0,
+            "diff_vs_base_pct": 0.04,
+            "dd_pct": 0.0,
+            "avg_rs_bps": 0.0,
+            "mo1d_bps": null,
+            "mo5d_bps": null,
+            "limit_hit_rate_pct": null,
+            "trades_total": 0,
+            "turnover_pct": 0.0,
+            "cost_jpy": 0.0,
+            "est_tax_jpy": 0.0,
+            "last_note": "初回予約済(翌朝Open約定)"
+          },
+          {
+            "policy": "h11_strat_rebal",
+            "label": "⑤ ★H11下降時買増凍結",
+            "desc": "株60日下降トレンド中の株買い増しリバランスを凍結",
+            "n_days": 1,
+            "ret_pct": 0.0,
+            "after_tax_ret_pct": 0.0,
+            "diff_vs_base_pct": 0.04,
+            "dd_pct": 0.0,
+            "avg_rs_bps": 0.0,
+            "mo1d_bps": null,
+            "mo5d_bps": null,
+            "limit_hit_rate_pct": null,
+            "trades_total": 0,
+            "turnover_pct": 0.0,
+            "cost_jpy": 0.0,
+            "est_tax_jpy": 0.0,
+            "last_note": "初回予約済(翌朝Open約定)"
+          },
+          {
+            "policy": "atr_limit_ref",
+            "label": "⑥ 参考: 押し目指値(±0.3ATR)",
+            "desc": "Barzykin逆選択コスト(Markout)のライブ対照監視",
+            "n_days": 1,
+            "ret_pct": 0.0,
+            "after_tax_ret_pct": 0.0,
+            "diff_vs_base_pct": 0.04,
+            "dd_pct": 0.0,
+            "avg_rs_bps": 0.0,
+            "mo1d_bps": null,
+            "mo5d_bps": null,
+            "limit_hit_rate_pct": null,
+            "trades_total": 0,
+            "turnover_pct": 0.0,
+            "cost_jpy": 0.0,
+            "est_tax_jpy": 0.0,
+            "last_note": "初回予約済(翌朝Open約定)"
+          }
+        ]
+      }
     }
   }
 }
