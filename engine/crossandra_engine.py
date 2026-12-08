@@ -985,6 +985,7 @@ def run_daily_pipeline():
     stockml_v3_web = {}
     sm_ohlc = {}
     alloc_sm_us_r04 = {}
+    alloc_sm_us_r04_cta = {}
     alloc_sm_jp5 = {}
     alloc_sm_cta = {}
     alloc_sm_hrp14 = {}
@@ -1005,12 +1006,14 @@ def run_daily_pipeline():
                 prices[tk] = {"usd": round(float(p_jpy), 1), "jpy_unit": round(float(p_jpy), 1), "unit": "株", "currency": "JPY", "name": JP_NAMES.get(tk, tk)}
 
         alloc_sm_us_r04 = {o["ticker"]: float(o["weight"]) for o in sm_res.get("us_orders", []) if o["ticker"] in prices}
+        alloc_sm_us_r04_cta = {o["ticker"]: float(o["weight"]) for o in sm_res.get("us_r04_cta_orders", []) if o["ticker"] in prices}
         alloc_sm_cta = {o["ticker"]: float(o["weight"]) for o in sm_res.get("cta_orders", []) if o["ticker"] in prices}
         alloc_sm_hrp14 = {o["ticker"]: float(o["weight"]) for o in sm_res.get("hrp14_orders", []) if o["ticker"] in prices}
         alloc_sm_jp5 = {tk: float(w) for tk, w in sm_res.get("jp_net_weights", {}).items() if tk in prices}
 
-        # 新V3.0 統合マスター (US R-04 35% + JP5本柱 30% + 14本HRP 20% + CTA 15%)
-        for sl_alloc, sl_w in ((alloc_sm_us_r04, 0.35), (alloc_sm_jp5, 0.30), (alloc_sm_hrp14, 0.20), (alloc_sm_cta, 0.15)):
+        # ★新V3.0 統合マスター (Stage 1勝者反映: US R-04×CTA循環 35% + JP5本柱 30% + 14本HRP 20% + CTA 15%)
+        us_core_alloc = alloc_sm_us_r04_cta if alloc_sm_us_r04_cta else alloc_sm_us_r04
+        for sl_alloc, sl_w in ((us_core_alloc, 0.35), (alloc_sm_jp5, 0.30), (alloc_sm_hrp14, 0.20), (alloc_sm_cta, 0.15)):
             for tk, w in sl_alloc.items():
                 alloc_sm_all[tk] = round(alloc_sm_all.get(tk, 0.0) + w * sl_w, 4)
 
@@ -1050,8 +1053,9 @@ def run_daily_pipeline():
         "last_dates": last_dates,
         "prices": prices,
         "strategies": {
-            "stockml_v3_all":    {"name": "✨[新V3.0] 統合マスター (US35+JP30+HRP20+CTA15)", "alloc": alloc_sm_all, "mode": "V3_NEW", "generation": "NEW"},
-            "stockml_v3_us_r04": {"name": "✨[新V3.0] 米国株 R-04(L=3) 単層装甲", "alloc": alloc_sm_us_r04, "mode": "V3_NEW", "generation": "NEW"},
+            "stockml_v3_all":        {"name": "✨[新V3.0] 統合マスター (R-04×CTA循環統合)", "alloc": alloc_sm_all, "mode": "V3_NEW", "generation": "NEW"},
+            "stockml_v3_us_r04_cta": {"name": "✨[新V3.0] 米国株 R-04×CTA自動循環 (Stage1勝者)", "alloc": alloc_sm_us_r04_cta, "mode": "V3_NEW", "generation": "NEW"},
+            "stockml_v3_us_r04":     {"name": "✨[新V3.0] 米国株 R-04(L=3) 現金退避基準", "alloc": alloc_sm_us_r04, "mode": "V3_NEW", "generation": "NEW"},
             "stockml_v3_jp5":    {"name": "✨[新V3.0] 日本株5本柱 (+SE11/MF8)", "alloc": alloc_sm_jp5, "mode": "JP_SHORT", "generation": "NEW"},
             "stockml_v3_cta":    {"name": "✨[新V3.0] CTA_NE6_VT12", "alloc": alloc_sm_cta, "mode": "V3_NEW", "generation": "NEW"},
             "stockml_v3_hrp14":  {"name": "✨[新V3.0] 14本因果HRP (ネッティング済)", "alloc": alloc_sm_hrp14, "mode": "V3_NEW", "generation": "NEW"},

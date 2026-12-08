@@ -380,11 +380,44 @@ def _write_markdown_report(audit: Dict, payload: Dict) -> None:
     RESEARCH_REPORT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def _elord_online_fdr(model_stats: List[Dict], alpha_target: float = 0.10) -> Dict:
+    """Zhang et al. (2025, arXiv:2506.01452) e-LORD 任意依存下オンラインFDR制御 (e値検定)"""
+    ready = [m for m in model_stats if m.get("stat_ready")]
+    if not ready:
+        return {"alpha_target": alpha_target, "tested": 0, "discoveries": [], "status": "ACCUMULATING (20営業日〜)"}
+    w0 = 0.5 * alpha_target
+    n = len(ready)
+    idx = np.arange(1, n + 5, dtype=float)
+    gammas = 1.0 / (idx * (np.log(idx + 2.0) ** 2))
+    gammas /= np.sum(gammas)
+    rej_times = []
+    discoveries = []
+    lam = 1.0
+    for t_i, m in enumerate(ready, start=1):
+        z = float(m.get("t_stat", 0.0))
+        e_val = math.exp(min(30.0, lam * z - 0.5 * (lam ** 2)))
+        a_t = w0 * float(gammas[t_i - 1])
+        for j, tau in enumerate(rej_times):
+            bonus = (alpha_target - w0) if j == 0 else alpha_target
+            a_t += bonus * float(gammas[t_i - tau - 1])
+        thresh = (1.0 / a_t) if a_t > 1e-12 else 1e9
+        if e_val >= thresh:
+            rej_times.append(t_i)
+            discoveries.append({"bot_key": m["bot_key"], "label": m["label"], "e_val": round(e_val, 2), "thresh": round(thresh, 2)})
+    return {
+        "alpha_target": alpha_target,
+        "tested": n,
+        "discoveries": discoveries,
+        "status": f"DISCOVERED ({len(discoveries)}/{n})" if discoveries else f"NO_DISCOVERY (0/{n})",
+    }
+
+
 def run_research_audit(payload: Dict, bundle: Dict = None) -> Dict:
     model_stats, corr_matrix = _audit_model_statistics(payload)
     jp_live_ic = _audit_jp_live_rank_ic()
     armor_audit = _audit_armor_counterfactual_and_regimes()
     feature_drift = _audit_feature_drift(payload, bundle)
+    elord_fdr = _elord_online_fdr(model_stats, alpha_target=0.10)
 
     audit = {
         "n_trials_ledger": N_TRIALS_LEDGER,
@@ -393,6 +426,7 @@ def run_research_audit(payload: Dict, bundle: Dict = None) -> Dict:
         "jp_live_ic": jp_live_ic,
         "armor_audit": armor_audit,
         "feature_drift": feature_drift,
+        "elord_fdr": elord_fdr,
     }
     _write_markdown_report(audit, payload)
     print(f"[Research Audit Updated] {len(model_stats)} models | drift={feature_drift['status']} | PIT={armor_audit['n_snapshots']}d")

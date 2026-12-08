@@ -1,20 +1,18 @@
 # ==============================================================================
-# Crossandra 新V3.0 執行ラボ (Execution Lab V1.0 — 6執行方式 A/B比較 & 安全レイヤー)
-#   ※ シグナル(新V3.0 確定版)は完全固定し、「自動売買の執行のやり方だけ」を6方式で同時検証!
-#   対象スリーブ:
-#     - stockml_v3_jp5 : 新V3.0 日本株5本柱 (+SE11/MF8)
-#     - stockml_v3_all : ★新V3.0 統合マスター (US35+JP30+HRP20+CTA15)
+# Crossandra 新V3.0 執行ラボ V2.0 (Stage 1 実証選抜版: 東証SRL + TCA Markout + 勝者6方式)
+#   ※ シグナル(新V3.0 確定版)は完全固定し、Stage 1 (Colab 6年実データ) で実証された
+#     執行方式・東証SRL実ADVインパクト・TCA Markout(+1D/+5D逆選択)を毎日ライブ計測!
 #   6つの執行ポリシー:
-#     1) close_base : 基準 (終値成行・固定デッドバンド)
-#     2) next_open  : リアル翌朝寄り付き Open 約定 (オーバーナイトギャップ実測)
-#     3) atr_limit  : 日中押し目指値 (±0.3×ATR14, 刺さればメイカー優遇・未約定は引け補完)
-#     4) gp_partial : Gârleanu-Pedersen最適速度 (ボラ連動動的DB + 目標差50%段階リバランス)
-#     5) event_gate : イベント・ブラックアウト制御 (FOMC/日銀/米CPI/雇用統計日は新規見送り・R04緊急縮小は即時)
-#     6) tax_aware  : 税金最適化リバランス (含み益+3%超の銘柄は売りDB2.2倍で20.315%課税を繰延)
+#     1) close_base      : 基準 (終値成行・固定DB)
+#     2) next_open       : ★Stage1王者 リアル翌朝Open成行 (SRL実測コスト込)
+#     3) winhold_ma20    : ★Stage1勝者 X1_WinHold_MA20 (含み益+2%超&MA20上は売り繰延, MA20割れ即売)
+#     4) skip_hot_night  : ★Stage1微勝 N4_SkipBuy_HotNight (米QQQ+2%超急騰の翌朝高値追い回避)
+#     5) h11_strat_rebal : ★R2勝者 H11 Strategic Rebalancing (株60日下降中の株買い増し凍結)
+#     6) atr_limit_ref   : 参考: 日中押し目指値 (±0.3ATR・Barzykin逆選択のライブ対照監視)
 #   常時稼働 安全レイヤー (Production Safety Layer):
-#     - 異常価格スパイク検知 (前日比±25%超 / <=0価格を自動ブロック)
-#     - OHLC整合性チェック (Low <= Open, Close <= High)
-#     - 冪等性キー (同日・同銘柄の二重発注を構造上ブロック)
+#     - 異常価格スパイク検知 (±25%超 / <=0価格ブロック)
+#     - OHLC整合性チェック / 冪等性キー二重発注ガード
+#     - Sato & Kanazawa (2025, PRL) 東証SRL (c=0.842, δ=0.5, Q*=1e-4) 実ADVインパクト＆キャパシティ監査
 # ==============================================================================
 
 from __future__ import annotations
@@ -37,15 +35,6 @@ EXEC_TRADES_CSV = DATA_DIR / "execution_lab_trades.csv"
 
 JST = timezone(timedelta(hours=9))
 
-# 重要マクロイベント日 (FOMC / 日銀金融政策決定会合) + 毎月第1金曜(雇用統計)を自動判定
-MAJOR_EVENT_DATES = {
-    "2026-12-09", "2026-12-10", "2026-12-18",
-    "2027-01-22", "2027-01-27", "2027-01-28",
-    "2027-03-17", "2027-03-18", "2027-03-19",
-    "2027-04-28", "2027-04-29", "2027-04-30",
-    "2027-06-16", "2027-06-17", "2027-06-18",
-}
-
 SLEEVE_SPECS = {
     "stockml_v3_jp5": {
         "label": "新V3.0 日本株5本柱",
@@ -62,27 +51,15 @@ SLEEVE_SPECS = {
 }
 
 POLICY_SPECS = [
-    ("close_base", "① 基準: 終値成行(固定DB)", "当日の終値で即時約定する理想基準"),
-    ("next_open",  "② 翌朝寄り付き Open約定", "大引けシグナルを翌営業日の実Openで約定(ギャップ実測)"),
-    ("atr_limit",  "③ 押し目指値(±0.3ATR)", "翌日の日中Low/Highで指値待ち(未約定は引け補完)"),
-    ("gp_partial", "④ 最適速度(動的DB+50%)", "ボラ連動デッドバンド＋目標差分の50%ずつ段階執行"),
-    ("event_gate", "⑤ イベント回避ゲート", "FOMC/日銀/雇用統計日は新規延期(R-04危機売りは即時)"),
-    ("tax_aware",  "⑥ 税金最適化(20.3%繰延)", "含み益+3%超の売りDBを2.2倍にし課税ドラッグを削減"),
+    ("close_base",      "① 基準: 終値成行(固定DB)",    "当日終値での理想約定ベースライン"),
+    ("next_open",       "② ★翌朝Open成行(Stage1王者)", "大引けシグナルを翌営業日の実Openで100%即約定"),
+    ("winhold_ma20",    "③ ★X1勝ち馬延長(MA20繰延)",   "含み益+2%超&MA20上は売りDB3倍で課税繰延,割れ即売"),
+    ("skip_hot_night",  "④ N4米急騰翌朝回避",          "米国QQQ+2%超急騰の翌朝は高値追い新規買い回避"),
+    ("h11_strat_rebal", "⑤ ★H11下降時買増凍結",        "株60日下降トレンド中の株買い増しリバランスを凍結"),
+    ("atr_limit_ref",   "⑥ 参考: 押し目指値(±0.3ATR)", "Barzykin逆選択コスト(Markout)のライブ対照監視"),
 ]
 
-
-def _is_major_event_day(date_str: str) -> Tuple[bool, str]:
-    if date_str in MAJOR_EVENT_DATES:
-        return True, "FOMC/日銀会合"
-    try:
-        dt = datetime.strptime(date_str, "%Y-%m-%d")
-        # 毎月第1金曜 = 米雇用統計
-        if dt.weekday() == 4 and 1 <= dt.day <= 7:
-            return True, "米雇用統計(NFP)"
-        # 毎月10〜15日の火〜木(簡易CPI警戒窓)は通知のみ、ブラックアウトはFOMC/日銀/NFPに限定
-    except Exception:
-        pass
-    return False, ""
+EQUITY_LIKE_ETFS = {"SPY", "QQQ", "IWM", "EFA", "EEM", "EWJ", "EWH", "XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "XLU", "VNQ", "DVY", "BRK-B"}
 
 
 def _is_jp_stock(tk: str, ohlc: Dict) -> bool:
@@ -95,17 +72,36 @@ def _unit_jpy(tk: str, px_quote: float, ohlc: Dict, usdjpy: float) -> float:
     return px_quote if _is_jp_stock(tk, ohlc) else px_quote * usdjpy
 
 
-def _cost_rate(tk: str, ohlc: Dict, vix: float, is_limit_fill: bool = False) -> float:
-    vix_mult = 1.0 + max(0.0, (vix - 20.0) / 15.0)
-    base = 0.0010 if _is_jp_stock(tk, ohlc) else 0.0015
-    if is_limit_fill:
-        # 指値約定時はスプレッド/インパクト半減 (メイカー優遇)
-        return base * 0.50
-    return base * vix_mult
+def tse_srl_cost_rate(notional_jpy: float, row: Dict, is_limit_fill: bool = False) -> float:
+    """Sato & Kanazawa (2025, PRL) 平方根法則クロスオーバー (c=0.842, δ=0.5, Q*=1e-4)"""
+    adv_jpy = max(float(row.get("adv20_jpy", 5.0e9)), 1.0e7)
+    vol20_ann = float(row.get("vol20", 0.22))
+    sigma_d = max(0.005, vol20_ann / math.sqrt(252.0))
+    q = max(float(notional_jpy), 0.0) / adv_jpy
+    c_srl, q_star = 0.842, 1.0e-4
+    imp = c_srl * sigma_d * ((q_star ** -0.5) * q if q <= q_star else math.sqrt(q))
+    half_spread = 0.00025 if is_limit_fill else (0.0005 if row.get("currency") == "JPY" else 0.0008)
+    return half_spread + imp
 
 
-def _run_safety_audit(ohlc: Dict[str, Dict], date_str: str) -> Tuple[Dict[str, Dict], Dict]:
-    """⑥ 執行安全レイヤー: 異常価格スパイク検知(±25%超) ＆ OHLC整合性監査"""
+def _compute_srl_capacity_audit(ohlc: Dict[str, Dict], alloc_jp5: Dict[str, float]) -> List[Dict]:
+    """本日実ADV20から 300万/1,000万/3,000万/1億円 別の平均片道SRLインパクト(bps)を監査"""
+    active = [(tk, float(w)) for tk, w in (alloc_jp5 or {}).items() if tk in ohlc and float(w) >= 0.008]
+    if not active:
+        return []
+    out = []
+    for lbl, cap_jpy in (("300万円", 3e6), ("1,000万円", 1e7), ("3,000万円", 3e7), ("1億円", 1e8)):
+        w_sum, bps_sum = 0.0, 0.0
+        for tk, w in active:
+            cr = tse_srl_cost_rate(cap_jpy * w, ohlc[tk], is_limit_fill=False)
+            bps_sum += w * cr * 1e4
+            w_sum += w
+        out.append({"capital": lbl, "oneway_srl_bps": round(bps_sum / max(w_sum, 1e-9), 2)})
+    return out
+
+
+def _run_safety_audit(ohlc: Dict[str, Dict], exec_signals: Dict) -> Tuple[Dict[str, Dict], Dict]:
+    """執行安全レイヤー: 異常価格スパイク検知(±25%超) ＆ OHLC整合性監査"""
     clean: Dict[str, Dict] = {}
     blocked: List[Dict] = []
     warnings_list: List[str] = []
@@ -128,12 +124,8 @@ def _run_safety_audit(ohlc: Dict[str, Dict], date_str: str) -> Tuple[Dict[str, D
             warnings_list.append(f"{tk}:OHLC補正")
             h = max(h, o, c)
             l = min(l if l > 0 else c, o, c)
-        clean[tk] = {
-            **row,
-            "open": o, "high": h, "low": l, "close": c, "prev_close": pc if pc > 0 else c,
-        }
+        clean[tk] = {**row, "open": o, "high": h, "low": l, "close": c, "prev_close": pc if pc > 0 else c}
 
-    is_ev, ev_lbl = _is_major_event_day(date_str)
     status = "BLOCKED_ANOMALY" if blocked else ("WARN_SANITIZED" if warnings_list else "ALL_CLEAR")
     audit = {
         "status": status,
@@ -142,8 +134,10 @@ def _run_safety_audit(ohlc: Dict[str, Dict], date_str: str) -> Tuple[Dict[str, D
         "blocked_count": len(blocked),
         "blocked": blocked[:5],
         "sanitized_count": len(warnings_list),
-        "event_blackout": is_ev,
-        "event_label": ev_lbl,
+        "us_hot_night": bool(exec_signals.get("us_hot_night", False)),
+        "qqq_ret1d_pct": exec_signals.get("qqq_ret1d_pct", 0.0),
+        "us_downtrend_60d": bool(exec_signals.get("us_downtrend_60d", False)),
+        "spy_mom60_pct": exec_signals.get("spy_mom60_pct", 0.0),
     }
     return clean, audit
 
@@ -159,18 +153,42 @@ def _init_sim(cap: float, date_str: str) -> Dict:
         "total_cost_jpy": 0.0,
         "total_turnover_jpy": 0.0,
         "trades_total": 0,
-        "slip_bps_sum": 0.0,
-        "slip_bps_count": 0,
+        "rs_bps_sum": 0.0,
+        "rs_bps_count": 0,
+        "mo1d_sum": 0.0,
+        "mo1d_count": 0,
+        "mo5d_sum": 0.0,
+        "mo5d_count": 0,
+        "pending_markouts": [],   # [{"tk":..., "side":+1/-1, "fill_px":..., "age":0}]
         "limit_attempts": 0,
         "limit_hits": 0,
-        "event_defer_days": 0,
-        "positions": {},          # tk -> {"qty": int, "avg_cost": float}
-        "pending_targets": None,  # 翌朝Open / 日中指値用の前日予約ターゲット
-        "pending_ref": {},        # tk -> {"ref_close": float, "atr14": float}
+        "positions": {},
+        "pending_targets": None,
+        "pending_ref": {},
         "idempotency_keys": [],
         "equity_curve": [],
         "last_note": "初回待機",
     }
+
+
+def _update_markouts(sim: Dict, ohlc: Dict[str, Dict]) -> None:
+    """過去の約定に対して +1営業日 / +5営業日 の TCA Markout (順行+/逆選択-) を自動精算"""
+    still_open = []
+    for pm in sim.get("pending_markouts", []):
+        pm["age"] = int(pm.get("age", 0)) + 1
+        tk = pm["tk"]
+        if tk in ohlc and float(ohlc[tk]["close"]) > 0 and float(pm["fill_px"]) > 0:
+            c_now = float(ohlc[tk]["close"])
+            mo_bps = float(pm["side"]) * ((c_now / float(pm["fill_px"])) - 1.0) * 1e4
+            if pm["age"] == 1:
+                sim["mo1d_sum"] = float(sim.get("mo1d_sum", 0.0)) + mo_bps
+                sim["mo1d_count"] = int(sim.get("mo1d_count", 0)) + 1
+            elif pm["age"] == 5:
+                sim["mo5d_sum"] = float(sim.get("mo5d_sum", 0.0)) + mo_bps
+                sim["mo5d_count"] = int(sim.get("mo5d_count", 0)) + 1
+        if pm["age"] < 5:
+            still_open.append(pm)
+    sim["pending_markouts"] = still_open[-300:]
 
 
 def _calc_equity(sim: Dict, ohlc: Dict, usdjpy: float) -> float:
@@ -191,25 +209,19 @@ def _execute_rebalance(
     target_alloc: Dict[str, float],
     ohlc: Dict[str, Dict],
     usdjpy: float,
-    vix: float,
     base_db: float,
-    r04_emergency: bool,
+    exec_signals: Dict,
     fill_mode: str,
     pending_ref: Dict[str, Dict] = None,
 ) -> Tuple[List[Dict], str]:
-    """厳密1株丸め・冪等キー付でリバランスを実行し、約定ログと要約を返す"""
     eq_before = max(_calc_equity(sim, ohlc, usdjpy), 1.0)
     idem_set = set(sim.get("idempotency_keys", []))
     trades_out: List[Dict] = []
 
-    # イベント回避ゲート (⑤): FOMC/日銀/NFP当日は通常リバランスを延期 (ただしR-04危機縮小売りは即時許可)
-    is_ev, ev_lbl = _is_major_event_day(date_str)
-    if policy_key == "event_gate" and is_ev and not r04_emergency and len(sim["positions"]) > 0:
-        sim["event_defer_days"] = int(sim.get("event_defer_days", 0)) + 1
-        return [], f"イベント延期({ev_lbl})"
+    us_hot_night = bool(exec_signals.get("us_hot_night", False))
+    us_downtrend = bool(exec_signals.get("us_downtrend_60d", False))
 
     cand = sorted(set(target_alloc.keys()) | set(sim["positions"].keys()))
-    # 売り→買いの順に処理してキャッシュを確保
     ordered = []
     for tk in cand:
         if tk not in ohlc:
@@ -219,7 +231,7 @@ def _execute_rebalance(
         cur_w = (cur_q * _unit_jpy(tk, float(ohlc[tk]["close"]), ohlc, usdjpy)) / eq_before
         tgt_w = float(target_alloc.get(tk, 0.0))
         ordered.append((tgt_w - cur_w, tk, cur_q, float(pos["avg_cost"]), cur_w, tgt_w))
-    ordered.sort(key=lambda x: x[0])  # マイナス(売り)が先
+    ordered.sort(key=lambda x: x[0])  # Sell-First キャッシュ制約遵守
 
     for dw_raw, tk, cur_q, cur_avg, cur_w, tgt_w in ordered:
         idem_key = f"{sleeve_key}:{policy_key}:{date_str}:{tk}"
@@ -229,32 +241,31 @@ def _execute_rebalance(
         row = ohlc[tk]
         ref_close = float((pending_ref or {}).get(tk, {}).get("ref_close", row["prev_close"]))
         ref_atr = float((pending_ref or {}).get(tk, {}).get("atr14", row["atr14"]))
-        vol20 = float(row.get("vol20", 0.25))
+        ref_ma20 = float((pending_ref or {}).get(tk, {}).get("ma20", row.get("ma20", ref_close)))
         need_close_all = (cur_q > 0 and tgt_w < 1e-4)
-
-        # ポリシー別のデッドバンド & 段階追従率
         eff_db = base_db
-        alpha = 1.0
-        if policy_key == "gp_partial":
-            # ③ ボラ連動動的デッドバンド + 50%段階リバランス
-            eff_db = base_db * max(0.75, min(2.20, vol20 / 0.25))
-            alpha = 1.0 if len(sim["positions"]) == 0 else 0.50
-        elif policy_key == "tax_aware" and dw_raw < 0 and cur_q > 0 and cur_avg > 0:
-            # ⑥ 含み益 +3% 超のポジションは売りデッドバンドを2.2倍に広げて課税繰延
-            unr_pct = (float(row["close"]) / cur_avg) - 1.0
-            if unr_pct > 0.03 and not r04_emergency:
-                eff_db = base_db * 2.20
+
+        # ③ X1_WinHold_MA20: 含み益+2%超かつMA20上(上昇継続中)の銘柄だけ売りDBを3倍へ繰延、MA20割れは即売り!
+        if policy_key == "winhold_ma20" and dw_raw < 0 and cur_q > 0 and cur_avg > 0:
+            unr = (ref_close / cur_avg) - 1.0
+            if unr > 0.02 and ref_close > ref_ma20:
+                need_close_all = False
+                eff_db = base_db * 3.0
+
+        # ④ N4_SkipBuy_HotNight: 米国QQQ+2%超急騰の翌朝は高値追い新規買いのみ見送り
+        if policy_key == "skip_hot_night" and us_hot_night and dw_raw > 0:
+            continue
+
+        # ⑤ H11 Strategic Rebalancing: 株60日下降トレンド中は株・ETFの買い増しリバランスを凍結
+        if policy_key == "h11_strat_rebal" and us_downtrend and dw_raw > 0 and (tk in EQUITY_LIKE_ETFS or _is_jp_stock(tk, ohlc)) and len(sim["positions"]) > 0:
+            continue
 
         if not need_close_all and abs(dw_raw) < eff_db:
             continue
-        if policy_key == "event_gate" and is_ev and r04_emergency and dw_raw > 0:
-            # イベント日×危機時は縮小売りのみ通し、新規買いはブロック
-            continue
 
-        eff_tgt_w = cur_w + dw_raw * alpha if not need_close_all else 0.0
+        eff_tgt_w = 0.0 if need_close_all else tgt_w
         side = "BUY" if eff_tgt_w > cur_w else "SELL"
 
-        # 約定価格の決定 (執行方式の核心!)
         is_limit_hit = False
         if fill_mode == "NEXT_OPEN":
             fill_px = float(row["open"])
@@ -265,21 +276,17 @@ def _execute_rebalance(
             if side == "BUY":
                 lim_px = max(0.01, ref_close - 0.30 * ref_atr)
                 if float(row["open"]) <= lim_px:
-                    fill_px = float(row["open"])
-                    is_limit_hit = True
+                    fill_px, is_limit_hit = float(row["open"]), True
                 elif float(row["low"]) <= lim_px:
-                    fill_px = lim_px
-                    is_limit_hit = True
+                    fill_px, is_limit_hit = lim_px, True
                 else:
-                    fill_px = float(row["close"])  # 引け補完
+                    fill_px = float(row["close"])
             else:
                 lim_px = ref_close + 0.30 * ref_atr
                 if float(row["open"]) >= lim_px:
-                    fill_px = float(row["open"])
-                    is_limit_hit = True
+                    fill_px, is_limit_hit = float(row["open"]), True
                 elif float(row["high"]) >= lim_px:
-                    fill_px = lim_px
-                    is_limit_hit = True
+                    fill_px, is_limit_hit = lim_px, True
                 else:
                     fill_px = float(row["close"])
             if is_limit_hit:
@@ -294,20 +301,17 @@ def _execute_rebalance(
 
         tgt_qty = math.floor(max(0.0, (eq_before * eff_tgt_w) / unit_fill_jpy) + 1e-9)
         if side == "BUY":
-            # 現金上限ガード
             max_buy = math.floor(max(0.0, sim["cash_jpy"] * 0.996) / unit_fill_jpy)
             dq = min(tgt_qty - cur_q, max_buy)
         else:
             dq = max(-cur_q, tgt_qty - cur_q)
-
         if abs(dq) < 1.0:
             continue
 
         notional_jpy = abs(dq) * unit_fill_jpy
-        c_rate = _cost_rate(tk, ohlc, vix, is_limit_fill=is_limit_hit)
+        c_rate = tse_srl_cost_rate(notional_jpy, row, is_limit_fill=is_limit_hit)
         cost_jpy = notional_jpy * c_rate
 
-        realized_jpy = 0.0
         if dq > 0:
             new_q = cur_q + dq
             new_avg = ((cur_q * cur_avg) + (dq * fill_px)) / max(new_q, 1e-9)
@@ -317,19 +321,20 @@ def _execute_rebalance(
             sell_abs = abs(dq)
             new_q = cur_q - sell_abs
             px_diff_jpy = _unit_jpy(tk, fill_px - cur_avg, ohlc, usdjpy)
-            realized_jpy = sell_abs * px_diff_jpy - cost_jpy
-            sim["realized_pnl_jpy"] += realized_jpy
+            sim["realized_pnl_jpy"] += sell_abs * px_diff_jpy - cost_jpy
             if new_q < 1.0:
                 sim["positions"].pop(tk, None)
             else:
                 sim["positions"][tk] = {"qty": float(new_q), "avg_cost": cur_avg}
             sim["cash_jpy"] += (notional_jpy - cost_jpy)
 
-        # スリッページ (bps): 買いは基準より高ければ不利(+), 売りは安ければ不利(+)
+        # Realized Spread (+なら基準終値より有利約定) & Markout追跡登録
         sgn = 1.0 if side == "BUY" else -1.0
-        slip_bps = sgn * ((fill_px / max(bench_px, 1e-8)) - 1.0) * 10000.0 + (c_rate * 10000.0)
-        sim["slip_bps_sum"] += slip_bps
-        sim["slip_bps_count"] += 1
+        rs_bps = sgn * ((bench_px / max(fill_px, 1e-8)) - 1.0) * 1e4
+        sim["rs_bps_sum"] = float(sim.get("rs_bps_sum", 0.0)) + rs_bps
+        sim["rs_bps_count"] = int(sim.get("rs_bps_count", 0)) + 1
+        sim.setdefault("pending_markouts", []).append({"tk": tk, "side": sgn, "fill_px": fill_px, "age": 0})
+
         sim["total_cost_jpy"] += cost_jpy
         sim["total_turnover_jpy"] += notional_jpy
         sim["trades_total"] += 1
@@ -339,8 +344,8 @@ def _execute_rebalance(
             "date": date_str, "sleeve": sleeve_key, "policy": policy_key,
             "ticker": tk, "side": side, "qty": int(abs(dq)),
             "bench_px": round(bench_px, 3), "fill_px": round(fill_px, 3),
-            "slip_bps": round(slip_bps, 2), "cost_jpy": round(cost_jpy, 1),
-            "limit_hit": int(is_limit_hit),
+            "rs_bps": round(rs_bps, 2), "srl_cost_bps": round(c_rate * 1e4, 2),
+            "cost_jpy": round(cost_jpy, 1), "limit_hit": int(is_limit_hit),
         })
 
     sim["idempotency_keys"] = sorted(idem_set)[-400:]
@@ -349,26 +354,27 @@ def _execute_rebalance(
 
 
 def run_execution_lab_step(payload: Dict, ohlc_raw: Dict[str, Dict]) -> Dict:
-    """新V3.0シグナルに対して6執行ポリシーを同時ライブ検証し、結果サマリーを返す"""
     now_jst = datetime.now(JST).strftime("%Y-%m-%d %H:%M JST")
     us_date = str(payload.get("market_date", ""))
-    jp_date = str((payload.get("stockml_v3") or {}).get("jp_data_date") or (payload.get("jp_short") or {}).get("data_date") or us_date)
+    sm_v3 = payload.get("stockml_v3") or {}
+    jp_date = str(sm_v3.get("jp_data_date") or (payload.get("jp_short") or {}).get("data_date") or us_date)
     usdjpy = float(payload.get("macro", {}).get("usdjpy", 150.0))
-    vix = float(payload.get("macro", {}).get("vix", 18.0))
-    r04_w_us = float((payload.get("stockml_v3") or {}).get("r04_state", {}).get("w_r04_us", 1.0))
-    r04_emergency = r04_w_us < 0.92
+    exec_signals = sm_v3.get("exec_signals", {})
 
-    ohlc, safety_audit = _run_safety_audit(ohlc_raw, us_date)
+    ohlc, safety_audit = _run_safety_audit(ohlc_raw, exec_signals)
     if not ohlc:
-        return {"safety_audit": safety_audit, "sleeves": {}}
+        return {"safety_audit": safety_audit, "srl_capacity": [], "sleeves": {}}
 
-    # 状態読込
-    state: Dict[str, Any] = {"sleeves": {}}
+    srl_capacity = _compute_srl_capacity_audit(ohlc, sm_v3.get("jp_net_weights", {}))
+
+    state: Dict[str, Any] = {"version": "v2", "sleeves": {}}
     if EXEC_STATE_PATH.exists():
         try:
-            state = json.loads(EXEC_STATE_PATH.read_text(encoding="utf-8"))
+            loaded = json.loads(EXEC_STATE_PATH.read_text(encoding="utf-8"))
+            if loaded.get("version") == "v2":
+                state = loaded
         except Exception:
-            state = {"sleeves": {}}
+            pass
 
     new_eq_rows: List[Dict] = []
     new_tr_rows: List[Dict] = []
@@ -395,34 +401,35 @@ def run_execution_lab_step(payload: Dict, ohlc_raw: Dict[str, Dict]) -> Dict:
             already_ran = (sim.get("last_date") == cur_date)
 
             if not already_ran:
-                if pol_key in ("next_open", "atr_limit"):
-                    # 翌朝Open / 日中指値: 前営業日に予約されたターゲットを本日の実OHLCで約定!
+                _update_markouts(sim, ohlc)
+                if pol_key == "close_base":
+                    trs, note = _execute_rebalance(
+                        sim, sl_key, pol_key, cur_date, tgt_alloc, ohlc, usdjpy, base_db, exec_signals, fill_mode="CLOSE"
+                    )
+                    new_tr_rows.extend(trs)
+                    sim["last_note"] = note
+                else:
+                    # 実戦準拠: 前営業日の終値シグナルを本日の実Open (またはATR指値) で約定!
                     if sim.get("pending_targets"):
-                        f_mode = "NEXT_OPEN" if pol_key == "next_open" else "ATR_LIMIT"
+                        f_mode = "ATR_LIMIT" if pol_key == "atr_limit_ref" else "NEXT_OPEN"
                         trs, note = _execute_rebalance(
                             sim, sl_key, pol_key, cur_date,
-                            sim["pending_targets"], ohlc, usdjpy, vix, base_db, r04_emergency,
+                            sim["pending_targets"], ohlc, usdjpy, base_db, exec_signals,
                             fill_mode=f_mode, pending_ref=sim.get("pending_ref", {}),
                         )
                         new_tr_rows.extend(trs)
                         sim["last_note"] = note
                     else:
-                        sim["last_note"] = "初回シグナル予約済(翌営業日Open/指値約定)"
-                    # 本日の終値シグナルを翌営業日用に予約保存
+                        sim["last_note"] = "初回予約済(翌朝Open約定)"
                     sim["pending_targets"] = dict(tgt_alloc)
                     sim["pending_ref"] = {
-                        tk: {"ref_close": float(ohlc[tk]["close"]), "atr14": float(ohlc[tk]["atr14"])}
+                        tk: {
+                            "ref_close": float(ohlc[tk]["close"]),
+                            "atr14": float(ohlc[tk]["atr14"]),
+                            "ma20": float(ohlc[tk].get("ma20", ohlc[tk]["close"])),
+                        }
                         for tk in (set(tgt_alloc.keys()) | set(sim["positions"].keys())) if tk in ohlc
                     }
-                else:
-                    trs, note = _execute_rebalance(
-                        sim, sl_key, pol_key, cur_date,
-                        tgt_alloc, ohlc, usdjpy, vix, base_db, r04_emergency,
-                        fill_mode="CLOSE",
-                    )
-                    new_tr_rows.extend(trs)
-                    sim["last_note"] = note
-
                 sim["last_date"] = cur_date
 
             eq_now = _calc_equity(sim, ohlc, usdjpy)
@@ -432,7 +439,9 @@ def run_execution_lab_step(payload: Dict, ohlc_raw: Dict[str, Dict]) -> Dict:
             dd_pct = ((eq_now / max(sim["peak_equity_jpy"], 1.0)) - 1.0) * 100.0
             ret_pct = ((eq_now / cap) - 1.0) * 100.0
             after_tax_ret_pct = ((eq_after_tax / cap) - 1.0) * 100.0
-            avg_slip = (sim["slip_bps_sum"] / sim["slip_bps_count"]) if sim["slip_bps_count"] > 0 else 0.0
+            avg_rs = (sim["rs_bps_sum"] / sim["rs_bps_count"]) if sim["rs_bps_count"] > 0 else 0.0
+            mo1 = (sim["mo1d_sum"] / sim["mo1d_count"]) if sim["mo1d_count"] > 0 else None
+            mo5 = (sim["mo5d_sum"] / sim["mo5d_count"]) if sim["mo5d_count"] > 0 else None
             lim_rate = (sim["limit_hits"] / sim["limit_attempts"] * 100.0) if sim["limit_attempts"] > 0 else None
             turnover_pct = (sim["total_turnover_jpy"] / cap) * 100.0
 
@@ -449,7 +458,9 @@ def run_execution_lab_step(payload: Dict, ohlc_raw: Dict[str, Dict]) -> Dict:
                     "timestamp_jst": now_jst, "date": cur_date, "sleeve": sl_key, "policy": pol_key,
                     "equity_jpy": round(eq_now, 0), "after_tax_equity_jpy": round(eq_after_tax, 0),
                     "ret_pct": round(ret_pct, 2), "after_tax_ret_pct": round(after_tax_ret_pct, 2),
-                    "dd_pct": round(dd_pct, 2), "avg_slip_bps": round(avg_slip, 2),
+                    "dd_pct": round(dd_pct, 2), "avg_rs_bps": round(avg_rs, 2),
+                    "mo1d_bps": round(mo1, 2) if mo1 is not None else "",
+                    "mo5d_bps": round(mo5, 2) if mo5 is not None else "",
                     "cost_jpy": round(sim["total_cost_jpy"], 0), "est_tax_jpy": round(est_tax, 0),
                     "trades_total": sim["trades_total"], "turnover_pct": round(turnover_pct, 1),
                 })
@@ -464,21 +475,18 @@ def run_execution_lab_step(payload: Dict, ohlc_raw: Dict[str, Dict]) -> Dict:
                 "after_tax_ret_pct": round(after_tax_ret_pct, 2),
                 "diff_vs_base_pct": round(after_tax_ret_pct - base_ret_pct, 2),
                 "dd_pct": round(dd_pct, 2),
-                "avg_slip_bps": round(avg_slip, 1),
+                "avg_rs_bps": round(avg_rs, 1),
+                "mo1d_bps": round(mo1, 1) if mo1 is not None else None,
+                "mo5d_bps": round(mo5, 1) if mo5 is not None else None,
                 "limit_hit_rate_pct": round(lim_rate, 1) if lim_rate is not None else None,
                 "trades_total": int(sim["trades_total"]),
                 "turnover_pct": round(turnover_pct, 1),
                 "cost_jpy": round(sim["total_cost_jpy"], 0),
                 "est_tax_jpy": round(est_tax, 0),
-                "event_defer_days": int(sim.get("event_defer_days", 0)),
                 "last_note": sim.get("last_note", ""),
             })
 
-        web_sleeves[sl_key] = {
-            "label": sl_spec["label"],
-            "date": cur_date,
-            "policies": policy_summaries,
-        }
+        web_sleeves[sl_key] = {"label": sl_spec["label"], "date": cur_date, "policies": policy_summaries}
 
     EXEC_STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
     if new_eq_rows:
@@ -494,9 +502,11 @@ def run_execution_lab_step(payload: Dict, ohlc_raw: Dict[str, Dict]) -> Dict:
         else:
             df_tr.to_csv(EXEC_TRADES_CSV, index=False, encoding="utf-8-sig")
 
-    print(f"[Execution Lab Updated] sleeves={len(web_sleeves)} | safety={safety_audit['status']} ({safety_audit['passed_tickers']}/{safety_audit['checked_tickers']})")
+    print(f"[Execution Lab V2 Updated] sleeves={len(web_sleeves)} | safety={safety_audit['status']} | SRL_3M={srl_capacity[0]['oneway_srl_bps'] if srl_capacity else '--'}bp")
     return {
+        "version": "V2.0_Stage1_SRL_Markout",
         "updated_at_jst": now_jst,
         "safety_audit": safety_audit,
+        "srl_capacity": srl_capacity,
         "sleeves": web_sleeves,
     }

@@ -170,6 +170,17 @@ def run_weekly_sync():
                 "content": fpath.read_text(encoding="utf-8-sig"),
                 "mimeType": mime,
             })
+    research_dir = ROOT_DIR / "research"
+    for fname in ("Crossandra_V3_System_Theory_and_Audit_Report.md", "formulas_and_trial_ledger.csv", "verify_crossandra_v3_theories.py"):
+        fpath = research_dir / fname
+        if fpath.exists():
+            mime = "text/markdown" if fname.endswith(".md") else ("text/csv" if fname.endswith(".csv") else "text/plain")
+            files_payload.append({
+                "folder": "StockML_Lab/research",
+                "filename": fname,
+                "content": fpath.read_text(encoding="utf-8-sig"),
+                "mimeType": mime,
+            })
     upload_to_gdrive_webhook(files_payload)
 
 

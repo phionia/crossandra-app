@@ -105,11 +105,12 @@ let ACTIVE_EXEC_SLEEVE = "stockml_v3_jp5";
 let ACTIVE_PAPER_BOT = "stockml_v3_all";
 
 const NEW_STRAT_OPTIONS = [
-  { key: "stockml_v3_all",    label: "★新V3.0 統合マスター (US35+JP30+HRP20+CTA15)" },
-  { key: "stockml_v3_us_r04", label: "新V3.0 米国株 R-04(L=3) 単層装甲" },
-  { key: "stockml_v3_jp5",    label: "新V3.0 日本株5本柱 (+SE11/MF8)" },
-  { key: "stockml_v3_cta",    label: "新V3.0 CTA_NE6_VT12" },
-  { key: "stockml_v3_hrp14",  label: "新V3.0 14本因果HRP (ネッティング済)" },
+  { key: "stockml_v3_all",        label: "★新V3.0 統合マスター (R-04×CTA循環統合)" },
+  { key: "stockml_v3_us_r04_cta", label: "★新V3.0 米国株 R-04×CTA自動循環 (Stage1勝者)" },
+  { key: "stockml_v3_us_r04",     label: "新V3.0 米国株 R-04(L=3) 現金退避基準" },
+  { key: "stockml_v3_jp5",        label: "新V3.0 日本株5本柱 (+SE11/MF8)" },
+  { key: "stockml_v3_cta",        label: "新V3.0 CTA_NE6_VT12" },
+  { key: "stockml_v3_hrp14",      label: "新V3.0 14本因果HRP (ネッティング済)" },
 ];
 
 const LEGACY_STRAT_OPTIONS = [
@@ -1671,7 +1672,7 @@ function renderResearchAudit() {
         </tbody>
       </table>
       <div class="card-meta" style="margin-top:6px;">
-        ※ DSR(Deflated Sharpe)は過去試行回数N=${nTrials}の選択バイアスを補正した「真のエッジ確率」。20営業日未満は参考値（蓄積中）です。
+        ※ DSRは試行台帳N=${nTrials}補正後の真のエッジ確率。e-LORDオンラインFDR(α=10%): <strong>${ra.elord_fdr?.status || "蓄積中"}</strong>（20営業日未満は参考値）。
       </div>
     `;
   }
@@ -1869,26 +1870,26 @@ function renderExecutionLab() {
   tblEl.innerHTML = `
     <table class="mini-table">
       <thead>
-        <tr><th>執行方式</th><th>税引後</th><th>基準差</th><th>平均滑り</th><th>回転率</th><th>コスト+税</th><th>状態/指値率</th></tr>
+        <tr><th>執行方式 (SRL実測)</th><th>税引後</th><th>基準差</th><th>約定有利</th><th>MO+1D/+5D</th><th>回転率</th><th>コスト+税</th></tr>
       </thead>
       <tbody>
         ${pols.map((p) => {
           const rCls = p.after_tax_ret_pct >= 0 ? "accent-green" : "accent-red";
           const dCls = p.diff_vs_base_pct > 0 ? "accent-green" : (p.diff_vs_base_pct < 0 ? "accent-red" : "");
-          const sCls = p.avg_slip_bps <= 10 ? "accent-green" : (p.avg_slip_bps >= 30 ? "accent-red" : "accent-amber");
+          const rs = p.avg_rs_bps ?? 0;
+          const rsCls = rs >= 0 ? "accent-green" : "accent-red";
+          const mo1 = p.mo1d_bps !== null && p.mo1d_bps !== undefined ? `${p.mo1d_bps >= 0 ? "+" : ""}${p.mo1d_bps}` : "--";
+          const mo5 = p.mo5d_bps !== null && p.mo5d_bps !== undefined ? `${p.mo5d_bps >= 0 ? "+" : ""}${p.mo5d_bps}` : "--";
           const costTax = (p.cost_jpy || 0) + (p.est_tax_jpy || 0);
-          const extra = p.limit_hit_rate_pct !== null && p.limit_hit_rate_pct !== undefined
-            ? `指値命中 ${p.limit_hit_rate_pct}%`
-            : (p.event_defer_days > 0 ? `延期 ${p.event_defer_days}日` : (p.last_note || "--"));
           return `
             <tr>
               <td><strong>${p.label}</strong></td>
               <td class="${rCls}"><strong>${p.after_tax_ret_pct >= 0 ? "+" : ""}${p.after_tax_ret_pct.toFixed(2)}%</strong></td>
               <td class="${dCls}">${p.diff_vs_base_pct >= 0 ? "+" : ""}${p.diff_vs_base_pct.toFixed(2)}%</td>
-              <td class="${sCls}">${p.avg_slip_bps >= 0 ? "+" : ""}${p.avg_slip_bps.toFixed(1)}bp</td>
+              <td class="${rsCls}">${rs >= 0 ? "+" : ""}${rs.toFixed(1)}bp</td>
+              <td class="mono">${mo1} / ${mo5}</td>
               <td>${p.turnover_pct.toFixed(0)}% (${p.trades_total}件)</td>
               <td>${fmtYen(costTax)}</td>
-              <td class="card-meta">${extra}</td>
             </tr>
           `;
         }).join("")}
@@ -1896,8 +1897,9 @@ function renderExecutionLab() {
     </table>
   `;
 
-  // Safety Layer Audit Card
+  // Safety Layer + TSE SRL Capacity Audit Card
   const sa = elab.safety_audit || {};
+  const srlCap = elab.srl_capacity || [];
   const saCls = sa.status === "ALL_CLEAR" ? "accent-green" : (sa.status === "WARN_SANITIZED" ? "accent-amber" : "accent-red");
   if (safeBadge) {
     safeBadge.textContent = `${sa.status || "--"} (${sa.passed_tickers || 0}/${sa.checked_tickers || 0})`;
@@ -1907,19 +1909,26 @@ function renderExecutionLab() {
     const blkTxt = (sa.blocked || []).length
       ? sa.blocked.map((b) => `${b.ticker}:${b.reason}`).join(" / ")
       : "異常スパイク (±25%超・ゼロ価格) なし";
+    const srlTxt = srlCap.length
+      ? srlCap.map((x) => `${x.capital}: <strong>${x.oneway_srl_bps}bp</strong>`).join(" / ")
+      : "次回Actions計測待ち";
     safeBox.innerHTML = `
       <div class="var-row">
-        <div class="var-title">① 異常価格スパイク検知 ＆ OHLC整合性チェック</div>
+        <div class="var-title">① 異常価格スパイク検知 ＆ 冪等性二重発注ガード</div>
         <div class="var-vals">
           <span class="${saCls}"><strong>${sa.blocked_count || 0}件ブロック</strong> / 補正 ${sa.sanitized_count || 0}件</span>
           <span class="card-meta">${blkTxt}</span>
         </div>
       </div>
       <div class="var-row">
-        <div class="var-title">② イベント・ブラックアウト監視 (FOMC / 日銀 / 雇用統計)</div>
+        <div class="var-title">② 東証SRL (Sato &amp; Kanazawa 2025) 実ADVキャパシティ監査 (片道コスト)</div>
+        <div class="var-vals"><span class="mono" style="font-size:11px;">${srlTxt}</span></div>
+      </div>
+      <div class="var-row">
+        <div class="var-title">③ N4米国急騰 / H11下降トレンド 執行ゲート状態</div>
         <div class="var-vals">
-          <span class="${sa.event_blackout ? "accent-amber" : "accent-green"}">${sa.event_blackout ? `⚠️ 警戒日 (${sa.event_label})` : "✓ 通常営業日 (発注許可)"}</span>
-          <span class="card-meta">冪等性二重発注ガード: ON</span>
+          <span>QQQ前日比: <strong>${(sa.qqq_ret1d_pct || 0) >= 0 ? "+" : ""}${sa.qqq_ret1d_pct ?? 0}%</strong> (${sa.us_hot_night ? "⚠️N4高値回避ON" : "通常"})</span>
+          <span class="card-meta">SPY60日: ${(sa.spy_mom60_pct || 0) >= 0 ? "+" : ""}${sa.spy_mom60_pct ?? 0}% (${sa.us_downtrend_60d ? "🛡️H11買増凍結ON" : "上昇"})</span>
         </div>
       </div>
     `;

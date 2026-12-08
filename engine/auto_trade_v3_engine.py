@@ -209,10 +209,12 @@ def _compute_waterfill_weights(R_df: pd.DataFrame, kappa_bits: float = 1.0) -> D
 
 def _build_ohlc_snapshot(
     O: pd.DataFrame, H: pd.DataFrame, L: pd.DataFrame, C: pd.DataFrame,
-    v20: pd.DataFrame, tickers: List[str], currency: str
+    v20: pd.DataFrame, tickers: List[str], currency: str,
+    V: Optional[pd.DataFrame] = None, usdjpy: float = 150.0,
 ) -> Dict[str, Dict[str, Any]]:
-    """執行ラボ用の最新OHLC・前日終値・ATR14・年率20日ボラのスナップショット (読み取り専用)"""
+    """執行ラボ用の最新OHLC・前日終値・MA20・ATR14・年率20日ボラ・実ADV20(円)スナップショット"""
     out: Dict[str, Dict[str, Any]] = {}
+    fx_m = 1.0 if currency == "JPY" else float(usdjpy)
     for tk in tickers:
         if tk not in C.columns:
             continue
@@ -221,6 +223,7 @@ def _build_ohlc_snapshot(
             continue
         c_now = float(cs.iloc[-1])
         c_prev = float(cs.iloc[-2])
+        ma20_now = float(cs.rolling(20, min_periods=5).mean().iloc[-1])
         o_now = float(O[tk].dropna().iloc[-1]) if tk in O.columns and not O[tk].dropna().empty else c_now
         h_now = float(H[tk].dropna().iloc[-1]) if tk in H.columns and not H[tk].dropna().empty else max(o_now, c_now)
         l_now = float(L[tk].dropna().iloc[-1]) if tk in L.columns and not L[tk].dropna().empty else min(o_now, c_now)
@@ -238,10 +241,21 @@ def _build_ohlc_snapshot(
         v_now = float(v20[tk].dropna().iloc[-1]) if tk in v20.columns and not v20[tk].dropna().empty else 0.25
         if not np.isfinite(v_now):
             v_now = 0.25
+        # 実20日平均売買代金 (ADV20, 円建て: Sato & Kanazawa 2025 SRL実測インパクト算出用)
+        adv20_jpy = 5.0e9
+        if V is not None and tk in V.columns:
+            try:
+                vs = V[tk].reindex(cs.index).fillna(0.0)
+                adv_v = float((cs * vs).rolling(20, min_periods=5).mean().iloc[-1]) * fx_m
+                if np.isfinite(adv_v) and adv_v > 1.0e6:
+                    adv20_jpy = adv_v
+            except Exception:
+                pass
         out[tk] = {
             "open": round(o_now, 4), "high": round(h_now, 4), "low": round(l_now, 4),
             "close": round(c_now, 4), "prev_close": round(c_prev, 4),
-            "atr14": round(atr14, 4), "vol20": round(v_now, 4), "currency": currency,
+            "ma20": round(ma20_now, 4), "atr14": round(atr14, 4),
+            "vol20": round(v_now, 4), "adv20_jpy": round(adv20_jpy, 0), "currency": currency,
         }
     return out
 
@@ -256,9 +270,10 @@ def compute_global_v3_targets(us_capital_jpy: float, cta_capital_jpy: float, hrp
     O_g = raw_all["Open"].ffill(limit=3)
     H_g = raw_all["High"].ffill(limit=3)
     L_g = raw_all["Low"].ffill(limit=3)
+    V_g = raw_all["Volume"].fillna(0.0)
     if getattr(raw.index, "tz", None) is not None:
         raw.index = raw.index.tz_localize(None)
-        for df_ in (O_g, H_g, L_g):
+        for df_ in (O_g, H_g, L_g, V_g):
             df_.index = df_.index.tz_localize(None)
     m = raw.ffill(limit=3).dropna(subset=["SPY", "TLT", "HYG", "GLD", "JPY=X"])
     idx = m.index
@@ -420,20 +435,43 @@ def compute_global_v3_targets(us_capital_jpy: float, cta_capital_jpy: float, hrp
     q_yc = int((dgs10.iloc[-1] - dgs2.iloc[-1]) > -0.20)
     q06_eq = round(0.35 + 0.55 * (q_gr + q_cr + q_yc) / 3.0, 3)
 
-    # ETF最新USD価格マップ ＆ 執行ラボ用OHLCスナップショット
+    # ★ Stage 1 勝者: R-04退避キャッシュ -> CTA_NE6_VT12 自動リサイクル (追加パラメータ0・6年実測 CAGR +2.07%/年, SR +0.06)
+    us_cta_w: Dict[str, float] = {"SPY": round(0.60 * us_eff_w, 4), "QQQ": round(0.40 * us_eff_w, 4)}
+    idle_cash = max(0.0, 1.0 - us_eff_w)
+    if idle_cash > 1e-4:
+        for k, v in cta_w.items():
+            us_cta_w[k] = round(us_cta_w.get(k, 0.0) + idle_cash * float(v), 4)
+    us_r04_cta_orders = [
+        {"ticker": k, "weight": round(v, 4), "target_jpy": round(us_capital_jpy * v)}
+        for k, v in us_cta_w.items() if v >= 0.005
+    ]
+
+    # 執行ラボ用マクロ判定 (N4: 米国急騰翌朝高値追い回避 / H11: 株60日下降トレンド判定)
+    qqq_ret1d = float(m["QQQ"].pct_change().iloc[-1]) if "QQQ" in m.columns and len(m) > 2 else 0.0
+    spy_mom60 = float(m["SPY"].pct_change(60).iloc[-1]) if "SPY" in m.columns and len(m) > 61 else 0.0
+    exec_signals = {
+        "qqq_ret1d_pct": round(qqq_ret1d * 100.0, 2),
+        "spy_mom60_pct": round(spy_mom60 * 100.0, 2),
+        "us_hot_night": bool(qqq_ret1d > 0.020),
+        "us_downtrend_60d": bool(spy_mom60 < 0.0),
+    }
+
+    # ETF最新USD価格マップ ＆ 執行ラボ用OHLC/ADV20スナップショット
     extra_prices_usd = {tk: round(float(m[tk].dropna().iloc[-1]), 2) for tk in etfs if not m[tk].dropna().empty}
-    ohlc_us = _build_ohlc_snapshot(O_g.reindex(idx), H_g.reindex(idx), L_g.reindex(idx), m, v_u20, etfs, "USD")
+    ohlc_us = _build_ohlc_snapshot(O_g.reindex(idx), H_g.reindex(idx), L_g.reindex(idx), m, v_u20, etfs, "USD", V=V_g.reindex(idx), usdjpy=usdjpy)
 
     return {
         "data_date": last_dt,
         "usdjpy": round(usdjpy, 3),
         "r04": r04,
         "us_orders": us_orders,
+        "us_r04_cta_orders": us_r04_cta_orders,
         "cta_orders": cta_orders,
         "hrp14_orders": hrp14_orders,
         "hrp14_usd_hedge_frac": round(usd_hedge_frac, 4),
         "extra_prices_usd": extra_prices_usd,
         "ohlc_us": ohlc_us,
+        "exec_signals": exec_signals,
         "monitors_2027": {
             "q06_signals": {"growth": q_gr, "credit": q_cr, "yield_curve": q_yc},
             "q06_eq_target": q06_eq,
@@ -542,7 +580,7 @@ def compute_jp_v3_targets(jp_capital_jpy: float, w_us_mild: float = 1.0, use_us_
         "net_weights": {k: round(v, 4) for k, v in sorted(net_w.items(), key=lambda kv: kv[1], reverse=True) if v >= 0.008},
         "jp_orders": orders,
         "jp_prices_jpy": jp_prices_jpy,
-        "ohlc_jp": _build_ohlc_snapshot(O, H, L, C, v20, all_stocks, "JPY"),
+        "ohlc_jp": _build_ohlc_snapshot(O, H, L, C, v20, all_stocks, "JPY", V=V, usdjpy=1.0),
         "jp_waterfill_2027_monitor": _compute_waterfill_weights(R[JP30], kappa_bits=1.0),
     }
 
@@ -572,7 +610,9 @@ def get_v3_target_portfolio(
         "n225_close": jp["n225_close"],
         "r04_state": gl["r04"],
         "us_orders": gl["us_orders"],
+        "us_r04_cta_orders": gl["us_r04_cta_orders"],
         "cta_orders": gl["cta_orders"],
+        "exec_signals": gl.get("exec_signals", {}),
         "hrp14_orders": gl["hrp14_orders"],
         "hrp14_usd_hedge_frac": gl["hrp14_usd_hedge_frac"],
         "jp_orders": jp["jp_orders"],
