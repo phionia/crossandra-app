@@ -458,11 +458,13 @@ def compute_global_v3_targets(us_capital_jpy: float, cta_capital_jpy: float, hrp
 
     # ETF最新USD価格マップ ＆ 執行ラボ用OHLC/ADV20スナップショット
     extra_prices_usd = {tk: round(float(m[tk].dropna().iloc[-1]), 2) for tk in etfs if not m[tk].dropna().empty}
+    us_missing_tickers = [tk for tk in etfs if tk not in m.columns or m[tk].dropna().empty]
     ohlc_us = _build_ohlc_snapshot(O_g.reindex(idx), H_g.reindex(idx), L_g.reindex(idx), m, v_u20, etfs, "USD", V=V_g.reindex(idx), usdjpy=usdjpy)
 
     return {
         "data_date": last_dt,
         "usdjpy": round(usdjpy, 3),
+        "us_missing_tickers": us_missing_tickers,
         "r04": r04,
         "us_orders": us_orders,
         "us_r04_cta_orders": us_r04_cta_orders,
@@ -558,9 +560,46 @@ def compute_jp_v3_targets(jp_capital_jpy: float, w_us_mild: float = 1.0, use_us_
 
     orders = []
     jp_prices_jpy: Dict[str, float] = {}
+    jp_missing_tickers: List[str] = []
     for tk in all_stocks:
         if tk in C.columns and not C[tk].dropna().empty:
             jp_prices_jpy[tk] = round(float(C[tk].dropna().iloc[-1]), 1)
+        else:
+            jp_missing_tickers.append(tk)
+
+    # 全50銘柄・毎日生スコアログ (新V3.0 ライブ断面 RankIC 自動採点用: 買付ゼロ銘柄も含め全日保存)
+    n52_all = C[all_stocks] / H[all_stocks].rolling(252, min_periods=120).max()
+    mom20_all = C[all_stocks].pct_change(20)
+    jp_date_str = str(C.index[-1].date())
+    jp_all_scores: List[Dict[str, Any]] = []
+    for tk in all_stocks:
+        if tk not in jp_prices_jpy:
+            continue
+        c_last = float(jp_prices_jpy[tk])
+        ibs_v = float(ibs[tk].iloc[-1]) if tk in ibs.columns and np.isfinite(ibs[tk].iloc[-1]) else np.nan
+        n52_v = float(n52_all[tk].iloc[-1]) if tk in n52_all.columns and np.isfinite(n52_all[tk].iloc[-1]) else np.nan
+        m20_v = float(mom20_all[tk].iloc[-1]) if tk in mom20_all.columns and np.isfinite(mom20_all[tk].iloc[-1]) else np.nan
+        mf_v = float(mom_f[tk].iloc[-1]) if tk in mom_f.columns and np.isfinite(mom_f[tk].iloc[-1]) else np.nan
+        w_st25_v = float(w25[tk].iloc[-1]) if tk in w25.columns and np.isfinite(w25[tk].iloc[-1]) else 0.0
+        w_mf8_v = float(w_mf8[tk].iloc[-1]) if tk in w_mf8.columns and np.isfinite(w_mf8[tk].iloc[-1]) else 0.0
+        w_th6_v = float(w_th6[tk].iloc[-1]) if tk in w_th6.columns and np.isfinite(w_th6[tk].iloc[-1]) else 0.0
+        w_th5_v = float(w_th5[tk].iloc[-1]) if tk in w_th5.columns and np.isfinite(w_th5[tk].iloc[-1]) else 0.0
+        w_se11_v = float(w_se11[tk].iloc[-1]) if tk in w_se11.columns and np.isfinite(w_se11[tk].iloc[-1]) else 0.0
+        jp_all_scores.append({
+            "date": jp_date_str,
+            "ticker": tk,
+            "close": c_last,
+            "blend_weight": round(float(net_w.get(tk, 0.0)), 5),
+            "w_st25": round(w_st25_v, 5),
+            "w_mf8": round(w_mf8_v, 5),
+            "w_th6": round(w_th6_v, 5),
+            "w_th5": round(w_th5_v, 5),
+            "w_se11": round(w_se11_v, 5),
+            "neg_ibs": round(-ibs_v, 4) if np.isfinite(ibs_v) else None,
+            "near52w": round(n52_v, 4) if np.isfinite(n52_v) else None,
+            "mf8_flow": round(mf_v, 5) if np.isfinite(mf_v) else None,
+            "mom_20d": round(m20_v, 5) if np.isfinite(m20_v) else None,
+        })
 
     for tk, w in sorted(net_w.items(), key=lambda kv: kv[1], reverse=True):
         if w < 0.008:
@@ -573,13 +612,15 @@ def compute_jp_v3_targets(jp_capital_jpy: float, w_us_mild: float = 1.0, use_us_
         })
 
     return {
-        "jp_data_date": str(C.index[-1].date()),
+        "jp_data_date": jp_date_str,
         "n225_close": round(float(C["^N225"].dropna().iloc[-1]), 1),
         "invested_w": round(sum(net_w.values()), 4),
         "cash_w": round(max(0.0, 1.0 - sum(net_w.values())), 4),
         "net_weights": {k: round(v, 4) for k, v in sorted(net_w.items(), key=lambda kv: kv[1], reverse=True) if v >= 0.008},
         "jp_orders": orders,
         "jp_prices_jpy": jp_prices_jpy,
+        "jp_missing_tickers": jp_missing_tickers,
+        "jp_all_scores": jp_all_scores,
         "ohlc_jp": _build_ohlc_snapshot(O, H, L, C, v20, all_stocks, "JPY", V=V, usdjpy=1.0),
         "jp_waterfill_2027_monitor": _compute_waterfill_weights(R[JP30], kappa_bits=1.0),
     }
@@ -621,11 +662,31 @@ def get_v3_target_portfolio(
         "jp_cash_w": jp["cash_w"],
         "extra_prices_usd": gl["extra_prices_usd"],
         "jp_prices_jpy": jp["jp_prices_jpy"],
+        "us_missing_tickers": gl.get("us_missing_tickers", []),
+        "jp_missing_tickers": jp.get("jp_missing_tickers", []),
         "ohlc_snapshot": {**gl.get("ohlc_us", {}), **jp.get("ohlc_jp", {})},
         "monitors_2027": {**gl["monitors_2027"], "jp_waterfill_top": dict(list(jp["jp_waterfill_2027_monitor"].items())[:5])},
     }
 
     if save_files:
+        # 新V3.0 日本株5本柱: 全50銘柄・毎日生スコアをリポジトリ data/v3_jp5_scores_log.csv へ永続保存 (ライブRankIC用)
+        scores_rows = jp.get("jp_all_scores") or []
+        if scores_rows:
+            try:
+                repo_data_dir = Path(__file__).resolve().parent.parent / "data"
+                repo_data_dir.mkdir(parents=True, exist_ok=True)
+                v3_scores_csv = repo_data_dir / "v3_jp5_scores_log.csv"
+                new_sc_df = pd.DataFrame(scores_rows)
+                if v3_scores_csv.exists():
+                    old_sc_df = pd.read_csv(v3_scores_csv)
+                    old_sc_df = old_sc_df[old_sc_df["date"].astype(str) != str(jp["jp_data_date"])]
+                    out_sc_df = pd.concat([old_sc_df, new_sc_df], ignore_index=True)
+                else:
+                    out_sc_df = new_sc_df
+                out_sc_df.to_csv(v3_scores_csv, index=False, encoding="utf-8-sig")
+            except Exception as e:
+                print(f"[WARN] v3_jp5_scores_log save failed: {e}")
+
         out_dir = resolve_live_v3_dir()
         json_path = out_dir / "latest_v3_signals.json"
         save_payload = {k: v for k, v in payload.items() if k not in ("extra_prices_usd", "jp_prices_jpy", "ohlc_snapshot")}

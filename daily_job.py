@@ -84,15 +84,43 @@ def build_notification_message(payload, cfg):
         lines.append(f"🛡️ V3.0 4軸装甲: {arm['w_us_final']:.2f} (SPD:{arm['w_spd']:.2f} / Koop:{arm['w_koop']:.2f} / H_VR:{arm['w_hurst_vr']:.2f} / NFCI:{arm['w_nfci']:.2f}) | MOT:{arm['w_mot']:.2f}")
         lines.append(f"💱 FX V3.0 USD/JPY: {fxp['v3_full_jpy']:+.2f} (V2.1:{fxp['v21_jpy']:+.2f} / Carry:{v3['fx_v3_rules']['g10_carry_sig']:.1f} / COT:{v3['fx_v3_rules']['cot_z']:+.1f})")
     pbs = payload.get("paper_bots", {})
+    ra = payload.get("research_audit", {}) or {}
+    hc = ra.get("daily_health", {}) or {}
+    ec = ra.get("expectation_cone", {}) or {}
+
+    if hc:
+        hc_st = hc.get("status", "OK")
+        hc_icon = "🟢" if hc_st == "OK" else ("🟡" if hc_st == "WARN" else "🚨")
+        lines.append(
+            f"{hc_icon} **ヘルス**: `{hc_st}` (Code:`{hc.get('code_git_sha','--')}` | 遅延 US:{hc.get('us_lag_days',0)}d/JP:{hc.get('jp_lag_days',0)}d | 欠損 US:{hc.get('missing_us_count',0)}/JP:{hc.get('missing_jp_count',0)})"
+        )
+        if hc_st == "ALERT":
+            urgent_reasons.append(f"ヘルス異常: {' / '.join(hc.get('issues', [])[:2])}")
+    if ec:
+        ec_st = ec.get("status", "WARMUP")
+        ec_icon = "🟢" if ec_st in ("OK", "WARMUP") else ("⚠️" if ec_st == "WARN" else "🚨")
+        lines.append(f"{ec_icon} **期待レンジ(コーン, 保守0.5x)**: `{ec_st}`" + (f" ({' / '.join(ec.get('alerts', [])[:2])})" if ec.get("alerts") else ""))
+        if ec_st == "ALERT":
+            urgent_reasons.append("期待レンジ下位5%割れ(要点検)")
+
     if pbs:
         tot_tr = sum(int(x.get("trades_today", 0)) for x in pbs.values())
-        ranked = sorted(pbs.values(), key=lambda x: x.get("ret_pct", 0.0), reverse=True)
-        top_b = ranked[0]
-        lines.append(f"🤖 **自動売買8モデル稼働中** (本日計 {tot_tr}件約定 | 首位: {top_b['label']} {top_b['ret_pct']:+.2f}% / 対SPY {top_b['alpha_vs_spy_pct']:+.2f}%)")
-        for bk in ("v3_grand_master", "v3_hrp14_small", "v3_fx_full", "jp_short_term"):
+        new_keys = ("stockml_v3_all", "stockml_v3_us_r04_cta", "stockml_v3_jp5", "stockml_v3_cta")
+        sample_common = next((pbs[k] for k in new_keys if k in pbs and pbs[k].get("common_start_date")), None)
+        if sample_common:
+            c_hdr = f"共通期間 {sample_common['common_start_date']}〜{sample_common['common_end_date']} · 基準SPY {sample_common['common_bench_ret_pct']:+.2f}%"
+        else:
+            c_hdr = f"全{len(pbs)}モデル稼働中"
+        lines.append(f"🤖 **新V3.0 自動売買モニタ** ({c_hdr} | 本日計 {tot_tr}件約定)")
+        for bk in new_keys:
             if bk in pbs:
                 x = pbs[bk]
-                lines.append(f"  ・{x['label']}: {x['ret_pct']:+.2f}% (DD {x['dd_pct']:.1f}% / 約定{x['trades_today']}件)")
+                if x.get("common_ret_pct") is not None:
+                    lines.append(
+                        f"  ・{x['label']}: {x['common_ret_pct']:+.2f}% (対SPY {x['common_alpha_vs_spy_pct']:+.2f}% / 通算 {x['ret_pct']:+.2f}% / 約定{x['trades_today']}件)"
+                    )
+                else:
+                    lines.append(f"  ・{x['label']}: {x['ret_pct']:+.2f}% (DD {x['dd_pct']:.1f}% / 約定{x['trades_today']}件)")
     td = payload.get("tdnet")
     if td and td.get("new_hits"):
         top_td = [h for h in td["new_hits"] if h["score"] >= 30][:4]

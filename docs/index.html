@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#09090B" />
   <title>Crossandra</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./style.css?v=20261210a" />
+  <link rel="stylesheet" href="./style.css?v=20261210b" />
 </head>
 <body>
   <div class="app-shell">
@@ -357,8 +357,25 @@
           </div>
         </div>
 
-        <!-- ASUB RESEARCH: Live Statistical Audit, DSR, Shortfall, JP RankIC, Armor Counterfactual, 8-Model Corr, Feature Drift -->
+        <!-- ASUB RESEARCH: Live Statistical Audit, Cone, Daily Health, V3 RankIC, Armor, Corr, Drift -->
         <div id="asub-research" class="asub-panel">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">🩺 SYSTEM HEALTH &amp; CODE VERSION</span>
+              <span id="resHealthMeta" class="card-meta mono">--</span>
+            </div>
+            <div id="resHealthBox" class="var-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">🎯 EXPECTATION CONE (故障・出来すぎ検知)</span>
+              <span id="resConeMeta" class="card-meta mono">保守0.5x基準</span>
+            </div>
+            <div id="resConeTable" class="mini-table-wrap"></div>
+            <div id="resConeRefBox" class="card-meta mono" style="margin-top:6px; line-height:1.45;"></div>
+          </div>
+
           <div class="card">
             <div class="card-head">
               <span class="card-label">LIVE STATISTICAL AUDIT &amp; SHORTFALL</span>
@@ -386,7 +403,15 @@
 
           <div class="card">
             <div class="card-head">
-              <span class="card-label">JP 50-STOCK LIVE RANK IC (1D / 5D / 20D)</span>
+              <span class="card-label">✨ 新V3.0 日本株50銘柄 LIVE RANK IC (1D / 5D / 20D)</span>
+              <span id="resV3IcMeta" class="card-meta mono">--</span>
+            </div>
+            <div id="resV3IcBox" class="var-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">📦 旧日本株 50-STOCK LIVE RANK IC (1D / 5D / 20D)</span>
               <span id="resJpIcMeta" class="card-meta mono">--</span>
             </div>
             <div id="resJpIcBox" class="var-grid"></div>
@@ -782,6 +807,6 @@
     </nav>
   </div>
 
-  <script src="./app.js?v=20261210a"></script>
+  <script src="./app.js?v=20261210b"></script>
 </body>
 </html>

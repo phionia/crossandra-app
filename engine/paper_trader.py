@@ -15,8 +15,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import os
+import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List, Tuple
@@ -422,8 +425,26 @@ def _append_csv_rows(path: Path, rows: List[Dict]):
     out_df.to_csv(path, index=False, encoding="utf-8-sig")
 
 
+def _resolve_code_version() -> Dict[str, str]:
+    """実行時のコード版数(Git SHA)とボット設定ハッシュを取得 (再現・監査台帳用)"""
+    git_sha = os.environ.get("GITHUB_SHA", "").strip()[:10]
+    if not git_sha:
+        try:
+            git_sha = subprocess.check_output(
+                ["git", "rev-parse", "--short=10", "HEAD"],
+                cwd=str(ROOT_DIR),
+                stderr=subprocess.DEVNULL,
+                timeout=3,
+            ).decode("utf-8").strip()
+        except Exception:
+            git_sha = "local"
+    cfg_raw = json.dumps(BOT_SPECS, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    cfg_hash = hashlib.sha256(cfg_raw).hexdigest()[:10]
+    return {"git_sha": git_sha, "config_hash": cfg_hash}
+
+
 def _save_pit_snapshot(payload: Dict, now_jst: str) -> int:
-    """判断時点の全価格・装甲・特徴量・目標配分をそのまま改ざん不能ログ(JSONL)へ保存"""
+    """判断時点の全価格・装甲・特徴量・目標配分・コード版数を改ざん不能ログ(JSONL)へ保存"""
     mkt_date = str(payload["market_date"])
     existing_dates = set()
     line_count = 0
@@ -439,11 +460,23 @@ def _save_pit_snapshot(payload: Dict, now_jst: str) -> int:
     if mkt_date in existing_dates:
         return line_count
 
+    ver = _resolve_code_version()
+    sm_v3 = payload.get("stockml_v3") or {}
     snap = {
         "captured_at_jst": now_jst,
         "market_date": mkt_date,
+        "us_data_date": sm_v3.get("us_data_date", mkt_date),
+        "jp_data_date": sm_v3.get("jp_data_date", (payload.get("jp_short") or {}).get("data_date", mkt_date)),
+        "code_git_sha": ver["git_sha"],
+        "config_hash": ver["config_hash"],
+        "missing_tickers": {
+            "us": sm_v3.get("us_missing_tickers", []),
+            "jp": sm_v3.get("jp_missing_tickers", []),
+        },
         "macro": payload.get("macro", {}),
         "armors": payload.get("v3", {}).get("armors", {}),
+        "stockml_v3_r04": sm_v3.get("r04_state", {}),
+        "stockml_v3_exec_signals": sm_v3.get("exec_signals", {}),
         "fx_v3_positions": payload.get("v3", {}).get("fx_v3_positions", {}),
         "fx_v3_rules": payload.get("v3", {}).get("fx_v3_rules", {}),
         "prices": {k: v["jpy_unit"] for k, v in payload.get("prices", {}).items()},
@@ -676,7 +709,9 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                     "side": side,
                     "qty": round(abs(diff_qty), 5),
                     "unit": prices[asset]["unit"],
+                    "target_price": round(quote_px, 4),
                     "exec_price": round(exec_quote, 4),
+                    "slip_bps": round(c_rate * 10000.0, 2),
                     "notional_jpy": round(trade_notional_jpy, 0),
                     "cost_jpy": round(cost_jpy, 0),
                     "realized_pnl_jpy": round(realized_jpy, 0),

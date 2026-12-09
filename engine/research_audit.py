@@ -27,11 +27,23 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 PAPER_EQUITY_CSV = DATA_DIR / "paper_equity.csv"
 JP_ALL_SCORES_CSV = DATA_DIR / "jp_all_scores_log.csv"
+V3_JP5_SCORES_CSV = DATA_DIR / "v3_jp5_scores_log.csv"
 PIT_SNAPSHOTS_JSONL = DATA_DIR / "pit_snapshots.jsonl"
+HEALTH_LOG_JSONL = DATA_DIR / "health_log.jsonl"
 RESEARCH_REPORT_MD = DATA_DIR / "weekly_research_report.md"
 
 JST = timezone(timedelta(hours=9))
 N_TRIALS_LEDGER = 120  # 試行回数台帳 (Live_Governance_and_Trial_Ledger.md 準拠)
+
+# 新V3.0 6年実測バックテスト基準 (期待レンジ・コーン算出用; mean_scale=0.5 で保守割引)
+V3_BACKTEST_PRIORS: Dict[str, Tuple[float, float]] = {
+    "stockml_v3_all":        (0.225, 0.145),  # CAGR 22.5%, Vol 14.5%
+    "stockml_v3_jp5":        (0.265, 0.180),  # CAGR 26.5%, Vol 18.0%
+    "stockml_v3_us_r04_cta": (0.198, 0.174),  # CAGR 19.8%, Vol 17.4%
+    "stockml_v3_us_r04":     (0.178, 0.166),  # CAGR 17.8%, Vol 16.6%
+    "stockml_v3_cta":        (0.077, 0.127),  # CAGR  7.7%, Vol 12.7%
+    "stockml_v3_hrp14":      (0.140, 0.120),  # CAGR 14.0%, Vol 12.0%
+}
 
 
 def _deflated_sharpe_prob(sr_ann: float, n_days: int, skew: float = 0.0, kurt: float = 3.0, n_trials: int = N_TRIALS_LEDGER) -> float:
@@ -377,7 +389,263 @@ def _write_markdown_report(audit: Dict, payload: Dict) -> None:
         for al in audit["feature_drift"]["alerts"]:
             lines.append(f"- [{al['severity']}] **{al['name']}** (`{al['display']}`): Z = `{al['z']:+.2f}σ`")
 
+    hc = audit.get("daily_health") or {}
+    if hc:
+        lines.extend([
+            "",
+            "## 5. システム稼働ヘルス ＆ 期待レンジ(コーン) 故障検知",
+            f"- **ヘルス状態**: `{hc.get('status', 'OK')}` | Code SHA: `{hc.get('code_git_sha', '--')}` | Config Hash: `{hc.get('config_hash', '--')}`",
+            f"- **データ遅延**: US `{hc.get('us_lag_days', 0)}日` / JP `{hc.get('jp_lag_days', 0)}日` | 欠損: US `{hc.get('missing_us_count', 0)}` / JP `{hc.get('missing_jp_count', 0)}`",
+        ])
+        for iss in hc.get("issues", []):
+            lines.append(f"  - ⚠️ {iss}")
+
+    ec = audit.get("expectation_cone") or {}
+    if ec.get("models"):
+        lines.append("- **期待レンジ(コーン, mean_scale=0.5 保守基準)**:")
+        for m in ec["models"]:
+            lines.append(
+                f"  - {m['label']} ({m['n_ret']}日): 実績 `{m['actual_pct']:+.2f}%` vs [p05 `{m['p05']:+.1f}%` .. p50 `{m['p50']:+.1f}%` .. p95 `{m['p95']:+.1f}%`] -> `{m['status']}`"
+            )
+
     RESEARCH_REPORT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _simulate_cone_quantiles(cagr_ann: float, vol_ann: float, horizon: int, mean_scale: float = 0.5, n_sim: int = 3000, seed: int = 42) -> Dict[str, float]:
+    """保守的期待レンジ(コーン): バックテスト平均を mean_scale(0.5) に割引し、ファットテール(t分布df=6)でN日累積リターン帯を算出"""
+    h = max(1, int(horizon))
+    mu_d = (math.log(max(1.0 + cagr_ann, 0.1)) / 252.0) * mean_scale
+    sig_d = max(vol_ann, 0.03) / math.sqrt(252.0)
+    rng = np.random.default_rng(seed + h)
+    # df=6 の標準化t乱数 (標準偏差1.0に正規化: sqrt((df-2)/df))
+    df_t = 6.0
+    shocks = rng.standard_t(df_t, size=(n_sim, h)) * math.sqrt((df_t - 2.0) / df_t)
+    daily_log_r = mu_d - 0.5 * (sig_d ** 2) + sig_d * shocks
+    cum_r = np.expm1(np.sum(daily_log_r, axis=1))
+    qs = [float(round(x * 100.0, 2)) for x in np.percentile(cum_r, [5, 25, 50, 75, 95])]
+    return dict(zip(["p05", "p25", "p50", "p75", "p95"], qs))
+
+
+def _audit_expectation_cone(model_stats: List[Dict]) -> Dict:
+    """ライブ累積リターンが期待レンジ(p05..p95)内に収まっているか自動故障検知"""
+    rows = []
+    alerts = []
+    for m in model_stats:
+        bk = m.get("bot_key", "")
+        if bk not in V3_BACKTEST_PRIORS:
+            continue
+        cagr_p, vol_p = V3_BACKTEST_PRIORS[bk]
+        n_ret = int(m.get("n_ret", 0))
+        act = float(m.get("ret_pct", 0.0))
+        q_now = _simulate_cone_quantiles(cagr_p, vol_p, max(n_ret, 5), mean_scale=0.5, n_sim=3000, seed=42)
+        if n_ret < 5:
+            status = "WARMUP"
+            note = f"蓄積中 ({n_ret}/5営業日〜判定)"
+        elif act < q_now["p05"]:
+            status = "BELOW_P05"
+            note = "🚨 下位5%割れ: バグ/コスト想定違い/構造変化を要点検"
+            alerts.append(f"{m['label']}: 実績{act:+.2f}% < p05({q_now['p05']:+.2f}%)")
+        elif act > q_now["p95"]:
+            status = "ABOVE_P95"
+            note = "⚠️ 上位5%超え: 出来すぎ要点検(先読み/約定理想化)"
+            alerts.append(f"{m['label']}: 実績{act:+.2f}% > p95({q_now['p95']:+.2f}%)")
+        else:
+            status = "IN_RANGE"
+            note = "🟢 期待レンジ内 (正常)"
+
+        rows.append({
+            "bot_key": bk,
+            "label": m.get("label", bk),
+            "n_ret": n_ret,
+            "actual_pct": round(act, 2),
+            "p05": q_now["p05"],
+            "p25": q_now["p25"],
+            "p50": q_now["p50"],
+            "p75": q_now["p75"],
+            "p95": q_now["p95"],
+            "status": status,
+            "note": note,
+        })
+
+    # 参考基準コーン: 新V3.0 統合マスター (3ヶ月 / 半年 / 1年, mean_scale=0.5)
+    cagr_m, vol_m = V3_BACKTEST_PRIORS["stockml_v3_all"]
+    ref_horizons = {
+        "3m_63d":  _simulate_cone_quantiles(cagr_m, vol_m, 63,  mean_scale=0.5, n_sim=4000, seed=101),
+        "6m_126d": _simulate_cone_quantiles(cagr_m, vol_m, 126, mean_scale=0.5, n_sim=4000, seed=102),
+        "1y_252d": _simulate_cone_quantiles(cagr_m, vol_m, 252, mean_scale=0.5, n_sim=4000, seed=103),
+    }
+    overall = "ALERT" if any(r["status"] == "BELOW_P05" for r in rows) else (
+        "WARN" if any(r["status"] == "ABOVE_P95" for r in rows) else (
+            "WARMUP" if all(r["status"] == "WARMUP" for r in rows) else "OK"
+        )
+    )
+    return {
+        "mean_scale": 0.5,
+        "status": overall,
+        "alerts": alerts,
+        "models": rows,
+        "ref_master_horizons": ref_horizons,
+    }
+
+
+def _audit_v3_jp5_rank_ic() -> Dict:
+    """新V3.0 日本株5本柱 全50銘柄生スコアログ (data/v3_jp5_scores_log.csv) の 1D/5D/20D ライブ断面 RankIC"""
+    out = {"dates_logged": 0, "stocks_per_day": 0, "horizons": {}}
+    if not V3_JP5_SCORES_CSV.exists():
+        return out
+    try:
+        df = pd.read_csv(V3_JP5_SCORES_CSV)
+        if df.empty or "date" not in df.columns or "ticker" not in df.columns:
+            return out
+        df = df.drop_duplicates(subset=["date", "ticker"], keep="last").sort_values(["date", "ticker"])
+        dates = sorted(df["date"].astype(str).unique())
+        out["dates_logged"] = len(dates)
+        out["stocks_per_day"] = int(df.groupby("date")["ticker"].nunique().iloc[-1])
+
+        piv_close = df.pivot(index="date", columns="ticker", values="close").sort_index()
+        sig_cols = ["blend_weight", "neg_ibs", "near52w", "mf8_flow", "mom_20d"]
+        piv_sigs = {
+            c: df.pivot(index="date", columns="ticker", values=c).sort_index()
+            for c in sig_cols if c in df.columns
+        }
+
+        for h_days, h_lbl in ((1, "1d"), (5, "5d"), (20, "20d")):
+            fwd_ret = piv_close.shift(-h_days) / piv_close - 1.0
+            h_res = {}
+            for sc, sdf in piv_sigs.items():
+                ics = []
+                for dt in sdf.index:
+                    if dt not in fwd_ret.index:
+                        continue
+                    x = pd.to_numeric(sdf.loc[dt], errors="coerce")
+                    y = pd.to_numeric(fwd_ret.loc[dt], errors="coerce")
+                    valid = x.notna() & y.notna()
+                    if int(valid.sum()) >= 10 and x[valid].nunique() >= 3 and y[valid].nunique() >= 3:
+                        rho, _ = spearmanr(x[valid], y[valid])
+                        if np.isfinite(rho):
+                            ics.append(float(rho))
+                if ics:
+                    arr = np.array(ics)
+                    h_res[sc] = {
+                        "n": len(ics),
+                        "mean_ic": round(float(arr.mean()), 4),
+                        "ic_ir": round(float(arr.mean() / max(float(arr.std(ddof=1)), 1e-6)), 2) if len(ics) >= 2 else 0.0,
+                        "pos_rate": round(float((arr > 0).mean() * 100.0), 1),
+                    }
+                else:
+                    h_res[sc] = {"n": 0, "mean_ic": 0.0, "ic_ir": 0.0, "pos_rate": 0.0}
+            out["horizons"][h_lbl] = h_res
+    except Exception as e:
+        out["error"] = str(e)
+    return out
+
+
+def _audit_daily_health(payload: Dict) -> Dict:
+    """毎朝の自動稼働ヘルスチェック (鮮度・欠損・ボット整合性・コード版数) ＆ health_log.jsonl 永続記録"""
+    now_jst_dt = datetime.now(JST)
+    now_jst = now_jst_dt.strftime("%Y-%m-%d %H:%M JST")
+    today_date = now_jst_dt.date()
+
+    try:
+        from engine.paper_trader import _resolve_code_version
+        ver = _resolve_code_version()
+    except Exception:
+        ver = {"git_sha": "unknown", "config_hash": "unknown"}
+
+    sm_v3 = payload.get("stockml_v3") or {}
+    us_date_s = str(sm_v3.get("us_data_date") or payload.get("market_date") or "")
+    jp_date_s = str(sm_v3.get("jp_data_date") or (payload.get("jp_short") or {}).get("data_date") or "")
+
+    def _lag_days(ds: str) -> int:
+        try:
+            d = datetime.strptime(ds[:10], "%Y-%m-%d").date()
+            return max(0, (today_date - d).days)
+        except Exception:
+            return 99
+
+    us_lag = _lag_days(us_date_s)
+    jp_lag = _lag_days(jp_date_s)
+    miss_us = list(sm_v3.get("us_missing_tickers") or [])
+    miss_jp = list(sm_v3.get("jp_missing_tickers") or [])
+
+    pbs = payload.get("paper_bots") or {}
+    expected_new = [
+        "stockml_v3_all", "stockml_v3_us_r04_cta", "stockml_v3_us_r04",
+        "stockml_v3_jp5", "stockml_v3_cta", "stockml_v3_hrp14",
+    ]
+    missing_bots = [k for k in expected_new if k not in pbs]
+    bad_equity_bots = [
+        k for k, v in pbs.items()
+        if not np.isfinite(float(v.get("equity_jpy", 0.0))) or float(v.get("equity_jpy", 0.0)) <= 0.0
+    ]
+
+    issues: List[str] = []
+    severity = "OK"
+    if us_lag > 6:
+        issues.append(f"米国データ遅延 ({us_date_s}, {us_lag}日前)")
+        severity = "ALERT"
+    elif us_lag > 4:
+        issues.append(f"米国データやや遅延 ({us_date_s}, {us_lag}日前)")
+        if severity == "OK":
+            severity = "WARN"
+    if jp_lag > 6:
+        issues.append(f"日本株データ遅延 ({jp_date_s}, {jp_lag}日前)")
+        severity = "ALERT"
+    elif jp_lag > 4:
+        issues.append(f"日本株データやや遅延 ({jp_date_s}, {jp_lag}日前)")
+        if severity == "OK":
+            severity = "WARN"
+    if len(miss_us) >= 2:
+        issues.append(f"米国ETF欠損 {len(miss_us)}件 ({','.join(miss_us[:5])})")
+        severity = "ALERT"
+    elif len(miss_us) == 1:
+        issues.append(f"米国ETF欠損 1件 ({miss_us[0]})")
+        if severity == "OK":
+            severity = "WARN"
+    if len(miss_jp) >= 4:
+        issues.append(f"日本株欠損 {len(miss_jp)}件 ({','.join(miss_jp[:5])})")
+        severity = "ALERT"
+    elif len(miss_jp) >= 1:
+        issues.append(f"日本株欠損 {len(miss_jp)}件 ({','.join(miss_jp[:5])})")
+        if severity == "OK":
+            severity = "WARN"
+    if missing_bots:
+        issues.append(f"新V3.0ボット未稼働: {','.join(missing_bots)}")
+        severity = "ALERT"
+    if bad_equity_bots:
+        issues.append(f"資産異常(NaN/0以下): {','.join(bad_equity_bots)}")
+        severity = "ALERT"
+
+    rec = {
+        "checked_at_jst": now_jst,
+        "market_date": us_date_s,
+        "jp_data_date": jp_date_s,
+        "status": severity,
+        "code_git_sha": ver["git_sha"],
+        "config_hash": ver["config_hash"],
+        "us_lag_days": us_lag,
+        "jp_lag_days": jp_lag,
+        "missing_us_count": len(miss_us),
+        "missing_jp_count": len(miss_jp),
+        "missing_us": miss_us[:10],
+        "missing_jp": miss_jp[:10],
+        "active_bots_count": len(pbs),
+        "new_bots_ok": len(expected_new) - len(missing_bots),
+        "new_bots_expected": len(expected_new),
+        "issues": issues,
+    }
+
+    # 日次ヘルスログへ追記 (同日重複を防止)
+    logged_lines = []
+    if HEALTH_LOG_JSONL.exists():
+        logged_lines = [ln for ln in HEALTH_LOG_JSONL.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    today_key = str(today_date)
+    if not any(today_key in ln[:45] for ln in logged_lines[-5:]):
+        with HEALTH_LOG_JSONL.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        logged_lines.append(json.dumps(rec, ensure_ascii=False))
+    rec["days_logged"] = len(logged_lines)
+    return rec
 
 
 def _elord_online_fdr(model_stats: List[Dict], alpha_target: float = 0.10) -> Dict:
@@ -415,19 +683,28 @@ def _elord_online_fdr(model_stats: List[Dict], alpha_target: float = 0.10) -> Di
 def run_research_audit(payload: Dict, bundle: Dict = None) -> Dict:
     model_stats, corr_matrix = _audit_model_statistics(payload)
     jp_live_ic = _audit_jp_live_rank_ic()
+    v3_jp5_live_ic = _audit_v3_jp5_rank_ic()
     armor_audit = _audit_armor_counterfactual_and_regimes()
     feature_drift = _audit_feature_drift(payload, bundle)
     elord_fdr = _elord_online_fdr(model_stats, alpha_target=0.10)
+    expectation_cone = _audit_expectation_cone(model_stats)
+    daily_health = _audit_daily_health(payload)
 
     audit = {
         "n_trials_ledger": N_TRIALS_LEDGER,
         "model_stats": model_stats,
         "corr_matrix": corr_matrix,
         "jp_live_ic": jp_live_ic,
+        "v3_jp5_live_ic": v3_jp5_live_ic,
         "armor_audit": armor_audit,
         "feature_drift": feature_drift,
         "elord_fdr": elord_fdr,
+        "expectation_cone": expectation_cone,
+        "daily_health": daily_health,
     }
     _write_markdown_report(audit, payload)
-    print(f"[Research Audit Updated] {len(model_stats)} models | drift={feature_drift['status']} | PIT={armor_audit['n_snapshots']}d")
+    print(
+        f"[Research Audit Updated] {len(model_stats)} models | health={daily_health['status']} "
+        f"| cone={expectation_cone['status']} | drift={feature_drift['status']} | PIT={armor_audit['n_snapshots']}d"
+    )
     return audit

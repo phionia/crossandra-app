@@ -1756,6 +1756,10 @@ function renderJpAndTdnet() {
 
 function renderResearchAudit() {
   const ra = DATA?.research_audit;
+  const healthEl = document.getElementById("resHealthBox");
+  const coneEl = document.getElementById("resConeTable");
+  const coneRefEl = document.getElementById("resConeRefBox");
+  const v3IcEl = document.getElementById("resV3IcBox");
   const statsEl = document.getElementById("resStatsTable");
   const icEl = document.getElementById("resJpIcBox");
   const armEl = document.getElementById("resArmorBox");
@@ -1765,11 +1769,93 @@ function renderResearchAudit() {
 
   if (!ra || !ra.model_stats) {
     statsEl.innerHTML = `<div class="card-meta">次回 GitHub Actions 実行後からライブ統計監査・DSR・RankIC・特徴量ドリフトが表示されます</div>`;
+    if (healthEl) healthEl.innerHTML = `<div class="var-row"><div class="var-title">次回Actions実行後から稼働ヘルスが表示されます</div></div>`;
+    if (coneEl) coneEl.innerHTML = `<div class="card-meta">次回Actions実行後から期待レンジ(コーン)が表示されます</div>`;
+    if (v3IcEl) v3IcEl.innerHTML = `<div class="var-row"><div class="var-title">データ待機中</div></div>`;
     if (icEl) icEl.innerHTML = `<div class="var-row"><div class="var-title">データ待機中</div></div>`;
     if (armEl) armEl.innerHTML = `<div class="var-row"><div class="var-title">データ待機中</div></div>`;
     if (corrEl) corrEl.innerHTML = `<div class="card-meta">データ待機中</div>`;
     if (driftEl) driftEl.innerHTML = `<div class="var-row"><div class="var-title">データ待機中</div></div>`;
     return;
+  }
+
+  // 0A. Daily System Health & Code Version Check
+  if (healthEl) {
+    const hc = ra.daily_health;
+    const hmEl = document.getElementById("resHealthMeta");
+    if (!hc) {
+      if (hmEl) hmEl.textContent = "次回Actions反映";
+      healthEl.innerHTML = `<div class="var-row"><div class="var-title card-meta">次回Actions実行からコード版数・鮮度・欠損ログが毎日自動記録されます</div></div>`;
+    } else {
+      const hCls = hc.status === "ALERT" ? "accent-red" : (hc.status === "WARN" ? "accent-amber" : "accent-green");
+      if (hmEl) {
+        hmEl.textContent = `${hc.status} · Code:${hc.code_git_sha || "--"}`;
+        hmEl.className = `card-meta mono ${hCls}`;
+      }
+      const issHtml = (hc.issues && hc.issues.length > 0)
+        ? hc.issues.map((s) => `<div class="var-row"><div class="var-title accent-amber">⚠️ ${s}</div></div>`).join("")
+        : `<div class="var-row"><div class="var-title accent-green">✓ 全チェック正常 (欠損・遅延・異常なし)</div><div class="var-vals"><span class="card-meta">ヘルス履歴 ${hc.days_logged || 1}日蓄積 · 新V3.0 ${hc.new_bots_ok || 0}/${hc.new_bots_expected || 6}体稼働</span></div></div>`;
+      healthEl.innerHTML = `
+        <div class="var-row">
+          <div class="var-title">データ鮮度 ＆ 欠損銘柄数</div>
+          <div class="var-vals">
+            <span class="mono">US: ${hc.market_date || "--"} (遅延${hc.us_lag_days ?? "--"}日 / 欠損${hc.missing_us_count ?? 0})</span>
+            <span class="mono">JP: ${hc.jp_data_date || "--"} (遅延${hc.jp_lag_days ?? "--"}日 / 欠損${hc.missing_jp_count ?? 0})</span>
+          </div>
+        </div>
+        <div class="var-row">
+          <div class="var-title">コード・設定ハッシュ (改ざん・変更台帳)</div>
+          <div class="var-vals"><span class="mono">Git: ${hc.code_git_sha || "--"} · Config: ${hc.config_hash || "--"}</span><span class="card-meta">${hc.checked_at_jst || ""}</span></div>
+        </div>
+        ${issHtml}
+      `;
+    }
+  }
+
+  // 0B. Conservative Expectation Cone (mean_scale=0.5 Fault / Too-Good-To-Be-True Detector)
+  if (coneEl) {
+    const ec = ra.expectation_cone;
+    const cmEl = document.getElementById("resConeMeta");
+    if (!ec || !ec.models || ec.models.length === 0) {
+      if (cmEl) cmEl.textContent = "次回Actions反映";
+      coneEl.innerHTML = `<div class="card-meta">次回Actions実行から保守的期待レンジ(p05..p95)の自動故障検知が表示されます</div>`;
+      if (coneRefEl) coneRefEl.textContent = "";
+    } else {
+      const cCls = ec.status === "ALERT" ? "accent-red" : (ec.status === "WARN" ? "accent-amber" : "accent-green");
+      if (cmEl) {
+        cmEl.textContent = `${ec.status} (平均0.5x保守割引)`;
+        cmEl.className = `card-meta mono ${cCls}`;
+      }
+      coneEl.innerHTML = `
+        <table class="mini-table">
+          <thead><tr><th>新V3.0モデル</th><th>日数</th><th>実績</th><th>下端p05</th><th>中央p50</th><th>上端p95</th><th>判定</th></tr></thead>
+          <tbody>
+            ${ec.models.map((m) => {
+              const stCls = m.status === "BELOW_P05" ? "accent-red" : (m.status === "ABOVE_P95" ? "accent-amber" : (m.status === "IN_RANGE" ? "accent-green" : "card-meta"));
+              const stTxt = m.status === "BELOW_P05" ? "🚨下端割れ" : (m.status === "ABOVE_P95" ? "⚠️出来すぎ" : (m.status === "IN_RANGE" ? "🟢正常" : "蓄積中"));
+              return `
+                <tr>
+                  <td><strong>${m.label}</strong></td>
+                  <td>${m.n_ret}d</td>
+                  <td class="${m.actual_pct >= 0 ? "accent-green" : "accent-red"}"><strong>${m.actual_pct >= 0 ? "+" : ""}${m.actual_pct.toFixed(2)}%</strong></td>
+                  <td>${m.p05 >= 0 ? "+" : ""}${m.p05.toFixed(1)}%</td>
+                  <td>${m.p50 >= 0 ? "+" : ""}${m.p50.toFixed(1)}%</td>
+                  <td>${m.p95 >= 0 ? "+" : ""}${m.p95.toFixed(1)}%</td>
+                  <td class="${stCls}"><strong>${stTxt}</strong></td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+      if (coneRefEl && ec.ref_master_horizons) {
+        const h3 = ec.ref_master_horizons["3m_63d"];
+        const h6 = ec.ref_master_horizons["6m_126d"];
+        const h12 = ec.ref_master_horizons["1y_252d"];
+        const fmtBand = (o) => o ? `[p05 ${o.p05 >= 0 ? "+" : ""}${o.p05}% .. p50 ${o.p50 >= 0 ? "+" : ""}${o.p50}% .. p95 ${o.p95 >= 0 ? "+" : ""}${o.p95}%]` : "--";
+        coneRefEl.innerHTML = `📌 統合マスター保守基準帯 (平均0.5x): 3ヶ月 ${fmtBand(h3)} / 半年 ${fmtBand(h6)} / 1年 ${fmtBand(h12)}<br />※ 下位5%割れ＝バグ・コスト想定違い・構造変化を要点検 ／ 上位5%超え＝先読み・約定理想化バグを要点検`;
+      }
+    }
   }
 
   // 1. Live Statistical Audit & Implementation Shortfall (Generation Filtered)
@@ -1817,7 +1903,40 @@ function renderResearchAudit() {
     `;
   }
 
-  // 2. JP 50-Stock Live Cross-Sectional RankIC
+  // 2A. New V3.0 JP 50-Stock Live Cross-Sectional RankIC
+  if (v3IcEl) {
+    const v3ic = ra.v3_jp5_live_ic || { dates_logged: 0, stocks_per_day: 0, horizons: {} };
+    const v3Meta = document.getElementById("resV3IcMeta");
+    if (v3Meta) v3Meta.textContent = `記録 ${v3ic.dates_logged}日 · ${v3ic.stocks_per_day}銘柄/日`;
+    const hKeysV3 = ["1d", "5d", "20d"];
+    const hasV3Ic = hKeysV3.some((hk) => (v3ic.horizons?.[hk]?.blend_weight?.n || 0) > 0);
+    if (!hasV3Ic) {
+      v3IcEl.innerHTML = `
+        <div class="var-row">
+          <div class="var-title">新V3.0 全50銘柄・毎日生スコア蓄積中 (${v3ic.dates_logged}日記録済)</div>
+          <div class="var-vals"><span class="card-meta">v3_jp5_scores_log.csv に5本柱全銘柄を毎日記録中。2営業日〜で1D/5D/20D RankICを自動採点します</span></div>
+        </div>
+      `;
+    } else {
+      v3IcEl.innerHTML = hKeysV3.map((hk) => {
+        const h = v3ic.horizons?.[hk] || {};
+        const fmtIc = (obj) => {
+          if (!obj || !obj.n) return `<span class="card-meta">待機(0日)</span>`;
+          const cls = obj.mean_ic >= 0.03 ? "accent-green" : (obj.mean_ic < 0 ? "accent-red" : "");
+          return `<span class="mono ${cls}"><strong>${obj.mean_ic >= 0 ? "+" : ""}${obj.mean_ic.toFixed(4)}</strong> (IR ${obj.ic_ir}, 正率${obj.pos_rate}%, n=${obj.n})</span>`;
+        };
+        return `
+          <div class="var-row">
+            <div class="var-title">${hk.toUpperCase()} 先リターン断面 RankIC (新V3.0 5本柱)</div>
+            <div class="var-vals"><span>5本柱合算: ${fmtIc(h.blend_weight)}</span></div>
+            <div class="var-vals"><span class="card-meta">ST25(-IBS): ${fmtIc(h.neg_ibs)} · SE11(52w高値比): ${fmtIc(h.near52w)} · MF8資金流: ${fmtIc(h.mf8_flow)}</span></div>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+
+  // 2B. Legacy JP 50-Stock Live Cross-Sectional RankIC
   const jic = ra.jp_live_ic || { dates_logged: 0, stocks_per_day: 0, horizons: {} };
   document.getElementById("resJpIcMeta").textContent = `記録 ${jic.dates_logged}日 · ${jic.stocks_per_day}銘柄/日`;
   const hKeys = ["1d", "5d", "20d"];

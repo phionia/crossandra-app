@@ -150,7 +150,7 @@ def run_weekly_sync():
             "mimeType": "application/json",
         },
     ]
-    for fname in ("paper_trades.csv", "paper_equity.csv", "jp_short_term_signal_log.csv", "jp_all_scores_log.csv", "tdnet_catalyst_log.csv", "pit_snapshots.jsonl", "weekly_research_report.md", "execution_lab_equity.csv", "execution_lab_trades.csv"):
+    for fname in ("paper_trades.csv", "paper_equity.csv", "jp_short_term_signal_log.csv", "jp_all_scores_log.csv", "v3_jp5_scores_log.csv", "tdnet_catalyst_log.csv", "pit_snapshots.jsonl", "health_log.jsonl", "weekly_research_report.md", "execution_lab_equity.csv", "execution_lab_trades.csv"):
         fpath = DATA_DIR / fname
         if fpath.exists():
             mime = "text/markdown" if fname.endswith(".md") else ("application/json" if fname.endswith(".jsonl") else "text/csv")
@@ -171,7 +171,7 @@ def run_weekly_sync():
                 "mimeType": mime,
             })
     research_dir = ROOT_DIR / "research"
-    for fname in ("Crossandra_V3_System_Theory_and_Audit_Report.md", "formulas_and_trial_ledger.csv", "verify_crossandra_v3_theories.py"):
+    for fname in ("Crossandra_V3_System_Theory_and_Audit_Report.md", "formulas_and_trial_ledger.csv", "verify_crossandra_v3_theories.py", "replay_parity_audit.py"):
         fpath = research_dir / fname
         if fpath.exists():
             mime = "text/markdown" if fname.endswith(".md") else ("text/csv" if fname.endswith(".csv") else "text/plain")
