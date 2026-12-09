@@ -1,0 +1,1 @@
+{"checked_at_jst": "2026-12-10 08:38 JST", "market_date": "2026-12-09", "jp_data_date": "2026-12-09", "status": "OK", "code_git_sha": "bd429a325b", "config_hash": "e2ae79f4f5", "us_lag_days": 1, "jp_lag_days": 1, "missing_us_count": 0, "missing_jp_count": 0, "missing_us": [], "missing_jp": [], "active_bots_count": 16, "new_bots_ok": 6, "new_bots_expected": 6, "issues": []}
