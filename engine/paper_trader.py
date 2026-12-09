@@ -716,7 +716,14 @@ def run_paper_trading_step(payload: Dict) -> Dict:
         bench_ret_pct = ((bench_eq / init_cap) - 1.0) * 100.0
 
         curve = acct.get("equity_curve", [])
-        pt = {"date": bot_mkt_date, "equity": round(eq_now, 0), "bench": round(bench_eq, 0), "dd_pct": round(dd_pct, 2)}
+        pt = {
+            "date": bot_mkt_date,
+            "equity": round(eq_now, 0),
+            "equity_2x": round(eq_strict_2x, 0),
+            "bench": round(bench_eq, 0),
+            "spy_jpy": round(spy_jpy_now, 2),
+            "dd_pct": round(dd_pct, 2),
+        }
         if curve and curve[-1]["date"] == bot_mkt_date:
             curve[-1] = pt
         else:
@@ -785,6 +792,71 @@ def run_paper_trading_step(payload: Dict) -> Dict:
             "equity_curve": acct["equity_curve"][-90:],
             "recent_trades": acct["recent_trades"][:25],
         }
+
+    # 4. 全モデル統一基準 (共通開始日・同一円建てSPY基準) のフェア比較メトリクスを付与
+    #    既存 equity_curve に equity_2x が無い旧データ行があれば paper_equity.csv から補完
+    eq2x_lookup: Dict[Tuple[str, str], float] = {}
+    if PAPER_EQUITY_CSV.exists():
+        try:
+            _df_eq = pd.read_csv(PAPER_EQUITY_CSV)
+            if {"bot_key", "date", "equity_strict_2x_jpy"}.issubset(_df_eq.columns):
+                _df_eq = _df_eq.drop_duplicates(subset=["bot_key", "date"], keep="last")
+                for _, _row in _df_eq.iterrows():
+                    val_2x = pd.to_numeric(_row["equity_strict_2x_jpy"], errors="coerce")
+                    if pd.notna(val_2x) and float(val_2x) > 0:
+                        eq2x_lookup[(str(_row["bot_key"]), str(_row["date"]))] = float(val_2x)
+        except Exception:
+            pass
+
+    for bk, acct in state["accounts"].items():
+        for pt_c in acct.get("equity_curve", []):
+            if "equity_2x" not in pt_c:
+                v2x = eq2x_lookup.get((bk, str(pt_c.get("date", ""))))
+                if v2x is not None:
+                    pt_c["equity_2x"] = round(v2x, 0)
+        if bk in summary_for_web:
+            summary_for_web[bk]["equity_curve"] = acct["equity_curve"][-90:]
+
+    first_dates_common = []
+    for bk, meta in summary_for_web.items():
+        c_list = meta.get("equity_curve") or []
+        if len(c_list) >= 2 and c_list[0].get("date"):
+            first_dates_common.append(str(c_list[0]["date"]))
+    common_anchor = max(first_dates_common) if first_dates_common else None
+
+    if common_anchor:
+        for bk, meta in summary_for_web.items():
+            c_list = sorted(meta.get("equity_curve") or [], key=lambda p: str(p.get("date", "")))
+            if len(c_list) < 2:
+                continue
+            s_idx = next((i for i, p in enumerate(c_list) if str(p.get("date")) == common_anchor), -1)
+            if s_idx < 0:
+                le_idxs = [i for i, p in enumerate(c_list) if str(p.get("date")) <= common_anchor]
+                s_idx = le_idxs[-1] if le_idxs else 0
+            sub_c = c_list[s_idx:]
+            if len(sub_c) < 2:
+                continue
+            p0, p1 = sub_c[0], sub_c[-1]
+            eq0 = max(float(p0.get("equity", 0.0)), 1e-6)
+            eq1 = float(p1.get("equity", eq0))
+            bn0 = max(float(p0.get("bench", 0.0)), 1e-6)
+            bn1 = float(p1.get("bench", bn0))
+            c_ret = ((eq1 / eq0) - 1.0) * 100.0
+            c_spy = ((bn1 / bn0) - 1.0) * 100.0
+            c_alpha = c_ret - c_spy
+            win_peak = max(float(p.get("equity", eq0)) for p in sub_c)
+            c_dd = ((eq1 / max(win_peak, 1e-6)) - 1.0) * 100.0
+            c_ret_2x = None
+            if p0.get("equity_2x") and p1.get("equity_2x") and float(p0["equity_2x"]) > 0:
+                c_ret_2x = round(((float(p1["equity_2x"]) / float(p0["equity_2x"])) - 1.0) * 100.0, 2)
+            meta["common_start_date"] = str(p0.get("date", common_anchor))
+            meta["common_end_date"] = str(p1.get("date", ""))
+            meta["common_days"] = len(sub_c)
+            meta["common_ret_pct"] = round(c_ret, 2)
+            meta["common_ret_2x_pct"] = c_ret_2x
+            meta["common_dd_pct"] = round(c_dd, 2)
+            meta["common_bench_ret_pct"] = round(c_spy, 2)
+            meta["common_alpha_vs_spy_pct"] = round(c_alpha, 2)
 
     state["updated_at_jst"] = now_jst
     PAPER_STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")

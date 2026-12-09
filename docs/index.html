@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#09090B" />
   <title>Crossandra</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./style.css?v=20261209a" />
+  <link rel="stylesheet" href="./style.css?v=20261210a" />
 </head>
 <body>
   <div class="app-shell">
@@ -141,17 +141,22 @@
 
         <!-- SUB 0: Automated Paper Trading Bot Monitor (8 Independent Models) -->
         <div id="hsub-autobot" class="sub-panel active">
-          <!-- All 8 Models Live Leaderboard -->
+          <!-- All Models Live Leaderboard (Unified Benchmark) -->
           <div class="card">
             <div class="card-head">
-              <span class="card-label">🏆 8 MODELS LIVE LEADERBOARD</span>
+              <span class="card-label">🏆 LIVE LEADERBOARD</span>
               <span class="card-meta">タップで下の詳細を切替</span>
             </div>
-            <div class="pill-row" id="botGenPills" style="margin-bottom:8px;">
+            <div class="pill-row" id="botGenPills" style="margin-bottom:6px;">
               <button class="pill active" data-bgen="NEW">✨ 新モデル</button>
               <button class="pill" data-bgen="LEGACY">📦 旧モデル</button>
               <button class="pill" data-bgen="ALL">すべて</button>
             </div>
+            <div class="pill-row" id="botMetricPills" style="margin-bottom:6px;">
+              <button class="pill active" data-bmetric="COMMON">📅 共通期間で比較</button>
+              <button class="pill" data-bmetric="INCEPTION">📊 各モデル通算</button>
+            </div>
+            <div id="botBenchBanner" class="card-meta mono" style="margin-bottom:8px; line-height:1.45;"></div>
             <div id="botLeaderboardTable" class="mini-table-wrap"></div>
           </div>
 
@@ -777,6 +782,6 @@
     </nav>
   </div>
 
-  <script src="./app.js?v=20261209a"></script>
+  <script src="./app.js?v=20261210a"></script>
 </body>
 </html>

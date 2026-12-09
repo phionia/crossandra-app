@@ -100,6 +100,7 @@ let ACTIVE_FILTER = "all";
 let ACTIVE_HOLD_SUB = "autobot";
 let ACTIVE_STRAT_GEN = "NEW";
 let ACTIVE_BOT_GEN = "NEW";
+let ACTIVE_BOT_METRIC = "COMMON";
 let ACTIVE_RES_GEN = "NEW";
 let ACTIVE_EXEC_SLEEVE = "stockml_v3_jp5";
 let ACTIVE_PAPER_BOT = "stockml_v3_all";
@@ -841,10 +842,96 @@ function renderAll() {
 }
 
 // ==================== Tab 2 Sub 0: Automated Paper Trading Bot Monitor (New vs Legacy Organized) ====================
+function computeUnifiedBotMetrics(allEntries) {
+  // Find single global anchor date common to all bots with >= 2 daily points
+  const firstDates = [];
+  allEntries.forEach(([, x]) => {
+    const c = x.equity_curve || [];
+    if (c.length >= 2 && c[0].date) firstDates.push(c[0].date);
+  });
+  const anchorDate = firstDates.length > 0 ? firstDates.slice().sort()[firstDates.length - 1] : null;
+  const map = {};
+  let commonEndDate = "";
+  let commonSpyRet = null;
+  let commonDays = 0;
+
+  allEntries.forEach(([k, x]) => {
+    const c = (x.equity_curve || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    if (!anchorDate || c.length < 2) {
+      map[k] = {
+        ok: false,
+        ret1x: Number(x.ret_pct || 0),
+        ret2x: x.ret_strict_2x_pct !== undefined ? Number(x.ret_strict_2x_pct) : null,
+        dd: Number(x.dd_pct || 0),
+        spyRet: Number(x.bench_ret_pct || 0),
+        alpha: Number(x.alpha_vs_spy_pct || 0),
+        startDate: x.started_at || "",
+        endDate: x.last_date || "",
+        subCurve: c,
+      };
+      return;
+    }
+
+    // Pick point on anchorDate, else latest point <= anchorDate, else first point
+    let startIdx = c.findIndex((p) => p.date === anchorDate);
+    if (startIdx < 0) {
+      for (let i = c.length - 1; i >= 0; i -= 1) {
+        if (c[i].date <= anchorDate) {
+          startIdx = i;
+          break;
+        }
+      }
+    }
+    if (startIdx < 0) startIdx = 0;
+    const sub = c.slice(startIdx);
+    const p0 = sub[0];
+    const p1 = sub[sub.length - 1];
+
+    const eq0 = Math.max(Number(p0.equity || 0), 1e-6);
+    const eq1 = Number(p1.equity || eq0);
+    const bn0 = Math.max(Number(p0.bench || 0), 1e-6);
+    const bn1 = Number(p1.bench || bn0);
+
+    const ret1x = Number((((eq1 / eq0) - 1.0) * 100.0).toFixed(2));
+    const spyRet = Number((((bn1 / bn0) - 1.0) * 100.0).toFixed(2));
+    const alpha = Number((ret1x - spyRet).toFixed(2));
+
+    let ret2x = null;
+    if (p0.equity_2x > 0 && p1.equity_2x > 0) {
+      ret2x = Number((((Number(p1.equity_2x) / Number(p0.equity_2x)) - 1.0) * 100.0).toFixed(2));
+    } else if (x.common_ret_2x_pct !== undefined && x.common_ret_2x_pct !== null && x.common_start_date === p0.date) {
+      ret2x = Number(x.common_ret_2x_pct);
+    }
+
+    let winPeak = eq0;
+    sub.forEach((p) => { if (Number(p.equity || 0) > winPeak) winPeak = Number(p.equity); });
+    const dd = Number((((eq1 / Math.max(winPeak, 1e-6)) - 1.0) * 100.0).toFixed(2));
+
+    if (!commonEndDate || p1.date > commonEndDate) commonEndDate = p1.date;
+    if (commonSpyRet === null) commonSpyRet = spyRet;
+    if (sub.length > commonDays) commonDays = sub.length;
+
+    map[k] = {
+      ok: true,
+      ret1x,
+      ret2x,
+      dd,
+      spyRet,
+      alpha,
+      startDate: p0.date,
+      endDate: p1.date,
+      subCurve: sub,
+    };
+  });
+
+  return { anchorDate, endDate: commonEndDate, spyRet: commonSpyRet, days: commonDays, byBot: map };
+}
+
 function renderAutoPaperBot() {
   const bots = DATA.paper_bots || {};
   const lbEl = document.getElementById("botLeaderboardTable");
   const pillsEl = document.getElementById("paperBotPills");
+  const bannerEl = document.getElementById("botBenchBanner");
   const allEntries = Object.entries(bots);
   const newEntries = allEntries.filter(([k, x]) => (x.generation || (isNewGenKey(k) ? "NEW" : "LEGACY")) === "NEW");
   const legacyEntries = allEntries.filter(([k, x]) => (x.generation || (isNewGenKey(k) ? "NEW" : "LEGACY")) !== "NEW");
@@ -860,9 +947,41 @@ function renderAutoPaperBot() {
     if (g === "LEGACY") p.textContent = `📦 旧モデル (${legacyEntries.length}体)`;
     if (g === "ALL") p.textContent = `すべて (${allEntries.length}体)`;
   });
+  document.querySelectorAll("#botMetricPills .pill").forEach((p) => {
+    p.classList.toggle("active", p.dataset.bmetric === ACTIVE_BOT_METRIC);
+  });
+
+  const unified = computeUnifiedBotMetrics(allEntries);
+  const useCommon = ACTIVE_BOT_METRIC === "COMMON" && !!unified.anchorDate;
+
+  const getRowMetric = (k, x) => {
+    if (useCommon && unified.byBot[k] && unified.byBot[k].ok) {
+      return unified.byBot[k];
+    }
+    return {
+      ok: false,
+      ret1x: Number(x.ret_pct || 0),
+      ret2x: x.ret_strict_2x_pct !== undefined ? Number(x.ret_strict_2x_pct) : null,
+      dd: Number(x.dd_pct || 0),
+      spyRet: Number(x.bench_ret_pct || 0),
+      alpha: Number(x.alpha_vs_spy_pct || 0),
+      startDate: x.started_at || "",
+      endDate: x.last_date || "",
+      subCurve: x.equity_curve || [],
+    };
+  };
+
+  if (bannerEl) {
+    if (useCommon) {
+      const spyStr = unified.spyRet !== null ? `${unified.spyRet >= 0 ? "+" : ""}${unified.spyRet.toFixed(2)}%` : "--";
+      bannerEl.innerHTML = `✅ <strong>全モデル統一基準</strong>: ${unified.anchorDate}〜${unified.endDate}（共通${unified.days}日） · 基準 円建SPY <strong>${spyStr}</strong>（開始日差・初日コスト差を除外）`;
+    } else {
+      bannerEl.innerHTML = `📊 <strong>各モデル通算</strong>: 各ボットの導入開始日からの累計成績（※開始日が異なるため対SPYの基準がモデルごとに異なります）`;
+    }
+  }
 
   const filteredEntries = ACTIVE_BOT_GEN === "NEW" ? newEntries : (ACTIVE_BOT_GEN === "LEGACY" ? legacyEntries : allEntries);
-  const botEntries = filteredEntries.slice().sort((a, b) => (b[1].ret_pct || 0) - (a[1].ret_pct || 0));
+  const botEntries = filteredEntries.slice().sort((a, b) => getRowMetric(b[0], b[1]).ret1x - getRowMetric(a[0], a[1]).ret1x);
 
   if (botEntries.length > 0 && !botEntries.some(([k]) => k === ACTIVE_PAPER_BOT)) {
     ACTIVE_PAPER_BOT = botEntries[0][0];
@@ -884,16 +1003,18 @@ function renderAutoPaperBot() {
           <thead><tr><th>モデル (区分)</th><th>現実1x</th><th>鬼2x</th><th>DD</th><th>対SPY</th></tr></thead>
           <tbody>
             ${botEntries.map(([k, x]) => {
-              const rCls = x.ret_pct >= 0 ? "accent-green" : "accent-red";
-              const aCls = x.alpha_vs_spy_pct >= 0 ? "accent-green" : "accent-red";
-              const s2x = x.ret_strict_2x_pct !== undefined ? `${x.ret_strict_2x_pct >= 0 ? "+" : ""}${x.ret_strict_2x_pct}%` : "--";
+              const m = getRowMetric(k, x);
+              const rCls = m.ret1x >= 0 ? "accent-green" : "accent-red";
+              const aCls = m.alpha >= 0 ? "accent-green" : "accent-red";
+              const s2x = m.ret2x !== null && m.ret2x !== undefined ? `${m.ret2x >= 0 ? "+" : ""}${m.ret2x.toFixed(2)}%` : "--";
+              const subDate = useCommon ? "" : ` <span style="font-size:10px;color:#71717A;">(${(x.started_at || "").slice(5)}~)</span>`;
               return `
                 <tr data-pick-bot="${k}" style="cursor:pointer;${k === ACTIVE_PAPER_BOT ? "background:rgba(52,211,153,0.10);" : ""}">
-                  <td><strong>${x.label}</strong> <span class="acct-tag">${x.tier_label || ""}</span></td>
-                  <td class="${rCls}"><strong>${x.ret_pct >= 0 ? "+" : ""}${x.ret_pct}%</strong></td>
+                  <td><strong>${x.label}</strong> <span class="acct-tag">${x.tier_label || ""}</span>${subDate}</td>
+                  <td class="${rCls}"><strong>${m.ret1x >= 0 ? "+" : ""}${m.ret1x.toFixed(2)}%</strong></td>
                   <td>${s2x}</td>
-                  <td class="${x.dd_pct <= -25 ? "accent-red" : ""}">${x.dd_pct.toFixed(1)}%</td>
-                  <td class="${aCls}">${x.alpha_vs_spy_pct >= 0 ? "+" : ""}${x.alpha_vs_spy_pct}%</td>
+                  <td class="${m.dd <= -25 ? "accent-red" : ""}">${m.dd.toFixed(1)}%</td>
+                  <td class="${aCls}">${m.alpha >= 0 ? "+" : ""}${m.alpha.toFixed(2)}%</td>
                 </tr>
               `;
             }).join("")}
@@ -917,11 +1038,19 @@ function renderAutoPaperBot() {
     return;
   }
 
+  const bm = getRowMetric(ACTIVE_PAPER_BOT, b);
   const tierTag = b.tier_label ? ` [${b.tier_label}]` : "";
-  document.getElementById("botUpdatedMeta").textContent = `${b.started_at}〜${b.last_date}${tierTag}`;
-  const retCls = b.ret_pct >= 0 ? "accent-green" : "accent-red";
-  const ddCls = b.dd_pct <= -38 ? "accent-red" : (b.dd_pct <= -25 ? "accent-amber" : "accent-green");
-  const alphaCls = b.alpha_vs_spy_pct >= 0 ? "accent-green" : "accent-red";
+  const spanLabel = useCommon ? `共通 ${bm.startDate}〜${bm.endDate} (通算開始 ${b.started_at})` : `${b.started_at}〜${b.last_date}`;
+  document.getElementById("botUpdatedMeta").textContent = `${spanLabel}${tierTag}`;
+  const retCls = bm.ret1x >= 0 ? "accent-green" : "accent-red";
+  const ddCls = bm.dd <= -38 ? "accent-red" : (bm.dd <= -25 ? "accent-amber" : "accent-green");
+  const alphaCls = bm.alpha >= 0 ? "accent-green" : "accent-red";
+  const pnlSubLabel = useCommon
+    ? `共通期間損益率 (対SPY ${bm.alpha >= 0 ? "+" : ""}${bm.alpha.toFixed(2)}% · 通算 ${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%)`
+    : `トータル損益 (対SPY ${b.alpha_vs_spy_pct >= 0 ? "+" : ""}${b.alpha_vs_spy_pct}%)`;
+  const pnlMainVal = useCommon
+    ? `${bm.ret1x >= 0 ? "+" : ""}${bm.ret1x.toFixed(2)}% (通算 ${fmtYen(b.total_pnl_jpy, true)})`
+    : `${fmtYen(b.total_pnl_jpy, true)} (${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%)`;
 
   kpiEl.innerHTML = `
     <div class="kpi-item">
@@ -929,31 +1058,42 @@ function renderAutoPaperBot() {
       <div class="kpi-val mono">${fmtYen(b.equity_jpy)}</div>
     </div>
     <div class="kpi-item">
-      <div class="kpi-sub">トータル損益 (対SPY ${b.alpha_vs_spy_pct >= 0 ? "+" : ""}${b.alpha_vs_spy_pct}%)</div>
-      <div class="kpi-val mono ${retCls}">${fmtYen(b.total_pnl_jpy, true)} (${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%)</div>
+      <div class="kpi-sub">${pnlSubLabel}</div>
+      <div class="kpi-val mono ${retCls}" style="font-size:${useCommon ? "13px" : "15px"};">${pnlMainVal}</div>
     </div>
     <div class="kpi-item">
-      <div class="kpi-sub">コスト別比較 (無コスト / 鬼2xコスト)</div>
+      <div class="kpi-sub">通算コスト別比較 (無コスト / 鬼2xコスト)</div>
       <div class="kpi-val mono" style="font-size:12.5px;">${b.ret_ideal_pct !== undefined ? `${b.ret_ideal_pct >= 0 ? "+" : ""}${b.ret_ideal_pct}% / ${b.ret_strict_2x_pct >= 0 ? "+" : ""}${b.ret_strict_2x_pct}%` : `--`}</div>
     </div>
     <div class="kpi-item">
-      <div class="kpi-sub">現在DD (${b.governance_status === "BREAKER_50%" ? "🚨50%縮小中" : (b.governance_status === "WARN_DD25" ? "⚠️警戒" : "正常")}) · コスト</div>
-      <div class="kpi-val mono ${ddCls}" style="font-size:13px;">${b.dd_pct.toFixed(2)}% / -${fmtYen(b.total_cost_jpy)}</div>
+      <div class="kpi-sub">${useCommon ? "期間DD" : "現在DD"} (${b.governance_status === "BREAKER_50%" ? "🚨50%縮小中" : (b.governance_status === "WARN_DD25" ? "⚠️警戒" : "正常")}) · 累計コスト</div>
+      <div class="kpi-val mono ${ddCls}" style="font-size:13px;">${bm.dd.toFixed(2)}% / -${fmtYen(b.total_cost_jpy)}</div>
     </div>
   `;
 
-  // Equity Curve vs SPY Benchmark
-  const curve = b.equity_curve || [];
-  const eqPts = curve.length >= 2 ? curve.map((p) => p.equity) : [b.initial_capital, b.equity_jpy];
-  const bnPts = curve.length >= 2 ? curve.map((p) => p.bench) : [b.initial_capital, b.initial_capital];
+  // Equity Curve vs SPY Benchmark (normalized to same anchor start in COMMON mode!)
+  const curve = (useCommon && bm.subCurve && bm.subCurve.length >= 2) ? bm.subCurve : (b.equity_curve || []);
+  let eqPts, bnPts, fmtAxisFn;
+  if (useCommon && curve.length >= 2) {
+    const eq0 = Math.max(Number(curve[0].equity || 1), 1e-6);
+    const bn0 = Math.max(Number(curve[0].bench || 1), 1e-6);
+    eqPts = curve.map((p) => (Number(p.equity) / eq0) * 100.0);
+    bnPts = curve.map((p) => (Number(p.bench) / bn0) * 100.0);
+    fmtAxisFn = (v) => `${v.toFixed(2)}`;
+  } else {
+    eqPts = curve.length >= 2 ? curve.map((p) => p.equity) : [b.initial_capital, b.equity_jpy];
+    bnPts = curve.length >= 2 ? curve.map((p) => p.bench) : [b.initial_capital, b.initial_capital];
+    fmtAxisFn = (v) => `${(v / 1e4).toFixed(1)}万`;
+  }
   renderAreaChart("botEquitySvg", eqPts, {
-    stroke: b.ret_pct >= 0 ? "#34D399" : "#F87171",
+    stroke: bm.ret1x >= 0 ? "#34D399" : "#F87171",
     refs: [{ values: bnPts, color: "#A1A1AA" }],
     height: 125,
-    fmtAxis: (v) => `${(v / 1e4).toFixed(1)}万`,
+    fmtAxis: fmtAxisFn,
   });
   const cadenceTxt = b.cadence_label ? `ルール: ${b.cadence_label} · PIT保存: ${b.pit_snapshots_count || 0}日<br />` : "";
-  footEl.innerHTML = `${cadenceTxt}執行判定: <strong>${b.last_exec_summary || "稼働中"}</strong><br />緑線: ボット (${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%) · 白破線: SPY放置 (${b.bench_ret_pct >= 0 ? "+" : ""}${b.bench_ret_pct}%) · <span class="${alphaCls}">超過α ${b.alpha_vs_spy_pct >= 0 ? "+" : ""}${b.alpha_vs_spy_pct}%</span> · 現金 ${fmtYen(b.cash_jpy)}`;
+  const chartModeTxt = useCommon ? `[共通基準 ${bm.startDate}=100指数化] ` : "";
+  footEl.innerHTML = `${cadenceTxt}執行判定: <strong>${b.last_exec_summary || "稼働中"}</strong><br />${chartModeTxt}緑線: ボット (${bm.ret1x >= 0 ? "+" : ""}${bm.ret1x.toFixed(2)}%) · 白破線: 円建SPY (${bm.spyRet >= 0 ? "+" : ""}${bm.spyRet.toFixed(2)}%) · <span class="${alphaCls}">超過α ${bm.alpha >= 0 ? "+" : ""}${bm.alpha.toFixed(2)}%</span> · 現金 ${fmtYen(b.cash_jpy)}`;
 
   // Active Positions Table
   const positions = b.positions || [];
@@ -2235,6 +2375,16 @@ function wireEvents() {
     botGenEl.addEventListener("click", (e) => {
       if (!e.target.matches(".pill")) return;
       ACTIVE_BOT_GEN = e.target.dataset.bgen;
+      renderAutoPaperBot();
+    });
+  }
+
+  // Bot Comparison Basis Switcher (📅 共通期間で比較 / 📊 各モデル通算)
+  const botMetricEl = document.getElementById("botMetricPills");
+  if (botMetricEl) {
+    botMetricEl.addEventListener("click", (e) => {
+      if (!e.target.matches(".pill")) return;
+      ACTIVE_BOT_METRIC = e.target.dataset.bmetric;
       renderAutoPaperBot();
     });
   }
