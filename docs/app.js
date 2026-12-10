@@ -124,7 +124,7 @@ const NEW_STRAT_OPTIONS = [
   { key: "stockml_v3_jp5",        label: "新V3.4 日本株5本柱 (+SE11/MF8/権利落ち除外)" },
   { key: "stockml_v3_cta",        label: "新V3.4 CTA_NE6_VT12" },
   { key: "stockml_v3_hrp14",      label: "新V3.4 13本因果HRP (全体VT10%・無ヘッジ統一)" },
-  { key: "sat_v31_ladder",        label: "🚀[攻めサテライト] LADDER_10M (1.6xラチェット・20万〜)" },
+  { key: "sat_v31_ladder",        label: "🚀[攻めサテライト] LADDER_10M (1.6xラチェット・100万〜)" },
   { key: "sat_v31_taxopt",        label: "🚀[攻めサテライト] TAX_OPT (分離課税のみ・1.3x)" },
 ];
 
