@@ -87,6 +87,9 @@ def build_notification_message(payload, cfg):
     ra = payload.get("research_audit", {}) or {}
     hc = ra.get("daily_health", {}) or {}
     ec = ra.get("expectation_cone", {}) or {}
+    sm = payload.get("stockml_v3", {}) or {}
+    pi = sm.get("proprietary_indicators", {}) or {}
+    al = sm.get("aladdin_risk", {}) or {}
 
     if hc:
         hc_st = hc.get("status", "OK")
@@ -96,22 +99,27 @@ def build_notification_message(payload, cfg):
         )
         if hc_st == "ALERT":
             urgent_reasons.append(f"ヘルス異常: {' / '.join(hc.get('issues', [])[:2])}")
+    if al and pi:
+        lines.append(
+            f"🛡️ **Mini-Aladdin**: GCI `{pi.get('GCI_crisis_0_100', '--')}`({pi.get('GCI_regime', '--')}) | 1d 99%FHS-VaR `{al.get('var99_1d_fhs_jpy', 0):+,}円` | 加重N_eff `{al.get('effective_bets_rc_entropy', '--')}`"
+        )
     if ec:
         ec_st = ec.get("status", "WARMUP")
         ec_icon = "🟢" if ec_st in ("OK", "WARMUP") else ("⚠️" if ec_st == "WARN" else "🚨")
-        lines.append(f"{ec_icon} **期待レンジ(コーン, 保守0.5x)**: `{ec_st}`" + (f" ({' / '.join(ec.get('alerts', [])[:2])})" if ec.get("alerts") else ""))
+        edet_st = (ra.get("sf_edet") or {}).get("status", "WARMUP")
+        lines.append(f"{ec_icon} **期待レンジ(0.5x)**: `{ec_st}` | **SF-EDET**: `{edet_st}`" + (f" ({' / '.join(ec.get('alerts', [])[:2])})" if ec.get("alerts") else ""))
         if ec_st == "ALERT":
             urgent_reasons.append("期待レンジ下位5%割れ(要点検)")
 
     if pbs:
         tot_tr = sum(int(x.get("trades_today", 0)) for x in pbs.values())
-        new_keys = ("stockml_v3_all", "stockml_v3_us_r04_cta", "stockml_v3_jp5", "stockml_v3_cta")
+        new_keys = ("stockml_v3_all", "stockml_v3_us_r04_cta", "stockml_v3_commod6", "stockml_v3_jp5", "stockml_v3_hrp14")
         sample_common = next((pbs[k] for k in new_keys if k in pbs and pbs[k].get("common_start_date")), None)
         if sample_common:
             c_hdr = f"共通期間 {sample_common['common_start_date']}〜{sample_common['common_end_date']} · 基準SPY {sample_common['common_bench_ret_pct']:+.2f}%"
         else:
             c_hdr = f"全{len(pbs)}モデル稼働中"
-        lines.append(f"🤖 **新V3.0 自動売買モニタ** ({c_hdr} | 本日計 {tot_tr}件約定)")
+        lines.append(f"🤖 **新V3.4-Hybrid 自動売買モニタ** ({c_hdr} | 本日計 {tot_tr}件約定)")
         for bk in new_keys:
             if bk in pbs:
                 x = pbs[bk]

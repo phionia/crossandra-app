@@ -23,7 +23,10 @@ const ACCOUNT_MAP = {
   "TQQQ": "特定口座",
   "UPRO": "特定口座",
   "SHY": "待機債",
-  "SLV": "CTA/ETF",
+  "SLV": "COMMOD/CTA",
+  "CPER": "COMMOD6",
+  "DBA": "COMMOD6",
+  "GDX": "COMMOD6",
   "DBC": "CTA/ETF",
   "TLT": "CTA/ETF",
   "IEF": "CTA/ETF",
@@ -58,7 +61,7 @@ const ASSET_CATEGORY = {
 
 const CORE_ASSETS = ["USD/JPY", "EUR/USD", "GLD", "SPY", "TQQQ", "UPRO", "BTC", "ETH", "SOL", "SHY"];
 const ALL_ASSETS = [
-  "USD/JPY", "EUR/USD", "SPY", "QQQ", "IWM", "EWJ", "GLD", "SLV", "DBC", "TLT", "IEF", "SHY",
+  "USD/JPY", "EUR/USD", "SPY", "QQQ", "IWM", "EWJ", "GLD", "SLV", "CPER", "DBA", "GDX", "DBC", "TLT", "IEF", "SHY",
   "TQQQ", "UPRO", "BTC", "ETH", "SOL",
   "EFA", "EEM", "EWH", "VNQ", "DVY", "BRK-B", "LQD", "HYG", "USO",
   "XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "XLU",
@@ -108,12 +111,13 @@ let ACTIVE_EXEC_SLEEVE = "stockml_v3_jp5";
 let ACTIVE_PAPER_BOT = "stockml_v3_all";
 
 const NEW_STRAT_OPTIONS = [
-  { key: "stockml_v3_all",        label: "★新V3.0 統合マスター (R-04×CTA循環統合)" },
-  { key: "stockml_v3_us_r04_cta", label: "★新V3.0 米国株 R-04×CTA自動循環 (Stage1勝者)" },
-  { key: "stockml_v3_us_r04",     label: "新V3.0 米国株 R-04(L=3) 現金退避基準" },
-  { key: "stockml_v3_jp5",        label: "新V3.0 日本株5本柱 (+SE11/MF8)" },
-  { key: "stockml_v3_cta",        label: "新V3.0 CTA_NE6_VT12" },
-  { key: "stockml_v3_hrp14",      label: "新V3.0 14本因果HRP (ネッティング済)" },
+  { key: "stockml_v3_all",        label: "★新V3.4 E3統合マスター (US R04×CTA+JP5+HRP13+COMMOD6)" },
+  { key: "stockml_v3_us_r04_cta", label: "★新V3.4 米国株 R-04×CTA自動循環 (Stage1勝者)" },
+  { key: "stockml_v3_commod6",    label: "★新V3.4 COMMOD6実物資産 (HRP50%+SE11 50%)" },
+  { key: "stockml_v3_us_r04",     label: "新V3.4 米国株 R-04(L=3) 現金退避基準" },
+  { key: "stockml_v3_jp5",        label: "新V3.4 日本株5本柱 (+SE11/MF8/権利落ち除外)" },
+  { key: "stockml_v3_cta",        label: "新V3.4 CTA_NE6_VT12" },
+  { key: "stockml_v3_hrp14",      label: "新V3.4 13本因果HRP (全体VT10%・無ヘッジ統一)" },
 ];
 
 const LEGACY_STRAT_OPTIONS = [
@@ -1672,33 +1676,56 @@ function renderV3Analytics() {
       const r04 = sm.r04_state;
       const m27 = sm.monitors_2027 || {};
       const q06 = m27.q06_signals || {};
+      const pi = sm.proprietary_indicators || {};
+      const al = sm.aladdin_risk || {};
+      const cr = al.crisis_replay || {};
+      const stq = sm.stooq_crosscheck || {};
+      const inv = sm.invariant_check || { passed: true, errors: [] };
+      const exdivCnt = Object.keys(sm.jp_exdiv_excluded || {}).length;
+      const stqTxt = Object.entries(stq).map(([k, v]) => `${k}:${v.status === "OK" ? `OK(${v.diff_pct}%)` : v.status}`).join(" / ") || "待機中";
       const wfTop = Object.entries(m27.jp_waterfill_top || {}).map(([tk, w]) => `${tk.replace(".T", "")}:${(w * 100).toFixed(1)}%`).join(" / ");
-      if (smBadge) smBadge.textContent = `R-04 US ${(r04.w_r04_us * 100).toFixed(0)}% · ${sm.us_data_date}`;
+      const gciCls = (pi.GCI_crisis_0_100 || 0) >= 65 ? "accent-red" : ((pi.GCI_crisis_0_100 || 0) >= 30 ? "accent-amber" : "accent-green");
+      if (smBadge) smBadge.textContent = `R-04 ${(r04.w_r04_us * 100).toFixed(0)}% · GCI ${pi.GCI_crisis_0_100 ?? "--"} · ${sm.us_data_date}`;
       smGrid.innerHTML = `
         <div class="var-row">
-          <div class="var-title">① 米国株防御 Stage 2 単独昇格 R-04(L=3, floor=0.35, DB=0.08)</div>
+          <div class="var-title">① 米国株防御 R-04(L=3) × CTA自動循環 ＆ 独自危機監視</div>
           <div class="var-vals">
-            <span>危機確率3日連続: <strong>${(r04.p_crisis_3d * 100).toFixed(1)}%</strong></span>
-            <span class="${r04.w_r04_us < 0.85 ? "accent-amber" : "accent-green"}">US株倍率: <strong>${(r04.w_r04_us * 100).toFixed(0)}%</strong> (JPマイルド ${(r04.w_r04_jp_mild * 100).toFixed(0)}%)</span>
+            <span>危機確率3日連続: <strong>${(r04.p_crisis_3d * 100).toFixed(1)}%</strong> · US株倍率: <strong class="${r04.w_r04_us < 0.85 ? "accent-amber" : "accent-green"}">${(r04.w_r04_us * 100).toFixed(0)}%</strong></span>
+            <span class="${gciCls}">GCI: <strong>${pi.GCI_crisis_0_100 ?? "--"}/100 (${pi.GCI_regime || "--"})</strong> · CADS ${pi.CADS_divergence_pct !== undefined ? `${pi.CADS_divergence_pct >= 0 ? "+" : ""}${pi.CADS_divergence_pct}%` : "--"}</span>
+          </div>
+        </div>
+        ${al.var99_1d_fhs_jpy !== undefined ? `
+        <div class="var-row">
+          <div class="var-title">② Mini-Aladdin 横断リスク監査 (E3ハイブリッド統合 300万基準)</div>
+          <div class="var-vals">
+            <span class="mono">1日99% FHS-VaR: <strong class="accent-amber">${fmtYen(al.var99_1d_fhs_jpy, true)} (${al.var99_1d_fhs_pct}%)</strong> / CVaR ${fmtYen(al.cvar99_1d_fhs_jpy, true)}</span>
+            <span class="mono">EWMA年率Vol ${al.ann_vol_ewma_pct}% · 2日同期加重N_eff <strong>${al.effective_bets_rc_entropy}</strong></span>
+          </div>
+          <div class="var-vals">
+            <span class="card-meta mono">2024年8月暴落実リプレイ: <strong>${fmtYen(cr.shock_2024Aug_actual_replay_jpy || 0, true)} (${cr.shock_2024Aug_actual_pct ?? "--"}%)</strong> · 円高10円ショック ${fmtYen(cr.shock_fx_10jpy_stronger_jpy || 0, true)}</span>
+          </div>
+        </div>
+        ` : ""}
+        <div class="var-row">
+          <div class="var-title">③ 日本株5本柱 (+権利落ち2日前除外) ＆ 単元株参考ガイド</div>
+          <div class="var-vals">
+            <span>投資率: <strong>${((sm.jp_invested_w || 0) * 100).toFixed(1)}%</strong> (${(sm.jp_orders || []).length}銘柄 · 権利落ち除外 ${exdivCnt}件)</span>
+            <span class="card-meta">J-Flow ${pi.J_Flow_Heat_0_100 ?? "--"}/100 · 参考100株最適化充足 ${sm.jp_lot100_opt_coverage_pct ?? "--"}% (自動はS株1株)</span>
           </div>
         </div>
         <div class="var-row">
-          <div class="var-title">② 日本株短期 V3.0 確定5本柱 (ST25/TH6/TH5/MF8 + ★SE11_Near52w 25%)</div>
+          <div class="var-title">④ Stooq二重データ照合 ＆ 不変条件テスト</div>
           <div class="var-vals">
-            <span>投資率: <strong>${((sm.jp_invested_w || 0) * 100).toFixed(1)}%</strong> (${(sm.jp_orders || []).length}銘柄)</span>
-            <span class="card-meta">日経225 ¥${(sm.n225_close || 0).toLocaleString()} (${sm.jp_data_date || "--"})</span>
+            <span class="mono" style="font-size:11px;">${stqTxt}</span>
+            <span class="${inv.passed ? "accent-green" : "accent-red"} mono"><strong>${inv.passed ? "✓ INVARIANT PASS" : "🚨 INVARIANT FAIL"}</strong></span>
           </div>
         </div>
         <div class="var-row">
-          <div class="var-title">③ 2027+非侵襲監視: Q-06b先行3指標 ＆ M6-C v2 Sheafフラストレーション</div>
+          <div class="var-title">⑤ 2027+非侵襲監視: Q-06b / Sheaf / Waterfill上位5</div>
           <div class="var-vals">
-            <span>Q-06b株比: <strong>${Math.round((m27.q06_eq_target || 0) * 100)}%</strong> (Growth:${q06.growth ? "🟢" : "🔴"} Credit:${q06.credit ? "🟢" : "🔴"} YC:${q06.yield_curve ? "🟢" : "🔴"})</span>
-            <span class="card-meta">Sheaf λ_min: <strong>${m27.sheaf_frustration_lmin ?? "--"}</strong></span>
+            <span>Q-06b株比: <strong>${Math.round((m27.q06_eq_target || 0) * 100)}%</strong> (G:${q06.growth ? "🟢" : "🔴"} C:${q06.credit ? "🟢" : "🔴"} YC:${q06.yield_curve === null ? "⚪" : (q06.yield_curve ? "🟢" : "🔴")}) · Sheaf λ_min: <strong>${m27.sheaf_frustration_lmin ?? "--"}</strong></span>
+            <span class="mono" style="font-size:10.5px;">WF: ${wfTop || "--"}</span>
           </div>
-        </div>
-        <div class="var-row">
-          <div class="var-title">④ 2027+非侵襲監視: M4-B v2 日本株 Waterfill 上位5銘柄</div>
-          <div class="var-vals"><span class="mono" style="font-size:11px;">${wfTop || "--"}</span></div>
         </div>
       `;
     }
@@ -2033,7 +2060,12 @@ function renderResearchAudit() {
         const h6 = ec.ref_master_horizons["6m_126d"];
         const h12 = ec.ref_master_horizons["1y_252d"];
         const fmtBand = (o) => o ? `[p05 ${o.p05 >= 0 ? "+" : ""}${o.p05}% .. p50 ${o.p50 >= 0 ? "+" : ""}${o.p50}% .. p95 ${o.p95 >= 0 ? "+" : ""}${o.p95}%]` : "--";
-        coneRefEl.innerHTML = `📌 統合マスター保守基準帯 (平均0.5x): 3ヶ月 ${fmtBand(h3)} / 半年 ${fmtBand(h6)} / 1年 ${fmtBand(h12)}<br />※ 下位5%割れ＝バグ・コスト想定違い・構造変化を要点検 ／ 上位5%超え＝先読み・約定理想化バグを要点検`;
+        const edet = ra.sf_edet;
+        const edetHtml = edet && edet.models && edet.models.length
+          ? `<br />🛡️ <strong>SF-EDET逐次劣化監視</strong> (停止閾値 B=${edet.stop_threshold}): <strong>${edet.status}</strong> — `
+            + edet.models.slice(0, 4).map((x) => `${x.label.replace(/^★?新V3\.\d\s*/, "")} R=${x.R_t}(${x.status})`).join(" / ")
+          : "";
+        coneRefEl.innerHTML = `📌 統合マスター保守基準帯 (平均0.5x): 3ヶ月 ${fmtBand(h3)} / 半年 ${fmtBand(h6)} / 1年 ${fmtBand(h12)}${edetHtml}<br />※ 下位5%割れ＝バグ・コスト想定違い・構造変化を要点検 ／ 上位5%超え＝先読み・約定理想化バグを要点検`;
       }
     }
   }

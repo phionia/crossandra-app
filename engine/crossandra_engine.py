@@ -981,13 +981,14 @@ def run_daily_pipeline():
     # Web配信用ペイロードの軽量化のため内部特徴量マップは除外
     jp_short_web = {k: v for k, v in jp_short.items() if k != "latest_stock_features"} if isinstance(jp_short, dict) else jp_short
 
-    # ★ 新モデル: StockML V3.0 確定版 (2026-12-08 Phase I〜VII: US R-04 + JP5本柱 SE11/MF8 + CTA + 14本HRP + 2027+監視)
+    # ★ 新モデル: StockML V3.4-Hybrid Mini-Aladdin (2026-12-10 6年A/B勝者統合版)
     stockml_v3_web = {}
     sm_ohlc = {}
     alloc_sm_us_r04 = {}
     alloc_sm_us_r04_cta = {}
     alloc_sm_jp5 = {}
     alloc_sm_cta = {}
+    alloc_sm_commod6 = {}
     alloc_sm_hrp14 = {}
     alloc_sm_all = {}
     try:
@@ -996,7 +997,9 @@ def run_daily_pipeline():
         sm_res = get_v3_target_portfolio(
             us_capital_jpy=3_500_000, cta_capital_jpy=1_500_000,
             hrp14_capital_jpy=2_000_000, jp_capital_jpy=3_000_000,
-            use_jp_us_mild_brake=False, save_files=True,
+            commod6_capital_jpy=1_500_000,
+            use_jp_us_mild_brake=False, enable_exdiv_filter=True,
+            enable_stooq_crosscheck=True, save_files=True,
         )
         for tk, p_usd in sm_res.get("extra_prices_usd", {}).items():
             if tk not in prices:
@@ -1008,19 +1011,21 @@ def run_daily_pipeline():
         alloc_sm_us_r04 = {o["ticker"]: float(o["weight"]) for o in sm_res.get("us_orders", []) if o["ticker"] in prices}
         alloc_sm_us_r04_cta = {o["ticker"]: float(o["weight"]) for o in sm_res.get("us_r04_cta_orders", []) if o["ticker"] in prices}
         alloc_sm_cta = {o["ticker"]: float(o["weight"]) for o in sm_res.get("cta_orders", []) if o["ticker"] in prices}
-        alloc_sm_hrp14 = {o["ticker"]: float(o["weight"]) for o in sm_res.get("hrp14_orders", []) if o["ticker"] in prices}
+        alloc_sm_commod6 = {o["ticker"]: float(o["weight"]) for o in sm_res.get("commod6_orders", []) if o["ticker"] in prices}
+        alloc_sm_hrp14 = {o["ticker"]: float(o["weight"]) for o in sm_res.get("hrp13_orders", sm_res.get("hrp14_orders", [])) if o["ticker"] in prices}
         alloc_sm_jp5 = {tk: float(w) for tk, w in sm_res.get("jp_net_weights", {}).items() if tk in prices}
 
-        # ★新V3.0 統合マスター (Stage 1勝者反映: US R-04×CTA循環 35% + JP5本柱 30% + 14本HRP 20% + CTA 15%)
+        # ★新V3.4 E3ハイブリッド統合マスター (6年実測 CAGR 22.59%, SR 1.80, DSR 95.7%: US R04->CTA 35% + JP5 30% + HRP13無ヘッジ 20% + COMMOD6 15%)
         us_core_alloc = alloc_sm_us_r04_cta if alloc_sm_us_r04_cta else alloc_sm_us_r04
-        for sl_alloc, sl_w in ((us_core_alloc, 0.35), (alloc_sm_jp5, 0.30), (alloc_sm_hrp14, 0.20), (alloc_sm_cta, 0.15)):
+        real_asset_alloc = alloc_sm_commod6 if alloc_sm_commod6 else alloc_sm_cta
+        for sl_alloc, sl_w in ((us_core_alloc, 0.35), (alloc_sm_jp5, 0.30), (alloc_sm_hrp14, 0.20), (real_asset_alloc, 0.15)):
             for tk, w in sl_alloc.items():
                 alloc_sm_all[tk] = round(alloc_sm_all.get(tk, 0.0) + w * sl_w, 4)
 
         sm_ohlc = sm_res.get("ohlc_snapshot", {})
         stockml_v3_web = {k: v for k, v in sm_res.items() if k not in ("extra_prices_usd", "jp_prices_jpy", "ohlc_snapshot")}
     except Exception as e:
-        print(f"[WARN] StockML V3.0 (2026-12-08) skipped: {e}")
+        print(f"[WARN] StockML V3.4-Hybrid skipped: {e}")
 
     payload = {
         "generated_at_jst": now_jst.strftime("%Y-%m-%d %H:%M JST"),
@@ -1053,12 +1058,13 @@ def run_daily_pipeline():
         "last_dates": last_dates,
         "prices": prices,
         "strategies": {
-            "stockml_v3_all":        {"name": "✨[新V3.0] 統合マスター (R-04×CTA循環統合)", "alloc": alloc_sm_all, "mode": "V3_NEW", "generation": "NEW"},
-            "stockml_v3_us_r04_cta": {"name": "✨[新V3.0] 米国株 R-04×CTA自動循環 (Stage1勝者)", "alloc": alloc_sm_us_r04_cta, "mode": "V3_NEW", "generation": "NEW"},
-            "stockml_v3_us_r04":     {"name": "✨[新V3.0] 米国株 R-04(L=3) 現金退避基準", "alloc": alloc_sm_us_r04, "mode": "V3_NEW", "generation": "NEW"},
-            "stockml_v3_jp5":    {"name": "✨[新V3.0] 日本株5本柱 (+SE11/MF8)", "alloc": alloc_sm_jp5, "mode": "JP_SHORT", "generation": "NEW"},
-            "stockml_v3_cta":    {"name": "✨[新V3.0] CTA_NE6_VT12", "alloc": alloc_sm_cta, "mode": "V3_NEW", "generation": "NEW"},
-            "stockml_v3_hrp14":  {"name": "✨[新V3.0] 14本因果HRP (ネッティング済)", "alloc": alloc_sm_hrp14, "mode": "V3_NEW", "generation": "NEW"},
+            "stockml_v3_all":        {"name": "✨[新V3.4] E3ハイブリッド統合マスター (US R04×CTA 35%+JP5 30%+HRP13 20%+COMMOD6 15%)", "alloc": alloc_sm_all, "mode": "V3_NEW", "generation": "NEW"},
+            "stockml_v3_us_r04_cta": {"name": "✨[新V3.4] 米国株 R-04×CTA自動循環 (Stage1勝者)", "alloc": alloc_sm_us_r04_cta, "mode": "V3_NEW", "generation": "NEW"},
+            "stockml_v3_commod6":    {"name": "✨[新V3.4] COMMOD6実物資産 (HRP50%+SE11 50%)", "alloc": alloc_sm_commod6, "mode": "V3_NEW", "generation": "NEW"},
+            "stockml_v3_us_r04":     {"name": "✨[新V3.4] 米国株 R-04(L=3) 現金退避基準", "alloc": alloc_sm_us_r04, "mode": "V3_NEW", "generation": "NEW"},
+            "stockml_v3_jp5":        {"name": "✨[新V3.4] 日本株5本柱 (+SE11/MF8/権利落ち除外)", "alloc": alloc_sm_jp5, "mode": "JP_SHORT", "generation": "NEW"},
+            "stockml_v3_cta":        {"name": "✨[新V3.4] CTA_NE6_VT12", "alloc": alloc_sm_cta, "mode": "V3_NEW", "generation": "NEW"},
+            "stockml_v3_hrp14":      {"name": "✨[新V3.4] 13本因果HRP (全体VT10%・無ヘッジ統一)", "alloc": alloc_sm_hrp14, "mode": "V3_NEW", "generation": "NEW"},
             "v3_grand_master": {"name": "📦[旧] Crossandra V3.0 グランドマスター (4軸装甲+MOT)", "alloc": alloc_v3_gm, "mode": "V3", "generation": "LEGACY"},
             "v3_hrp14_small":  {"name": "★V3.0 第3エンジン: 厳選14本因果HRP (ETF合算)", "alloc": alloc_v3_hrp14, "mode": "V3"},
             "jp_short_term":   {"name": "★日本株 短期スイング×6大テーマ (翌朝09:00発注票)", "alloc": alloc_jp_short, "mode": "JP_SHORT"},

@@ -19,6 +19,7 @@ from typing import Dict, List, Tuple
 
 import numpy as np
 import pandas as pd
+from scipy.special import logsumexp
 from scipy.stats import norm, spearmanr
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -35,14 +36,15 @@ RESEARCH_REPORT_MD = DATA_DIR / "weekly_research_report.md"
 JST = timezone(timedelta(hours=9))
 N_TRIALS_LEDGER = 120  # 試行回数台帳 (Live_Governance_and_Trial_Ledger.md 準拠)
 
-# 新V3.0 6年実測バックテスト基準 (期待レンジ・コーン算出用; mean_scale=0.5 で保守割引)
+# 新V3.4-Hybrid 6年実測バックテスト基準 (期待レンジ・コーン ＆ SF-EDET 算出用; mean_scale=0.5 で保守割引)
 V3_BACKTEST_PRIORS: Dict[str, Tuple[float, float]] = {
-    "stockml_v3_all":        (0.225, 0.145),  # CAGR 22.5%, Vol 14.5%
-    "stockml_v3_jp5":        (0.265, 0.180),  # CAGR 26.5%, Vol 18.0%
-    "stockml_v3_us_r04_cta": (0.198, 0.174),  # CAGR 19.8%, Vol 17.4%
-    "stockml_v3_us_r04":     (0.178, 0.166),  # CAGR 17.8%, Vol 16.6%
-    "stockml_v3_cta":        (0.077, 0.127),  # CAGR  7.7%, Vol 12.7%
-    "stockml_v3_hrp14":      (0.140, 0.120),  # CAGR 14.0%, Vol 12.0%
+    "stockml_v3_all":        (0.226, 0.117),  # E3ハイブリッド: CAGR 22.6%, Vol 11.7%, SR 1.80
+    "stockml_v3_jp5":        (0.269, 0.174),  # JP5+権利落除外: CAGR 26.9%, Vol 17.4%, SR 1.46
+    "stockml_v3_us_r04_cta": (0.251, 0.175),  # US R04->CTA循環: CAGR 25.1%, Vol 17.5%, SR 1.37
+    "stockml_v3_commod6":    (0.253, 0.179),  # V3.4 COMMOD6: CAGR 25.3%, Vol 17.9%, SR 1.35
+    "stockml_v3_us_r04":     (0.216, 0.167),  # US R04現金基準: CAGR 21.6%, Vol 16.7%, SR 1.26
+    "stockml_v3_cta":        (0.122, 0.126),  # CTA_NE6_VT12: CAGR 12.2%, Vol 12.6%, SR 0.98
+    "stockml_v3_hrp14":      (0.128, 0.105),  # V3.4 HRP13無ヘッジ: CAGR 12.8%, Vol 10.5%, SR 1.20
 }
 
 
@@ -570,7 +572,7 @@ def _audit_daily_health(payload: Dict) -> Dict:
 
     pbs = payload.get("paper_bots") or {}
     expected_new = [
-        "stockml_v3_all", "stockml_v3_us_r04_cta", "stockml_v3_us_r04",
+        "stockml_v3_all", "stockml_v3_us_r04_cta", "stockml_v3_commod6", "stockml_v3_us_r04",
         "stockml_v3_jp5", "stockml_v3_cta", "stockml_v3_hrp14",
     ]
     missing_bots = [k for k in expected_new if k not in pbs]
@@ -579,8 +581,24 @@ def _audit_daily_health(payload: Dict) -> Dict:
         if not np.isfinite(float(v.get("equity_jpy", 0.0))) or float(v.get("equity_jpy", 0.0)) <= 0.0
     ]
 
+    # Stooq 二重照合 & 不変条件セルフテスト & Pre-Trade Guard の統合チェック
+    stooq_rep = sm_v3.get("stooq_crosscheck") or {}
+    stooq_div = [tk for tk, info in stooq_rep.items() if isinstance(info, dict) and info.get("status") == "DIVERGENCE"]
+    inv_chk = sm_v3.get("invariant_check") or {"passed": True, "errors": []}
+    al_guard = (sm_v3.get("aladdin_risk") or {}).get("pre_trade_guard") or {"halt_orders": False, "alerts": []}
+
     issues: List[str] = []
     severity = "OK"
+    if stooq_div:
+        issues.append(f"Stooq二重照合 >3%乖離: {','.join(stooq_div)}")
+        severity = "ALERT"
+    if not inv_chk.get("passed", True):
+        issues.append(f"不変条件テスト異常: {'; '.join(inv_chk.get('errors', [])[:2])}")
+        severity = "ALERT"
+    if al_guard.get("alerts"):
+        issues.append(f"Mini-Aladdinガード: {'; '.join(al_guard['alerts'][:2])}")
+        if severity == "OK":
+            severity = "WARN"
     if us_lag > 6:
         issues.append(f"米国データ遅延 ({us_date_s}, {us_lag}日前)")
         severity = "ALERT"
@@ -632,6 +650,8 @@ def _audit_daily_health(payload: Dict) -> Dict:
         "active_bots_count": len(pbs),
         "new_bots_ok": len(expected_new) - len(missing_bots),
         "new_bots_expected": len(expected_new),
+        "stooq_crosscheck": stooq_rep,
+        "invariant_passed": bool(inv_chk.get("passed", True)),
         "issues": issues,
     }
 
@@ -680,6 +700,59 @@ def _elord_online_fdr(model_stats: List[Dict], alpha_target: float = 0.10) -> Di
     }
 
 
+def _audit_sf_edet(payload: Dict, alpha_arl: float = 0.0005) -> Dict:
+    """V3.4 Tier-3 SF-EDET-KELLY v2.0 非侵襲劣化監視 (e値逐次変化点検知: 期待エッジ半分割れを任意時刻で検知)"""
+    out_rows = []
+    if not PAPER_EQUITY_CSV.exists():
+        return {"status": "WARMUP", "stop_threshold": round(1.0 / alpha_arl, 1), "models": []}
+    try:
+        df = pd.read_csv(PAPER_EQUITY_CSV)
+        if df.empty or "bot_key" not in df.columns:
+            return {"status": "WARMUP", "stop_threshold": round(1.0 / alpha_arl, 1), "models": []}
+        df = df.drop_duplicates(subset=["bot_key", "date"], keep="last").sort_values(["bot_key", "date"])
+        bots_meta = payload.get("paper_bots", {})
+        cg = np.array([0.05, 0.1, 0.2, 0.4, 0.8, 1.2])
+        lg = np.clip(0.4 * cg / 0.50, 1e-4, 1.8)
+        w0 = np.ones(len(cg)) / len(cg)
+        B = 1.0 / alpha_arl
+
+        for bk, (cagr_p, vol_p) in V3_BACKTEST_PRIORS.items():
+            g = df[df["bot_key"] == bk].sort_values("date")
+            eq = pd.to_numeric(g["equity_jpy"], errors="coerce").dropna()
+            r_live = eq.pct_change().dropna().values
+            n_ret = len(r_live)
+            exp_sr = cagr_p / max(vol_p, 0.05)
+            mu0_d = 0.5 * (exp_sr * vol_p) / 252.0
+            log_R = np.full(len(cg), -np.inf)
+            s2 = (vol_p ** 2) / 252.0
+            Rt = 0.0
+            for r_t in r_live:
+                e_sign = np.clip(1.0 + lg * ((1.0 if r_t < mu0_d else 0.0) - 0.50), 1e-12, None)
+                z = (mu0_d - float(r_t)) / math.sqrt(max(s2, 1e-10))
+                e_sn = np.exp(np.clip(cg * z - 0.5 * (cg ** 2) * (z ** 2), -50.0, 50.0))
+                log_R = np.logaddexp(0.0, log_R) + np.log(np.clip(0.5 * e_sign + 0.5 * e_sn, 1e-15, None))
+                Rt = float(np.exp(min(float(logsumexp(log_R + np.log(w0))), 500.0)))
+                s2 = 0.94 * s2 + 0.06 * ((float(r_t) - mu0_d) ** 2)
+            st = "WARMUP" if n_ret < 10 else ("DECAY_ALERT" if Rt >= B else ("WATCH" if Rt >= 0.3 * B else "HEALTHY"))
+            out_rows.append({
+                "bot_key": bk,
+                "label": bots_meta.get(bk, {}).get("label", bk),
+                "n_ret": n_ret,
+                "mu0_daily_bps": round(mu0_d * 10000.0, 2),
+                "R_t": round(Rt, 2),
+                "stop_threshold": round(B, 1),
+                "status": st,
+            })
+        overall = "DECAY_ALERT" if any(x["status"] == "DECAY_ALERT" for x in out_rows) else (
+            "WATCH" if any(x["status"] == "WATCH" for x in out_rows) else (
+                "WARMUP" if all(x["status"] == "WARMUP" for x in out_rows) else "HEALTHY"
+            )
+        )
+        return {"status": overall, "stop_threshold": round(B, 1), "models": out_rows}
+    except Exception as e:
+        return {"status": "ERROR", "error": str(e), "stop_threshold": round(1.0 / alpha_arl, 1), "models": []}
+
+
 def run_research_audit(payload: Dict, bundle: Dict = None) -> Dict:
     model_stats, corr_matrix = _audit_model_statistics(payload)
     jp_live_ic = _audit_jp_live_rank_ic()
@@ -689,6 +762,7 @@ def run_research_audit(payload: Dict, bundle: Dict = None) -> Dict:
     elord_fdr = _elord_online_fdr(model_stats, alpha_target=0.10)
     expectation_cone = _audit_expectation_cone(model_stats)
     daily_health = _audit_daily_health(payload)
+    sf_edet = _audit_sf_edet(payload, alpha_arl=0.0005)
 
     audit = {
         "n_trials_ledger": N_TRIALS_LEDGER,
@@ -701,10 +775,11 @@ def run_research_audit(payload: Dict, bundle: Dict = None) -> Dict:
         "elord_fdr": elord_fdr,
         "expectation_cone": expectation_cone,
         "daily_health": daily_health,
+        "sf_edet": sf_edet,
     }
     _write_markdown_report(audit, payload)
     print(
         f"[Research Audit Updated] {len(model_stats)} models | health={daily_health['status']} "
-        f"| cone={expectation_cone['status']} | drift={feature_drift['status']} | PIT={armor_audit['n_snapshots']}d"
+        f"| cone={expectation_cone['status']} | edet={sf_edet['status']} | drift={feature_drift['status']} | PIT={armor_audit['n_snapshots']}d"
     )
     return audit

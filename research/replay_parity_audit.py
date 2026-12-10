@@ -37,6 +37,7 @@ HEALTH_JSONL = DATA_DIR / "health_log.jsonl"
 NEW_V3_KEYS = [
     "stockml_v3_all",
     "stockml_v3_us_r04_cta",
+    "stockml_v3_commod6",
     "stockml_v3_us_r04",
     "stockml_v3_jp5",
     "stockml_v3_cta",
@@ -44,12 +45,13 @@ NEW_V3_KEYS = [
 ]
 
 V3_PRIORS: Dict[str, Tuple[float, float]] = {
-    "stockml_v3_all":        (0.225, 0.145),
-    "stockml_v3_jp5":        (0.265, 0.180),
-    "stockml_v3_us_r04_cta": (0.198, 0.174),
-    "stockml_v3_us_r04":     (0.178, 0.166),
-    "stockml_v3_cta":        (0.077, 0.127),
-    "stockml_v3_hrp14":      (0.140, 0.120),
+    "stockml_v3_all":        (0.226, 0.117),
+    "stockml_v3_jp5":        (0.269, 0.174),
+    "stockml_v3_us_r04_cta": (0.251, 0.175),
+    "stockml_v3_commod6":    (0.253, 0.179),
+    "stockml_v3_us_r04":     (0.216, 0.167),
+    "stockml_v3_cta":        (0.122, 0.126),
+    "stockml_v3_hrp14":      (0.128, 0.105),
 }
 
 
