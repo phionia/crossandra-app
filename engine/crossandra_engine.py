@@ -1034,20 +1034,20 @@ def run_daily_pipeline():
     try:
         from engine.high_octane_satellite import get_high_octane_v3_targets
         from engine.jp_short_and_tdnet import JP_NAMES
-        lad_eq, lad_pk = 1_000_000.0, 1_000_000.0
-        tax_eq, tax_pk = 1_500_000.0, 1_500_000.0
+        lad_eq, lad_pk = 200_000.0, 200_000.0
+        tax_eq, tax_pk = 200_000.0, 200_000.0
         pp_path = os.path.join(ROOT_DIR, "data", "paper_portfolio.json")
         if os.path.exists(pp_path):
             try:
                 _pp = json.loads(open(pp_path, "r", encoding="utf-8").read()).get("accounts", {})
                 if "sat_v31_ladder" in _pp:
-                    lad_eq = float(_pp["sat_v31_ladder"].get("cash_jpy", 1_000_000.0)) + sum(
+                    lad_eq = float(_pp["sat_v31_ladder"].get("cash_jpy", 200_000.0)) + sum(
                         float(p.get("qty", 0.0)) * float(prices.get(a, {}).get("jpy_unit", 0.0))
                         for a, p in _pp["sat_v31_ladder"].get("positions", {}).items()
                     )
                     lad_pk = max(lad_eq, float(_pp["sat_v31_ladder"].get("peak_equity_jpy", lad_eq)))
                 if "sat_v31_taxopt" in _pp:
-                    tax_eq = float(_pp["sat_v31_taxopt"].get("cash_jpy", 1_500_000.0)) + sum(
+                    tax_eq = float(_pp["sat_v31_taxopt"].get("cash_jpy", 200_000.0)) + sum(
                         float(p.get("qty", 0.0)) * float(prices.get(a, {}).get("jpy_unit", 0.0))
                         for a, p in _pp["sat_v31_taxopt"].get("positions", {}).items()
                     )
@@ -1118,7 +1118,7 @@ def run_daily_pipeline():
             "stockml_v3_jp5":        {"name": "✨[新V3.4] 日本株5本柱 (+SE11/MF8/権利落ち除外)", "alloc": alloc_sm_jp5, "mode": "JP_SHORT", "generation": "NEW"},
             "stockml_v3_cta":        {"name": "✨[新V3.4] CTA_NE6_VT12", "alloc": alloc_sm_cta, "mode": "V3_NEW", "generation": "NEW"},
             "stockml_v3_hrp14":      {"name": "✨[新V3.4] 13本因果HRP (全体VT10%・無ヘッジ統一)", "alloc": alloc_sm_hrp14, "mode": "V3_NEW", "generation": "NEW"},
-            "sat_v31_ladder":        {"name": "🚀[サテライト] LADDER_10M (1.6xラチェット・100万〜)", "alloc": alloc_sat_ladder, "mode": "V3_NEW", "generation": "NEW"},
+            "sat_v31_ladder":        {"name": "🚀[サテライト] LADDER_10M (1.6xラチェット・20万〜)", "alloc": alloc_sat_ladder, "mode": "V3_NEW", "generation": "NEW"},
             "sat_v31_taxopt":        {"name": "🚀[サテライト] TAX_OPT (分離課税20.315%のみ・1.3x)", "alloc": alloc_sat_taxopt, "mode": "V3_NEW", "generation": "NEW"},
             "v3_grand_master": {"name": "📦[旧] Crossandra V3.0 グランドマスター (4軸装甲+MOT)", "alloc": alloc_v3_gm, "mode": "V3", "generation": "LEGACY"},
             "v3_hrp14_small":  {"name": "★V3.0 第3エンジン: 厳選14本因果HRP (ETF合算)", "alloc": alloc_v3_hrp14, "mode": "V3"},
