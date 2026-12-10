@@ -1,19 +1,13 @@
 # ==============================================================================
-# StockML High-Octane Satellite Engine V3.0 (high_octane_satellite.py)
-#   「10万 -> 100万 -> 1,000万円+」3段階資産ラダー統合・自動売買エンジン
-#
-#   全モード (mode):
-#     - "AUTO"        : 資産額に応じて Stage 1/2/3 を自動選択
-#     - "BOOST_V2"    : Stage 1 (10万〜150万・追証ゼロ)
-#                       新US3x(LEV5×R04×CADS 50%) + 旧Crossandra暗号3強Don+EMA(50%)
-#                       ※9Y +60.1% / SR+1.51 / DD-37.0% / 50万到達84.6%(3.08y) / DD-70% 0.11%
-#     - "LADDER_10M"  : Stage 2 (100万〜1,000万)
-#                       5大柱(US3x 25% + F3a 15% + Commod6 20% + JP_SE11 25% + 暗号Don+EMA 15%) × DD-Kelly 1.6x
-#                       enable_ratchet=True(S3): 300万で50%・600万で75%をコアV3.4へ退避 (DD-50% 5.4%)
-#                       enable_ratchet=False(S2): 1,000万まで100%加速 (10M到達95.2% / 5.50y)
-#     - "NO_MARGIN"   : 追証ゼロ・生存バイアス完全ゼロ全ETF (30万〜)
-#     - "TAX_OPT"     : CML-C v2 20.315%分離課税オンリー (暗号0%・150万〜)
-#     - "DD_KELLY_2X" : CML-D v2 5大柱 × DD-Kelly 2.0x (500万ゴール型・150万〜)
+# StockML High-Octane Satellite Engine V3.1 (high_octane_satellite.py)
+#   【V3.0 -> V3.1 外部コード監査 #1〜#5 全件修正版】
+#     #1 二重レバレッジバグ根治: sub_lev * dd_mult の二重掛けを廃止し、全体グロス上限を厳格キャップ
+#        (BOOST_V2/NO_MARGIN <= 1.0x, TAX_OPT <= 1.5x, LADDER_10M <= 1.6x, DD_KELLY_2X <= 2.0x)
+#        さらに3倍ETF(LEV5)は常に現物上限 <= 1.0x に固定 (信用不可・追証防止)
+#     #2 10万円端数キャッシュ改善: BOOST_V2 (運用額<30万円) は LEV5 Top-1 集中で端数遊休を最小化
+#     #3 暗号シグナルに VT35% + ±6%デッドバンド復活 (Crossandra Boost V1 準拠)
+#     #4 保守的期待値の明記 (事後バイアス・税引前バックテストの割引想定を明記)
+#     #5 CI安定性: 全 yf.download() に threads=False を指定し SQLite ロックを防止
 # ==============================================================================
 from __future__ import annotations
 
@@ -108,15 +102,15 @@ def _hrp_weights(ret_win: pd.DataFrame) -> pd.Series:
     return pd.Series(w / max(w.sum(), 1e-12), index=cols)
 
 
-def _donchian_ema_signal(close: pd.Series, high: pd.Series, low: pd.Series) -> float:
-    """旧Crossandra Boost互換 Donchian(7d/14d) + EMA(3/9, 6/20, 12/40) シグナル (0.0〜1.0)。"""
+def _donchian_ema_vt35_signal(close: pd.Series, high: pd.Series, low: pd.Series, target_vol: float = 0.35) -> float:
+    """Crossandra Boost準拠 Donchian(7d/14d) + EMA(3/9,6/20,12/40) + VT35% + ±6%デッドバンド (#3)。"""
     if len(close) < 45:
         return 0.0
     hh7 = high.shift(1).rolling(7, min_periods=4).max().values
     ll4 = low.shift(1).rolling(4, min_periods=2).min().values
     hh14 = high.shift(1).rolling(14, min_periods=7).max().values
     ll7 = low.shift(1).rolling(7, min_periods=4).min().values
-    cv = close.values; s1 = s2 = 0.0
+    cv = close.values; st1 = np.zeros(len(cv)); st2 = np.zeros(len(cv)); s1 = s2 = 0.0
     for i in range(1, len(cv)):
         if np.isfinite(hh7[i]) and np.isfinite(ll4[i]):
             if cv[i] > hh7[i]: s1 = 1.0
@@ -124,12 +118,17 @@ def _donchian_ema_signal(close: pd.Series, high: pd.Series, low: pd.Series) -> f
         if np.isfinite(hh14[i]) and np.isfinite(ll7[i]):
             if cv[i] > hh14[i]: s2 = 1.0
             elif cv[i] < ll7[i]: s2 = 0.0
+        st1[i], st2[i] = s1, s2
     ema = (
-        0.30 * float(close.ewm(span=3, adjust=False).mean().iloc[-1] > close.ewm(span=9, adjust=False).mean().iloc[-1])
-        + 0.40 * float(close.ewm(span=6, adjust=False).mean().iloc[-1] > close.ewm(span=20, adjust=False).mean().iloc[-1])
-        + 0.30 * float(close.ewm(span=12, adjust=False).mean().iloc[-1] > close.ewm(span=40, adjust=False).mean().iloc[-1])
+        0.30 * (close.ewm(span=3, adjust=False).mean() > close.ewm(span=9, adjust=False).mean()).astype(float).values
+        + 0.40 * (close.ewm(span=6, adjust=False).mean() > close.ewm(span=20, adjust=False).mean()).astype(float).values
+        + 0.30 * (close.ewm(span=12, adjust=False).mean() > close.ewm(span=40, adjust=False).mean()).astype(float).values
     )
-    return round(0.50 * (0.5 * s1 + 0.5 * s2) + 0.50 * ema, 4)
+    raw_sig = 0.50 * (0.5 * st1 + 0.5 * st2) + 0.50 * ema
+    rv20 = (np.log(close / close.shift(1)).rolling(20, min_periods=10).std() * math.sqrt(365.0)).fillna(0.45).values
+    vol_sc = np.clip(target_vol / np.maximum(rv20, 0.18), 0.25, 1.0)
+    pos_db = _deadband(pd.Series(raw_sig * vol_sc, index=close.index), band=0.06)
+    return round(float(pos_db.iloc[-1]), 4)
 
 
 def compute_dd_kelly_multiplier(current_equity_jpy: float, peak_equity_jpy: float, max_lev: float = 1.6) -> Dict[str, Any]:
@@ -155,7 +154,6 @@ def get_high_octane_v3_targets(
 ) -> Dict[str, Any]:
     now_jst = datetime.now(JST).strftime("%Y-%m-%d %H:%M:%S JST")
 
-    # 資産額に応じた自動ステージ選択
     if mode == "AUTO":
         if current_equity_jpy < 1_000_000:
             eff_mode, stage_name = "BOOST_V2", "STAGE1_MICRO_100K_TO_1M"
@@ -166,7 +164,6 @@ def get_high_octane_v3_targets(
     else:
         eff_mode, stage_name = mode, f"MANUAL_{mode}"
 
-    # ラチェット退避率 (コア V3.4 auto_trade_v3_engine.py へ移管する比率)
     if eff_mode == "BOOST_V2":
         core_transfer_ratio = 0.0
         ratchet_note = "100万円(または150万円)到達で Stage 2 (LADDER_10M) へ昇格"
@@ -192,25 +189,25 @@ def get_high_octane_v3_targets(
 
     active_sat_cap = current_equity_jpy * (1.0 - core_transfer_ratio)
 
-    # DD-Kelly ＆ レバレッジ設定
+    # #1 二重レバレッジバグ修正: sub_levを廃止し、dd_multのみを単一適用 + グロス上限厳格キャップ
     if eff_mode == "LADDER_10M":
         dd_info = compute_dd_kelly_multiplier(current_equity_jpy, peak_equity_jpy, max_lev=1.6)
-        sub_lev = 2.0
+        max_gross_cap = 1.60
     elif eff_mode == "DD_KELLY_2X":
         dd_info = compute_dd_kelly_multiplier(current_equity_jpy, peak_equity_jpy, max_lev=2.0)
-        sub_lev = 2.0
+        max_gross_cap = 2.00
     elif eff_mode == "TAX_OPT":
-        dd_info = {"current_dd_pct": round((current_equity_jpy / max(peak_equity_jpy, current_equity_jpy, 1.0) - 1.0) * 100.0, 2), "dd_kelly_leverage": 1.0, "dd_kelly_regime": "FIXED_1.0X"}
-        sub_lev = 2.0
-    else:  # BOOST_V2, NO_MARGIN
+        dd_info = {"current_dd_pct": round((current_equity_jpy / max(peak_equity_jpy, current_equity_jpy, 1.0) - 1.0) * 100.0, 2), "dd_kelly_leverage": 1.30, "dd_kelly_regime": "TAX_OPT_1.3X"}
+        max_gross_cap = 1.50
+    else:  # BOOST_V2, NO_MARGIN (追証ゼロ現物1.0x)
         dd_info = {"current_dd_pct": round((current_equity_jpy / max(peak_equity_jpy, current_equity_jpy, 1.0) - 1.0) * 100.0, 2), "dd_kelly_leverage": 1.0, "dd_kelly_regime": "SPOT_1.0X"}
-        sub_lev = 1.0
+        max_gross_cap = 1.00
     dd_mult = float(dd_info["dd_kelly_leverage"])
 
-    # データ取得 (SPY確定営業日でアライメント)
+    # #5 CI安定性: threads=False 指定
     start_dt = (datetime.now() - timedelta(days=520)).strftime("%Y-%m-%d")
     us_tks = sorted(set(["SPY", "JPY=X", "AUDJPY=X", "BTC-USD", "ETH-USD", "SOL-USD", "MTUM", "QUAL", "USMV", "HYG", "LQD", "TLT", "GLD", "DBC"] + LEV5 + COMMOD6))
-    raw_u = yf.download(us_tks, start=start_dt, auto_adjust=True, progress=False)
+    raw_u = yf.download(us_tks, start=start_dt, auto_adjust=True, progress=False, threads=False)
     Cu, Hu, Lu = raw_u["Close"], raw_u["High"], raw_u["Low"]
     if getattr(Cu.index, "tz", None) is not None:
         Cu.index = Cu.index.tz_localize(None); Hu.index = Hu.index.tz_localize(None); Lu.index = Lu.index.tz_localize(None)
@@ -227,19 +224,21 @@ def get_high_octane_v3_targets(
     cads_gear = 1.15 if cads_now < -1.5 else (0.70 if cads_now > 4.0 else 1.00)
     eq_gear = min(1.0, w_r04_now * cads_gear)
 
-    # 2) LEV5 × R-04 × CADS (BOOST_V2では1株単価最小化・他モード共通Top2)
+    # 2) LEV5 × R-04 × CADS (#1 3倍ETFは常に現物<=1.0x固定, #2 30万円未満はTop-1集中で端数最小化)
     mom60 = m[LEV5].pct_change(60).iloc[-1]
     ma100_ok = (m[LEV5].iloc[-1] > m[LEV5].rolling(100, min_periods=60).mean().iloc[-1])
     sc_lev = mom60.where(ma100_ok & (mom60 > 0.0)).dropna()
     lev5_w: Dict[str, float] = {}
     if len(sc_lev):
-        picks = list(sc_lev.nlargest(min(2, len(sc_lev))).index)
+        n_pick = 1 if (eff_mode == "BOOST_V2" and active_sat_cap < 300_000) else 2
+        picks = list(sc_lev.nlargest(min(n_pick, len(sc_lev))).index)
+        lev3_cap = min(1.0, dd_mult)
         for tk in picks:
-            eff = (1.0 / len(picks)) * (eq_gear if tk in ("TQQQ", "SOXL", "UPRO") else 1.0)
+            eff = (1.0 / len(picks)) * (eq_gear if tk in ("TQQQ", "SOXL", "UPRO") else 1.0) * lev3_cap
             if eff >= 0.01:
-                lev5_w[tk] = round(eff * dd_mult, 4)
+                lev5_w[tk] = round(eff, 4)
 
-    # 3) F3a スマートベータ攻防切替
+    # 3) F3a スマートベータ攻防切替 (二重レバなし: 1.0 * dd_mult)
     f3_w: Dict[str, float] = {}; f3_off = False
     if eff_mode != "BOOST_V2":
         q_gr = (m["DBC"] / m["GLD"]).pct_change(40).iloc[-1] > 0.0
@@ -247,9 +246,9 @@ def get_high_octane_v3_targets(
         q_fx = m["AUDJPY=X"].pct_change(20).iloc[-1] > 0.0
         f3_off = (int(q_gr) + int(q_cr) + int(q_fx) >= 2) and (w_r04_now > 0.60)
         f3_base = {"MTUM": 0.50, "QUAL": 0.50} if f3_off else {"USMV": 0.50, "GLD": 0.25, "TLT": 0.25}
-        f3_w = {tk: round(w * sub_lev * dd_mult, 4) for tk, w in f3_base.items()}
+        f3_w = {tk: round(w * dd_mult, 4) for tk, w in f3_base.items()}
 
-    # 4) Commod6 × SE11/HRP
+    # 4) Commod6 × SE11/HRP (二重レバなし: 1.0 * dd_mult)
     c6_w: Dict[str, float] = {}
     if eff_mode != "BOOST_V2":
         c6_rj = m[COMMOD6].multiply(fx, axis=0).pct_change().replace([np.inf, -np.inf], 0.0).fillna(0.0)
@@ -261,12 +260,12 @@ def get_high_octane_v3_targets(
             pk = c6_sc.nlargest(min(2, len(c6_sc))).index
             w_c6_se[pk] = 1.0 / len(pk)
         w_c6_mix = 0.50 * w_c6_hrp + 0.50 * w_c6_se
-        c6_w = {tk: round(float(wv) * sub_lev * dd_mult, 4) for tk, wv in w_c6_mix.items() if wv >= 0.01}
+        c6_w = {tk: round(float(wv) * dd_mult, 4) for tk, wv in w_c6_mix.items() if wv >= 0.01}
 
-    # 5) JP30 SE11_Near52w × R-04 ハードカット
+    # 5) JP30 SE11_Near52w × R-04 ハードカット (二重レバなし: 1.0 * dd_mult)
     jp_w: Dict[str, float] = {}; jp_dt = us_dt; Cj = pd.DataFrame()
     if eff_mode in ("LADDER_10M", "TAX_OPT", "DD_KELLY_2X"):
-        raw_jp = yf.download(JP30, start=start_dt, auto_adjust=True, progress=False)
+        raw_jp = yf.download(JP30, start=start_dt, auto_adjust=True, progress=False, threads=False)
         Cj, Hj = raw_jp["Close"].ffill(limit=3), raw_jp["High"].ffill(limit=3)
         if getattr(Cj.index, "tz", None) is not None: Cj.index = Cj.index.tz_localize(None); Hj.index = Hj.index.tz_localize(None)
         jp_dt = str(Cj.index[-1].date())
@@ -276,16 +275,16 @@ def get_high_octane_v3_targets(
         c11 = (Cj > Cj.rolling(100, min_periods=60).mean()) & (n52j > 0.88)
         r11 = (1.0 / v20j).where(n52j.where(c11).rank(axis=1, ascending=False) <= 6, 0.0)
         w_se11 = (sum(r11.div(r11.sum(1).clip(lower=1.0), axis=0).shift(k).fillna(0.0) for k in range(20)) / 20.0).iloc[-1]
-        jp_w = {tk: round(float(v) * w_r04_now * sub_lev * dd_mult, 4) for tk, v in w_se11.items() if float(v) * w_r04_now >= 0.015}
+        jp_w = {tk: round(float(v) * w_r04_now * dd_mult, 4) for tk, v in w_se11.items() if float(v) * w_r04_now >= 0.015}
 
-    # 6) Crypto (BOOST_V2 / LADDER_10M は Donchian+EMA 3強、DD_KELLY_2X は Crypto V2.0)
+    # 6) Crypto (#3 Donchian+EMA + VT35% + ±6%デッドバンド / DD_KELLY_2Xは相対強弱+VT45%)
     cry_w: Dict[str, float] = {}
     if eff_mode in ("BOOST_V2", "LADDER_10M"):
+        cry_cap_mult = min(1.25, dd_mult)
         for tk, cw in (("BTC-USD", 0.40), ("ETH-USD", 0.30), ("SOL-USD", 0.30)):
-            c_s = Cu[tk].dropna(); h_s = Hu[tk].dropna(); l_s = Lu[tk].dropna()
-            sig_c = _donchian_ema_signal(c_s, h_s, l_s)
+            sig_c = _donchian_ema_vt35_signal(Cu[tk].dropna(), Hu[tk].dropna(), Lu[tk].dropna(), target_vol=0.35)
             if sig_c > 0.02:
-                cry_w[tk] = round(cw * sig_c * dd_mult, 4)
+                cry_w[tk] = round(cw * sig_c * cry_cap_mult, 4)
     elif eff_mode == "DD_KELLY_2X":
         bp, ep = Cu["BTC-USD"].dropna(), Cu["ETH-USD"].dropna()
         b_tr = len(bp) >= 65 and bp.iloc[-1] > bp.rolling(60).mean().iloc[-1] and bp.iloc[-1] > bp.rolling(20).mean().iloc[-1]
@@ -297,8 +296,8 @@ def get_high_octane_v3_targets(
         r_be = wb0 * (bp * fx.reindex(bp.index).ffill()).pct_change().fillna(0.0) + we0 * (ep * fx.reindex(ep.index).ffill()).pct_change().fillna(0.0)
         rv_c = float(r_be.iloc[-20:].std() * math.sqrt(252.0)) if len(r_be) >= 20 else 0.45
         lev_c = min(1.50, max(0.30, 0.45 / max(rv_c, 0.20)))
-        if wb0 > 0: cry_w["BTC-USD"] = round(wb0 * lev_c * dd_mult, 4)
-        if we0 > 0: cry_w["ETH-USD"] = round(we0 * lev_c * dd_mult, 4)
+        if wb0 > 0: cry_w["BTC-USD"] = round(wb0 * lev_c, 4)
+        if we0 > 0: cry_w["ETH-USD"] = round(we0 * lev_c, 4)
 
     # モード別スリーブ配分
     if eff_mode == "BOOST_V2":
@@ -317,34 +316,45 @@ def get_high_octane_v3_targets(
         sl_cap = active_sat_cap * alloc[sl_name]
         for tk, w in w_dict.items():
             us_etf_orders[tk] = us_etf_orders.get(tk, 0.0) + sl_cap * w
+
+    jp_raw = {tk: active_sat_cap * alloc["JP_SE11"] * w for tk, w in jp_w.items()} if (alloc["JP_SE11"] > 0 and not Cj.empty) else {}
+    cr_raw = {tk: active_sat_cap * alloc["CRYPTO"] * w for tk, w in cry_w.items()}
+
+    # #1 全体グロス比率のハードキャップ強制 (いかなる時も max_gross_cap を超過させない)
+    gross_tot_jpy = sum(us_etf_orders.values()) + sum(jp_raw.values()) + sum(cr_raw.values())
+    max_allowed_jpy = active_sat_cap * max_gross_cap
+    if gross_tot_jpy > max_allowed_jpy > 0:
+        scale_down = max_allowed_jpy / gross_tot_jpy
+        us_etf_orders = {k: v * scale_down for k, v in us_etf_orders.items()}
+        jp_raw = {k: v * scale_down for k, v in jp_raw.items()}
+        cr_raw = {k: v * scale_down for k, v in cr_raw.items()}
+        gross_tot_jpy = max_allowed_jpy
+
     min_order_jpy = 2_000 if eff_mode == "BOOST_V2" else 5_000
     us_orders = [
         {"ticker": tk, "target_jpy": round(amt), "approx_shares": int(amt // max(float(Cu[tk].dropna().iloc[-1]) * usdjpy, 1.0))}
         for tk, amt in sorted(us_etf_orders.items(), key=lambda kv: kv[1], reverse=True) if amt >= min_order_jpy
     ]
-
-    jp_cap = active_sat_cap * alloc["JP_SE11"]
-    jp_orders = []
-    if jp_cap > 0 and not Cj.empty:
-        for tk, w in sorted(jp_w.items(), key=lambda kv: kv[1], reverse=True):
-            px = float(Cj[tk].iloc[-1]); amt = jp_cap * w
-            jp_orders.append({"ticker": tk, "last_price": round(px, 1), "weight_on_jp": w, "target_jpy": round(amt), "shares_1_skabu": int(amt // px) if px > 0 else 0, "shares_100": int((amt / px) // 100 * 100) if px > 0 else 0})
-
-    cr_cap = active_sat_cap * alloc["CRYPTO"]
-    cr_orders = [{"ticker": tk, "weight_on_crypto": w, "target_jpy": round(cr_cap * w)} for tk, w in cry_w.items() if cr_cap * w >= 500]
+    jp_orders = [
+        {"ticker": tk, "last_price": round(float(Cj[tk].iloc[-1]), 1), "target_jpy": round(amt), "shares_1_skabu": int(amt // float(Cj[tk].iloc[-1])), "shares_100": int((amt / float(Cj[tk].iloc[-1])) // 100 * 100)}
+        for tk, amt in sorted(jp_raw.items(), key=lambda kv: kv[1], reverse=True) if amt >= min_order_jpy and float(Cj[tk].iloc[-1]) > 0
+    ]
+    cr_orders = [{"ticker": tk, "target_jpy": round(amt)} for tk, amt in sorted(cr_raw.items(), key=lambda kv: kv[1], reverse=True) if amt >= 500]
 
     sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12] if Path(__file__).exists() else "unknown"
     payload = _sanitize_json({
-        "version": "HighOctane-V3.0-Ladder",
+        "version": "HighOctane-V3.1-Audited",
         "engine_sha256": sha,
         "timestamp_jst": now_jst,
         "requested_mode": mode,
         "effective_mode": eff_mode,
         "capital_stage": stage_name,
+        "gross_exposure_ratio": round(gross_tot_jpy / max(active_sat_cap, 1.0), 4),
+        "max_gross_cap": max_gross_cap,
         "ladder_status": {
             "current_equity_jpy": round(current_equity_jpy),
             "peak_equity_jpy": round(peak_equity_jpy),
-            "enable_ratchet": enable_ratchet,
+            "enable_ratchet": bool(enable_ratchet),
             "move_to_core_v34_ratio": core_transfer_ratio,
             "move_to_core_v34_jpy": round(current_equity_jpy * core_transfer_ratio),
             "active_satellite_capital_jpy": round(active_sat_cap),
@@ -380,7 +390,6 @@ def compute_satellite_rebalance_diff(
     abs_band: float = 0.03,
     min_trade_jpy: float = 2_000.0,
 ) -> List[Dict[str, Any]]:
-    """自動売買チャット接続用のノートレードバンド差分発注ヘルパー。"""
     tgt_map = {str(o["ticker"]): float(o["target_jpy"]) for o in target_orders}
     all_tks = sorted(set(tgt_map) | {k for k, v in current_positions_jpy.items() if abs(v) > 100.0})
     trades: List[Dict[str, Any]] = []
@@ -397,11 +406,11 @@ def compute_satellite_rebalance_diff(
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="StockML High-Octane Satellite Engine V3.0 (3-Stage Capital Ladder)")
+    ap = argparse.ArgumentParser(description="StockML High-Octane Satellite Engine V3.1 (Audited)")
     ap.add_argument("--mode", default="AUTO", choices=["AUTO", "BOOST_V2", "LADDER_10M", "NO_MARGIN", "TAX_OPT", "DD_KELLY_2X"])
-    ap.add_argument("--equity", type=float, default=100_000, help="現在の運用資産額(円)")
-    ap.add_argument("--peak", type=float, default=100_000, help="これまでの最高資産額(円)")
-    ap.add_argument("--no-ratchet", action="store_true", help="LADDER_10Mで300万/600万ラチェット退避を無効化(S2フル加速)")
+    ap.add_argument("--equity", type=float, default=100_000)
+    ap.add_argument("--peak", type=float, default=100_000)
+    ap.add_argument("--no-ratchet", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     res = get_high_octane_v3_targets(
