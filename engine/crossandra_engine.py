@@ -1027,6 +1027,59 @@ def run_daily_pipeline():
     except Exception as e:
         print(f"[WARN] StockML V3.4-Hybrid skipped: {e}")
 
+    # ★ 余剰の攻めサテライト比較枠 (100万〜: LADDER_10M 1.6xラチェット & TAX_OPT 分離課税のみ)
+    #   ※ 本丸(V3.4-Hybrid)と少額本番(Boost V1)は完全凍結維持
+    alloc_sat_ladder = {}
+    alloc_sat_taxopt = {}
+    try:
+        from engine.high_octane_satellite import get_high_octane_v3_targets
+        from engine.jp_short_and_tdnet import JP_NAMES
+        lad_eq, lad_pk = 1_000_000.0, 1_000_000.0
+        tax_eq, tax_pk = 1_500_000.0, 1_500_000.0
+        pp_path = os.path.join(ROOT_DIR, "data", "paper_portfolio.json")
+        if os.path.exists(pp_path):
+            try:
+                _pp = json.loads(open(pp_path, "r", encoding="utf-8").read()).get("accounts", {})
+                if "sat_v31_ladder" in _pp:
+                    lad_eq = float(_pp["sat_v31_ladder"].get("cash_jpy", 1_000_000.0)) + sum(
+                        float(p.get("qty", 0.0)) * float(prices.get(a, {}).get("jpy_unit", 0.0))
+                        for a, p in _pp["sat_v31_ladder"].get("positions", {}).items()
+                    )
+                    lad_pk = max(lad_eq, float(_pp["sat_v31_ladder"].get("peak_equity_jpy", lad_eq)))
+                if "sat_v31_taxopt" in _pp:
+                    tax_eq = float(_pp["sat_v31_taxopt"].get("cash_jpy", 1_500_000.0)) + sum(
+                        float(p.get("qty", 0.0)) * float(prices.get(a, {}).get("jpy_unit", 0.0))
+                        for a, p in _pp["sat_v31_taxopt"].get("positions", {}).items()
+                    )
+                    tax_pk = max(tax_eq, float(_pp["sat_v31_taxopt"].get("peak_equity_jpy", tax_eq)))
+            except Exception:
+                pass
+
+        lad_res = get_high_octane_v3_targets(current_equity_jpy=lad_eq, peak_equity_jpy=lad_pk, mode="LADDER_10M", enable_ratchet=True, save_files=False)
+        tax_res = get_high_octane_v3_targets(current_equity_jpy=tax_eq, peak_equity_jpy=tax_pk, mode="TAX_OPT", enable_ratchet=False, save_files=False)
+        for s_res in (lad_res, tax_res):
+            for tk, p_usd in (s_res.get("extra_prices_usd") or {}).items():
+                if tk not in prices:
+                    prices[tk] = {"usd": round(float(p_usd), 2), "jpy_unit": round(float(p_usd) * usdjpy, 1), "unit": "株"}
+            for tk, p_jpy in (s_res.get("jp_prices_jpy") or {}).items():
+                if tk not in prices:
+                    prices[tk] = {"usd": round(float(p_jpy), 1), "jpy_unit": round(float(p_jpy), 1), "unit": "株", "currency": "JPY", "name": JP_NAMES.get(tk, tk)}
+
+        # LADDER_10M: 300万/600万到達時は move_to_core_v34_ratio 分を本丸 V3.4-Hybrid E3 へ自動ブレンド
+        core_r = float((lad_res.get("ladder_status") or {}).get("move_to_core_v34_ratio", 0.0))
+        sat_w = lad_res.get("sat_alloc_weights") or {}
+        for tk, w in sat_w.items():
+            if tk in prices:
+                alloc_sat_ladder[tk] = round(alloc_sat_ladder.get(tk, 0.0) + float(w) * (1.0 - core_r), 4)
+        if core_r > 0.0 and alloc_sm_all:
+            for tk, w in alloc_sm_all.items():
+                if tk != "JPY_CASH" and tk in prices:
+                    alloc_sat_ladder[tk] = round(alloc_sat_ladder.get(tk, 0.0) + float(w) * core_r, 4)
+
+        alloc_sat_taxopt = {tk: round(float(w), 4) for tk, w in (tax_res.get("sat_alloc_weights") or {}).items() if tk in prices}
+    except Exception as e:
+        print(f"[WARN] Satellite V3.1 bots skipped: {e}")
+
     payload = {
         "generated_at_jst": now_jst.strftime("%Y-%m-%d %H:%M JST"),
         "market_date": str(df_live.index[-1].date()),
@@ -1065,6 +1118,8 @@ def run_daily_pipeline():
             "stockml_v3_jp5":        {"name": "✨[新V3.4] 日本株5本柱 (+SE11/MF8/権利落ち除外)", "alloc": alloc_sm_jp5, "mode": "JP_SHORT", "generation": "NEW"},
             "stockml_v3_cta":        {"name": "✨[新V3.4] CTA_NE6_VT12", "alloc": alloc_sm_cta, "mode": "V3_NEW", "generation": "NEW"},
             "stockml_v3_hrp14":      {"name": "✨[新V3.4] 13本因果HRP (全体VT10%・無ヘッジ統一)", "alloc": alloc_sm_hrp14, "mode": "V3_NEW", "generation": "NEW"},
+            "sat_v31_ladder":        {"name": "🚀[サテライト] LADDER_10M (1.6xラチェット・100万〜)", "alloc": alloc_sat_ladder, "mode": "V3_NEW", "generation": "NEW"},
+            "sat_v31_taxopt":        {"name": "🚀[サテライト] TAX_OPT (分離課税20.315%のみ・1.3x)", "alloc": alloc_sat_taxopt, "mode": "V3_NEW", "generation": "NEW"},
             "v3_grand_master": {"name": "📦[旧] Crossandra V3.0 グランドマスター (4軸装甲+MOT)", "alloc": alloc_v3_gm, "mode": "V3", "generation": "LEGACY"},
             "v3_hrp14_small":  {"name": "★V3.0 第3エンジン: 厳選14本因果HRP (ETF合算)", "alloc": alloc_v3_hrp14, "mode": "V3"},
             "jp_short_term":   {"name": "★日本株 短期スイング×6大テーマ (翌朝09:00発注票)", "alloc": alloc_jp_short, "mode": "JP_SHORT"},

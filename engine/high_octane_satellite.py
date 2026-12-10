@@ -341,6 +341,29 @@ def get_high_octane_v3_targets(
     ]
     cr_orders = [{"ticker": tk, "target_jpy": round(amt)} for tk, amt in sorted(cr_raw.items(), key=lambda kv: kv[1], reverse=True) if amt >= 500]
 
+    # Crossandra統合用: 総資金(current_equity_jpy)に対するサテライト単体ウェイト辞書 & 最新価格マップ
+    sat_alloc_weights: Dict[str, float] = {}
+    denom_cap = max(float(active_sat_cap), 1.0)
+    for tk, amt in us_etf_orders.items():
+        if amt >= 100.0:
+            sat_alloc_weights[tk] = round(amt / denom_cap, 4)
+    for tk, amt in jp_raw.items():
+        if amt >= 100.0:
+            sat_alloc_weights[tk] = round(amt / denom_cap, 4)
+    for tk, amt in cr_raw.items():
+        if amt >= 100.0:
+            sym = tk.replace("-USD", "")
+            sat_alloc_weights[sym] = round(amt / denom_cap, 4)
+    extra_prices_usd = {
+        tk: round(float(Cu[tk].dropna().iloc[-1]), 2)
+        for tk in set(LEV5 + COMMOD6 + ["MTUM", "QUAL", "USMV", "TLT", "GLD"])
+        if tk in Cu.columns and not Cu[tk].dropna().empty
+    }
+    jp_prices_jpy = (
+        {tk: round(float(Cj[tk].dropna().iloc[-1]), 1) for tk in Cj.columns if not Cj[tk].dropna().empty}
+        if not Cj.empty else {}
+    )
+
     sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12] if Path(__file__).exists() else "unknown"
     payload = _sanitize_json({
         "version": "HighOctane-V3.1-Audited",
@@ -368,6 +391,9 @@ def get_high_octane_v3_targets(
         "cads_divergence_pct": round(cads_now, 2),
         "f3_factor_regime": ("UNUSED_IN_BOOST_V2" if eff_mode == "BOOST_V2" else ("OFFENSE_MTUM_QUAL" if f3_off else "DEFENSE_USMV_GLD_TLT")),
         "sleeve_allocation": alloc,
+        "sat_alloc_weights": sat_alloc_weights,
+        "extra_prices_usd": extra_prices_usd,
+        "jp_prices_jpy": jp_prices_jpy,
         "us_etf_orders": us_orders,
         "jp_se11_orders": jp_orders,
         "crypto_orders": cr_orders,

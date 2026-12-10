@@ -21,7 +21,13 @@ const ACCOUNT_MAP = {
   "IWM": "特定/NISA",
   "EWJ": "特定/NISA",
   "TQQQ": "特定口座",
+  "SOXL": "特定口座",
   "UPRO": "特定口座",
+  "UGL": "特定口座",
+  "TMF": "特定口座",
+  "MTUM": "米国ETF",
+  "QUAL": "米国ETF",
+  "USMV": "米国ETF",
   "SHY": "待機債",
   "SLV": "COMMOD/CTA",
   "CPER": "COMMOD6",
@@ -62,7 +68,7 @@ const ASSET_CATEGORY = {
 const CORE_ASSETS = ["USD/JPY", "EUR/USD", "GLD", "SPY", "TQQQ", "UPRO", "BTC", "ETH", "SOL", "SHY"];
 const ALL_ASSETS = [
   "USD/JPY", "EUR/USD", "SPY", "QQQ", "IWM", "EWJ", "GLD", "SLV", "CPER", "DBA", "GDX", "DBC", "TLT", "IEF", "SHY",
-  "TQQQ", "UPRO", "BTC", "ETH", "SOL",
+  "TQQQ", "SOXL", "UPRO", "UGL", "TMF", "MTUM", "QUAL", "USMV", "BTC", "ETH", "SOL",
   "EFA", "EEM", "EWH", "VNQ", "DVY", "BRK-B", "LQD", "HYG", "USO",
   "XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "XLU",
 ];
@@ -118,6 +124,8 @@ const NEW_STRAT_OPTIONS = [
   { key: "stockml_v3_jp5",        label: "新V3.4 日本株5本柱 (+SE11/MF8/権利落ち除外)" },
   { key: "stockml_v3_cta",        label: "新V3.4 CTA_NE6_VT12" },
   { key: "stockml_v3_hrp14",      label: "新V3.4 13本因果HRP (全体VT10%・無ヘッジ統一)" },
+  { key: "sat_v31_ladder",        label: "🚀[攻めサテライト] LADDER_10M (1.6xラチェット・100万〜)" },
+  { key: "sat_v31_taxopt",        label: "🚀[攻めサテライト] TAX_OPT (分離課税のみ・1.3x)" },
 ];
 
 const LEGACY_STRAT_OPTIONS = [
@@ -136,7 +144,8 @@ const LEGACY_STRAT_OPTIONS = [
 ];
 
 function isNewGenKey(key) {
-  return String(key || "").startsWith("stockml_v3_");
+  const k = String(key || "");
+  return k.startsWith("stockml_v3_") || k.startsWith("sat_v31_");
 }
 
 function syncStrategyDropdown() {

@@ -151,6 +151,40 @@ BOT_SPECS = {
         "daily_stock_exec": False,
         "ma200_switch_only": False,
     },
+    "sat_v31_ladder": {
+        "label": "★攻めサテライト LADDER_10M(1.6x)",
+        "generation": "NEW",
+        "tier": "SAT_NEW",
+        "tier_label": "攻めサテライト",
+        "calendar": "US",
+        "cadence_label": "100万~1000万攻め5柱×DD-Kelly1.6x + 300万/600万コア退避(6年SR1.29)",
+        "initial_capital": 1_000_000.0,
+        "etf_deadband": 0.03,
+        "fx_deadband": 0.04,
+        "crypto_deadband": 0.06,
+        "apply_hrp_fx_hedge": False,
+        "apply_new_hrp_fx_hedge": False,
+        "daily_stock_exec": True,
+        "ma200_switch_only": False,
+        "allow_margin_up_to": 1.60,
+    },
+    "sat_v31_taxopt": {
+        "label": "★攻めサテライト TAX_OPT(分離課税)",
+        "generation": "NEW",
+        "tier": "SAT_NEW",
+        "tier_label": "節税サテライト",
+        "calendar": "US",
+        "cadence_label": "暗号0%・20.315%分離課税オンリー×1.3x (6年CAGR29.3%/SR1.16)",
+        "initial_capital": 1_500_000.0,
+        "etf_deadband": 0.03,
+        "fx_deadband": 0.04,
+        "crypto_deadband": 0.06,
+        "apply_hrp_fx_hedge": False,
+        "apply_new_hrp_fx_hedge": False,
+        "daily_stock_exec": True,
+        "ma200_switch_only": False,
+        "allow_margin_up_to": 1.50,
+    },
     # ==================== 📦 旧モデル (継続記録・比較検証用・一切停止しない) ====================
     "v3_grand_master": {
         "label": "V3.0 グランドマスター",
@@ -570,6 +604,11 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                     swap_jpy = notional_jpy * (rate_diff / 365.0) * day_delta - abs(notional_jpy) * (0.002 / 365.0) * day_delta
                     acct["cash_jpy"] += swap_jpy
                     acct["total_swap_jpy"] += swap_jpy
+            # 信用レバレッジサテライト枠の借入金利計上 (年率3.5% 日割り)
+            if float(spec.get("allow_margin_up_to", 1.0)) > 1.0 and float(acct.get("cash_jpy", 0.0)) < 0.0:
+                margin_cost_jpy = abs(float(acct["cash_jpy"])) * (0.035 / 365.0) * day_delta
+                acct["cash_jpy"] -= margin_cost_jpy
+                acct["total_cost_jpy"] += margin_cost_jpy
 
         # 2. ガバナンス DD サーキットブレーカー判定
         eq_before, _, _ = _calc_account_equity(acct, prices, usdjpy)
@@ -666,9 +705,12 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                 trade_notional_jpy = abs(diff_qty) * unit_yen
                 cost_jpy = trade_notional_jpy * c_rate
 
-                # 現物買いは手元現金の範囲内に制限 (借入・信用買い禁止)
-                if not _is_fx(asset) and side == "BUY" and (trade_notional_jpy + cost_jpy) > acct["cash_jpy"]:
-                    affordable_raw = max(0.0, acct["cash_jpy"] / max(unit_yen * (1.0 + c_rate), 1.0))
+                # 現物買いは手元現金の範囲内に制限 (allow_margin_up_to > 1.0 のサテライト枠のみ上限内で信用買許可)
+                max_margin_mult = float(spec.get("allow_margin_up_to", 1.0))
+                max_debt_jpy = eq_before * max(0.0, max_margin_mult - 1.0)
+                avail_buying_power = acct["cash_jpy"] + max_debt_jpy
+                if not _is_fx(asset) and side == "BUY" and (trade_notional_jpy + cost_jpy) > avail_buying_power:
+                    affordable_raw = max(0.0, avail_buying_power / max(unit_yen * (1.0 + c_rate), 1.0))
                     affordable_qty = _round_target_qty(asset, affordable_raw, prices)
                     if affordable_qty <= 0:
                         continue
