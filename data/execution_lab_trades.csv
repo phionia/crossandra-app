@@ -115,3 +115,16 @@
 2026-12-09,stockml_v3_all,atr_limit_ref,SPY,BUY,2,721.061,724.36,-45.54,8.0,186.8,0
 2026-12-09,stockml_v3_all,atr_limit_ref,TLT,BUY,41,80.88,80.643,29.37,2.51,133.7,1
 2026-12-09,stockml_v3_all,atr_limit_ref,IEF,BUY,40,91.07,90.925,15.99,2.52,147.5,1
+2026-12-10,stockml_v3_jp5,close_base,9983.T,SELL,2,79840.0,79840.0,-0.0,5.03,80.3,0
+2026-12-10,stockml_v3_jp5,close_base,4568.T,BUY,15,3022.0,3022.0,0.0,5.04,22.8,0
+2026-12-10,stockml_v3_jp5,close_base,6758.T,BUY,15,4118.0,4118.0,0.0,5.01,31.0,0
+2026-12-10,stockml_v3_jp5,close_base,9432.T,BUY,644,174.9,174.9,0.0,5.03,56.7,0
+2026-12-10,stockml_v3_jp5,next_open,6367.T,BUY,3,23655.0,23655.0,0.0,5.03,35.7,0
+2026-12-10,stockml_v3_jp5,winhold_ma20,6367.T,BUY,3,23655.0,23655.0,0.0,5.03,35.7,0
+2026-12-10,stockml_v3_jp5,skip_hot_night,6367.T,BUY,3,23655.0,23655.0,0.0,5.03,35.7,0
+2026-12-10,stockml_v3_jp5,atr_limit_ref,6367.T,BUY,3,23655.0,24015.0,-149.91,5.03,36.3,0
+2026-12-10,stockml_v3_all,close_base,IEF,SELL,17,91.26,91.26,-0.0,8.01,200.1,0
+2026-12-10,stockml_v3_all,close_base,TLT,SELL,14,81.07,81.07,-0.0,8.0,146.3,0
+2026-12-10,stockml_v3_all,close_base,9432.T,BUY,455,174.9,174.9,0.0,5.02,40.0,0
+2026-12-10,stockml_v3_all,close_base,QQQ,BUY,1,653.69,653.69,0.0,8.0,84.2,0
+2026-12-10,stockml_v3_all,close_base,DBA,BUY,39,26.32,26.32,0.0,8.24,136.2,0
