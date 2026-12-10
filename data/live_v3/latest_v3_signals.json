@@ -1,10 +1,10 @@
 {
   "version": "V3.4-Hybrid-MiniAladdin",
   "engine_sha256": "52c58c16a89e",
-  "timestamp_jst": "2026-12-10 16:56:29 JST",
+  "timestamp_jst": "2026-12-10 17:55:10 JST",
   "us_data_date": "2026-12-09",
   "jp_data_date": "2026-12-10",
-  "usdjpy": 161.09,
+  "usdjpy": 161.145,
   "n225_close": 59814.0,
   "r04_state": {
     "p_crisis_3d": 0.9944,

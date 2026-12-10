@@ -1900,7 +1900,7 @@
         "last_date": "2026-12-10",
         "initial_capital": 3000000.0,
         "cash_jpy": 1572633.755405144,
-        "peak_equity_jpy": 3005426.093005144,
+        "peak_equity_jpy": 3005900.406205144,
         "realized_pnl_jpy": 602.378045255796,
         "total_cost_jpy": 1790.9451548561326,
         "total_turnover_jpy": 2291025.9234399996,
@@ -2034,7 +2034,7 @@
           },
           {
             "date": "2026-12-10",
-            "eq": 3005304.0
+            "eq": 3005778.0
           }
         ],
         "last_note": "約定 5件"
@@ -2044,7 +2044,7 @@
         "last_date": "2026-12-10",
         "initial_capital": 3000000.0,
         "cash_jpy": 1486548.8893519584,
-        "peak_equity_jpy": 3001845.2553519583,
+        "peak_equity_jpy": 3002379.9423519587,
         "realized_pnl_jpy": 0.0,
         "total_cost_jpy": 1187.9987480421046,
         "total_turnover_jpy": 1512263.1119,
@@ -2397,7 +2397,7 @@
           },
           {
             "date": "2026-12-10",
-            "eq": 3001845.0
+            "eq": 3002380.0
           }
         ],
         "last_note": "据置(DB内)"
@@ -2407,7 +2407,7 @@
         "last_date": "2026-12-10",
         "initial_capital": 3000000.0,
         "cash_jpy": 1486548.8893519584,
-        "peak_equity_jpy": 3001845.2553519583,
+        "peak_equity_jpy": 3002379.9423519587,
         "realized_pnl_jpy": 0.0,
         "total_cost_jpy": 1187.9987480421046,
         "total_turnover_jpy": 1512263.1119,
@@ -2760,7 +2760,7 @@
           },
           {
             "date": "2026-12-10",
-            "eq": 3001845.0
+            "eq": 3002380.0
           }
         ],
         "last_note": "据置(DB内)"
@@ -2770,7 +2770,7 @@
         "last_date": "2026-12-10",
         "initial_capital": 3000000.0,
         "cash_jpy": 1486548.8893519584,
-        "peak_equity_jpy": 3001845.2553519583,
+        "peak_equity_jpy": 3002379.9423519587,
         "realized_pnl_jpy": 0.0,
         "total_cost_jpy": 1187.9987480421046,
         "total_turnover_jpy": 1512263.1119,
@@ -3123,7 +3123,7 @@
           },
           {
             "date": "2026-12-10",
-            "eq": 3001845.0
+            "eq": 3002380.0
           }
         ],
         "last_note": "据置(DB内)"
@@ -3133,7 +3133,7 @@
         "last_date": "2026-12-10",
         "initial_capital": 3000000.0,
         "cash_jpy": 1719719.417276145,
-        "peak_equity_jpy": 3001530.323276145,
+        "peak_equity_jpy": 3001978.0402761446,
         "realized_pnl_jpy": 0.0,
         "total_cost_jpy": 1001.5994238554412,
         "total_turnover_jpy": 1279278.9833,
@@ -3475,7 +3475,7 @@
           },
           {
             "date": "2026-12-10",
-            "eq": 3001530.0
+            "eq": 3001978.0
           }
         ],
         "last_note": "据置(DB内)"
@@ -3485,7 +3485,7 @@
         "last_date": "2026-12-10",
         "initial_capital": 3000000.0,
         "cash_jpy": 1490390.1594893036,
-        "peak_equity_jpy": 3005686.5254893033,
+        "peak_equity_jpy": 3006221.212489303,
         "realized_pnl_jpy": 0.0,
         "total_cost_jpy": 507.2755340970908,
         "total_turnover_jpy": 1509102.5649765998,
@@ -3838,7 +3838,7 @@
           },
           {
             "date": "2026-12-10",
-            "eq": 3005687.0
+            "eq": 3006221.0
           }
         ],
         "last_note": "据置(DB内)"
