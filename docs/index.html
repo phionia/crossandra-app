@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#09090B" />
   <title>Crossandra</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./style.css?v=20261210b" />
+  <link rel="stylesheet" href="./style.css?v=20261210c" />
 </head>
 <body>
   <div class="app-shell">
@@ -153,8 +153,18 @@
               <button class="pill" data-bgen="ALL">すべて</button>
             </div>
             <div class="pill-row" id="botMetricPills" style="margin-bottom:6px;">
-              <button class="pill active" data-bmetric="COMMON">📅 共通期間で比較</button>
-              <button class="pill" data-bmetric="INCEPTION">📊 各モデル通算</button>
+              <button class="pill active" data-bmetric="COMMON">📅 共通期間</button>
+              <button class="pill" data-bmetric="7D">1週間</button>
+              <button class="pill" data-bmetric="30D">1ヶ月</button>
+              <button class="pill" data-bmetric="90D">3ヶ月</button>
+              <button class="pill" data-bmetric="CUSTOM">🔍 期間指定</button>
+              <button class="pill" data-bmetric="INCEPTION">📊 通算</button>
+            </div>
+            <div id="botCustomRangeBar" class="date-range-bar hidden">
+              <input id="inpBotFrom" type="date" aria-label="開始日" />
+              <span class="date-range-sep">〜</span>
+              <input id="inpBotTo" type="date" aria-label="終了日" />
+              <button id="btnBotRangeReset" class="mini-btn" type="button">共通全期間</button>
             </div>
             <div id="botBenchBanner" class="card-meta mono" style="margin-bottom:8px; line-height:1.45;"></div>
             <div id="botLeaderboardTable" class="mini-table-wrap"></div>
@@ -169,6 +179,10 @@
             <div id="botKpiGrid" class="kpi-grid"></div>
             <div id="botEquitySvg" class="chart-box-sm" style="margin-top:10px;"></div>
             <div id="botEquityFoot" class="chart-foot mono">--</div>
+            <details class="manual-details" style="margin-top:10px;">
+              <summary>📆 選択期間の日別推移テーブルを見る</summary>
+              <div id="botDailyLogTable" class="mini-table-wrap" style="margin-top:8px;"></div>
+            </details>
           </div>
 
           <div class="card">
@@ -807,6 +821,6 @@
     </nav>
   </div>
 
-  <script src="./app.js?v=20261210b"></script>
+  <script src="./app.js?v=20261210c"></script>
 </body>
 </html>

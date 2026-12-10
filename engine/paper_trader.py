@@ -824,7 +824,7 @@ def run_paper_trading_step(payload: Dict) -> Dict:
             "governance_status": acct["governance_status"],
             "pit_snapshots_count": pit_count,
             "positions": pos_view,
-            "equity_curve": acct["equity_curve"][-90:],
+            "equity_curve": acct["equity_curve"][-365:],
             "recent_trades": acct["recent_trades"][:25],
         }
 
@@ -850,7 +850,7 @@ def run_paper_trading_step(payload: Dict) -> Dict:
                 if v2x is not None:
                     pt_c["equity_2x"] = round(v2x, 0)
         if bk in summary_for_web:
-            summary_for_web[bk]["equity_curve"] = acct["equity_curve"][-90:]
+            summary_for_web[bk]["equity_curve"] = acct["equity_curve"][-365:]
 
     first_dates_common = []
     for bk, meta in summary_for_web.items():

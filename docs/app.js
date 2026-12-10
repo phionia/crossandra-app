@@ -101,6 +101,8 @@ let ACTIVE_HOLD_SUB = "autobot";
 let ACTIVE_STRAT_GEN = "NEW";
 let ACTIVE_BOT_GEN = "NEW";
 let ACTIVE_BOT_METRIC = "COMMON";
+let BOT_RANGE_FROM = "";
+let BOT_RANGE_TO = "";
 let ACTIVE_RES_GEN = "NEW";
 let ACTIVE_EXEC_SLEEVE = "stockml_v3_jp5";
 let ACTIVE_PAPER_BOT = "stockml_v3_all";
@@ -842,25 +844,64 @@ function renderAll() {
 }
 
 // ==================== Tab 2 Sub 0: Automated Paper Trading Bot Monitor (New vs Legacy Organized) ====================
-function computeUnifiedBotMetrics(allEntries) {
-  // Find single global anchor date common to all bots with >= 2 daily points
+function _shiftIsoDate(isoDate, deltaDays) {
+  const dt = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(dt.getTime())) return isoDate;
+  dt.setUTCDate(dt.getUTCDate() + deltaDays);
+  return dt.toISOString().slice(0, 10);
+}
+
+function computeUnifiedBotMetrics(allEntries, mode = "COMMON", customFrom = "", customTo = "") {
   const firstDates = [];
+  let minAvailDate = "";
+  let maxAvailDate = "";
+
   allEntries.forEach(([, x]) => {
-    const c = x.equity_curve || [];
+    const c = (x.equity_curve || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
     if (c.length >= 2 && c[0].date) firstDates.push(c[0].date);
+    if (c.length > 0) {
+      if (!minAvailDate || c[0].date < minAvailDate) minAvailDate = c[0].date;
+      const lastD = c[c.length - 1].date;
+      if (!maxAvailDate || lastD > maxAvailDate) maxAvailDate = lastD;
+    }
   });
-  const anchorDate = firstDates.length > 0 ? firstDates.slice().sort()[firstDates.length - 1] : null;
+  const commonAnchor = firstDates.length > 0 ? firstDates.slice().sort()[firstDates.length - 1] : minAvailDate;
+
+  let targetFrom = commonAnchor;
+  let targetTo = maxAvailDate;
+  if (mode === "7D" && maxAvailDate) {
+    const d7 = _shiftIsoDate(maxAvailDate, -7);
+    targetFrom = (minAvailDate && d7 < minAvailDate) ? minAvailDate : d7;
+  } else if (mode === "30D" && maxAvailDate) {
+    const d30 = _shiftIsoDate(maxAvailDate, -30);
+    targetFrom = (minAvailDate && d30 < minAvailDate) ? minAvailDate : d30;
+  } else if (mode === "90D" && maxAvailDate) {
+    const d90 = _shiftIsoDate(maxAvailDate, -90);
+    targetFrom = (minAvailDate && d90 < minAvailDate) ? minAvailDate : d90;
+  } else if (mode === "CUSTOM") {
+    targetFrom = customFrom || commonAnchor || minAvailDate;
+    targetTo = customTo || maxAvailDate;
+    if (targetFrom && targetTo && targetFrom > targetTo) {
+      const tmp = targetFrom;
+      targetFrom = targetTo;
+      targetTo = tmp;
+    }
+  }
+
   const map = {};
-  let commonEndDate = "";
+  let effStart = "";
+  let effEnd = "";
   let commonSpyRet = null;
   let commonDays = 0;
 
   allEntries.forEach(([k, x]) => {
     const c = (x.equity_curve || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
-    if (!anchorDate || c.length < 2) {
+    if (!targetFrom || !targetTo || c.length === 0) {
       map[k] = {
         ok: false,
+        hasRange: false,
         ret1x: Number(x.ret_pct || 0),
+        pnlJpy: Number(x.total_pnl_jpy || 0),
         ret2x: x.ret_strict_2x_pct !== undefined ? Number(x.ret_strict_2x_pct) : null,
         dd: Number(x.dd_pct || 0),
         spyRet: Number(x.bench_ret_pct || 0),
@@ -872,48 +913,91 @@ function computeUnifiedBotMetrics(allEntries) {
       return;
     }
 
-    // Pick point on anchorDate, else latest point <= anchorDate, else first point
-    let startIdx = c.findIndex((p) => p.date === anchorDate);
+    // endIdx: latest point <= targetTo
+    let endIdx = -1;
+    for (let i = c.length - 1; i >= 0; i -= 1) {
+      if (c[i].date <= targetTo) {
+        endIdx = i;
+        break;
+      }
+    }
+    if (endIdx < 0) {
+      map[k] = {
+        ok: true,
+        hasRange: false,
+        ret1x: 0,
+        pnlJpy: 0,
+        ret2x: null,
+        dd: 0,
+        spyRet: 0,
+        alpha: 0,
+        startDate: targetFrom,
+        endDate: targetTo,
+        subCurve: [],
+      };
+      return;
+    }
+
+    // startIdx: exact targetFrom, else latest point <= targetFrom, else first point >= targetFrom (up to endIdx)
+    let startIdx = c.findIndex((p, idx) => idx <= endIdx && p.date === targetFrom);
     if (startIdx < 0) {
-      for (let i = c.length - 1; i >= 0; i -= 1) {
-        if (c[i].date <= anchorDate) {
+      for (let i = endIdx; i >= 0; i -= 1) {
+        if (c[i].date <= targetFrom) {
           startIdx = i;
           break;
         }
       }
     }
+    if (startIdx < 0) {
+      startIdx = c.findIndex((p, idx) => idx <= endIdx && p.date >= targetFrom);
+    }
     if (startIdx < 0) startIdx = 0;
-    const sub = c.slice(startIdx);
+
+    const sub = c.slice(startIdx, endIdx + 1);
     const p0 = sub[0];
     const p1 = sub[sub.length - 1];
+    const hasRange = sub.length >= 2;
 
     const eq0 = Math.max(Number(p0.equity || 0), 1e-6);
     const eq1 = Number(p1.equity || eq0);
     const bn0 = Math.max(Number(p0.bench || 0), 1e-6);
     const bn1 = Number(p1.bench || bn0);
 
-    const ret1x = Number((((eq1 / eq0) - 1.0) * 100.0).toFixed(2));
-    const spyRet = Number((((bn1 / bn0) - 1.0) * 100.0).toFixed(2));
-    const alpha = Number((ret1x - spyRet).toFixed(2));
+    const ret1x = hasRange ? Number((((eq1 / eq0) - 1.0) * 100.0).toFixed(2)) : 0.0;
+    const pnlJpy = hasRange ? Math.round(eq1 - eq0) : 0;
+    const spyRet = hasRange ? Number((((bn1 / bn0) - 1.0) * 100.0).toFixed(2)) : 0.0;
+    const alpha = hasRange ? Number((ret1x - spyRet).toFixed(2)) : 0.0;
 
     let ret2x = null;
-    if (p0.equity_2x > 0 && p1.equity_2x > 0) {
+    if (hasRange && p0.equity_2x > 0 && p1.equity_2x > 0) {
       ret2x = Number((((Number(p1.equity_2x) / Number(p0.equity_2x)) - 1.0) * 100.0).toFixed(2));
-    } else if (x.common_ret_2x_pct !== undefined && x.common_ret_2x_pct !== null && x.common_start_date === p0.date) {
+    } else if (hasRange && mode === "COMMON" && x.common_ret_2x_pct !== undefined && x.common_ret_2x_pct !== null && x.common_start_date === p0.date) {
       ret2x = Number(x.common_ret_2x_pct);
     }
 
-    let winPeak = eq0;
-    sub.forEach((p) => { if (Number(p.equity || 0) > winPeak) winPeak = Number(p.equity); });
-    const dd = Number((((eq1 / Math.max(winPeak, 1e-6)) - 1.0) * 100.0).toFixed(2));
+    // Period MaxDD (peak-to-trough inside selected range)
+    let runPeak = eq0;
+    let maxWinDd = 0.0;
+    sub.forEach((p) => {
+      const ev = Number(p.equity || 0);
+      if (ev > runPeak) runPeak = ev;
+      const curDd = ((ev / Math.max(runPeak, 1e-6)) - 1.0) * 100.0;
+      if (curDd < maxWinDd) maxWinDd = curDd;
+    });
+    const dd = Number(maxWinDd.toFixed(2));
 
-    if (!commonEndDate || p1.date > commonEndDate) commonEndDate = p1.date;
-    if (commonSpyRet === null) commonSpyRet = spyRet;
-    if (sub.length > commonDays) commonDays = sub.length;
+    if (hasRange) {
+      if (!effStart || p0.date > effStart) effStart = p0.date;
+      if (!effEnd || p1.date > effEnd) effEnd = p1.date;
+      if (commonSpyRet === null && p0.date <= targetFrom) commonSpyRet = spyRet;
+      if (sub.length > commonDays) commonDays = sub.length;
+    }
 
     map[k] = {
       ok: true,
+      hasRange,
       ret1x,
+      pnlJpy,
       ret2x,
       dd,
       spyRet,
@@ -924,7 +1008,23 @@ function computeUnifiedBotMetrics(allEntries) {
     };
   });
 
-  return { anchorDate, endDate: commonEndDate, spyRet: commonSpyRet, days: commonDays, byBot: map };
+  if (commonSpyRet === null) {
+    const firstValid = Object.values(map).find((m) => m.hasRange);
+    if (firstValid) commonSpyRet = firstValid.spyRet;
+  }
+
+  return {
+    anchorDate: commonAnchor,
+    minAvailDate,
+    maxAvailDate,
+    targetFrom,
+    targetTo,
+    effStart: effStart || targetFrom,
+    effEnd: effEnd || targetTo,
+    spyRet: commonSpyRet,
+    days: commonDays,
+    byBot: map,
+  };
 }
 
 function renderAutoPaperBot() {
@@ -932,6 +1032,9 @@ function renderAutoPaperBot() {
   const lbEl = document.getElementById("botLeaderboardTable");
   const pillsEl = document.getElementById("paperBotPills");
   const bannerEl = document.getElementById("botBenchBanner");
+  const rangeBarEl = document.getElementById("botCustomRangeBar");
+  const inpFrom = document.getElementById("inpBotFrom");
+  const inpTo = document.getElementById("inpBotTo");
   const allEntries = Object.entries(bots);
   const newEntries = allEntries.filter(([k, x]) => (x.generation || (isNewGenKey(k) ? "NEW" : "LEGACY")) === "NEW");
   const legacyEntries = allEntries.filter(([k, x]) => (x.generation || (isNewGenKey(k) ? "NEW" : "LEGACY")) !== "NEW");
@@ -951,16 +1054,38 @@ function renderAutoPaperBot() {
     p.classList.toggle("active", p.dataset.bmetric === ACTIVE_BOT_METRIC);
   });
 
-  const unified = computeUnifiedBotMetrics(allEntries);
-  const useCommon = ACTIVE_BOT_METRIC === "COMMON" && !!unified.anchorDate;
+  const unified = computeUnifiedBotMetrics(allEntries, ACTIVE_BOT_METRIC, BOT_RANGE_FROM, BOT_RANGE_TO);
+  const useWindow = ACTIVE_BOT_METRIC !== "INCEPTION" && !!unified.maxAvailDate;
+
+  // Sync date input bounds & values
+  if (rangeBarEl) {
+    rangeBarEl.classList.toggle("hidden", ACTIVE_BOT_METRIC !== "CUSTOM");
+  }
+  if (inpFrom && inpTo && unified.minAvailDate && unified.maxAvailDate) {
+    inpFrom.min = unified.minAvailDate;
+    inpFrom.max = unified.maxAvailDate;
+    inpTo.min = unified.minAvailDate;
+    inpTo.max = unified.maxAvailDate;
+    if (!BOT_RANGE_FROM) BOT_RANGE_FROM = unified.anchorDate || unified.minAvailDate;
+    if (!BOT_RANGE_TO) BOT_RANGE_TO = unified.maxAvailDate;
+    if (ACTIVE_BOT_METRIC === "CUSTOM") {
+      if (inpFrom.value !== BOT_RANGE_FROM) inpFrom.value = BOT_RANGE_FROM;
+      if (inpTo.value !== BOT_RANGE_TO) inpTo.value = BOT_RANGE_TO;
+    } else {
+      inpFrom.value = unified.targetFrom || unified.minAvailDate;
+      inpTo.value = unified.targetTo || unified.maxAvailDate;
+    }
+  }
 
   const getRowMetric = (k, x) => {
-    if (useCommon && unified.byBot[k] && unified.byBot[k].ok) {
+    if (useWindow && unified.byBot[k] && unified.byBot[k].ok) {
       return unified.byBot[k];
     }
     return {
       ok: false,
+      hasRange: true,
       ret1x: Number(x.ret_pct || 0),
+      pnlJpy: Number(x.total_pnl_jpy || 0),
       ret2x: x.ret_strict_2x_pct !== undefined ? Number(x.ret_strict_2x_pct) : null,
       dd: Number(x.dd_pct || 0),
       spyRet: Number(x.bench_ret_pct || 0),
@@ -972,16 +1097,25 @@ function renderAutoPaperBot() {
   };
 
   if (bannerEl) {
-    if (useCommon) {
+    if (useWindow) {
       const spyStr = unified.spyRet !== null ? `${unified.spyRet >= 0 ? "+" : ""}${unified.spyRet.toFixed(2)}%` : "--";
-      bannerEl.innerHTML = `✅ <strong>全モデル統一基準</strong>: ${unified.anchorDate}〜${unified.endDate}（共通${unified.days}日） · 基準 円建SPY <strong>${spyStr}</strong>（開始日差・初日コスト差を除外）`;
+      const modeNameMap = { COMMON: "共通期間", "7D": "直近1週間", "30D": "直近1ヶ月", "90D": "直近3ヶ月", CUSTOM: "指定期間" };
+      const modeLbl = modeNameMap[ACTIVE_BOT_METRIC] || "期間比較";
+      bannerEl.innerHTML = unified.days >= 2
+        ? `✅ <strong>${modeLbl}</strong>: ${unified.targetFrom}〜${unified.targetTo}（${unified.days}日） · 基準 円建SPY <strong>${spyStr}</strong>（全モデル同一期間）`
+        : `⚠️ <strong>${modeLbl}</strong>: ${unified.targetFrom}〜${unified.targetTo}（比較には2営業日以上のデータが必要です · 記録範囲 ${unified.minAvailDate}〜${unified.maxAvailDate}）`;
     } else {
       bannerEl.innerHTML = `📊 <strong>各モデル通算</strong>: 各ボットの導入開始日からの累計成績（※開始日が異なるため対SPYの基準がモデルごとに異なります）`;
     }
   }
 
   const filteredEntries = ACTIVE_BOT_GEN === "NEW" ? newEntries : (ACTIVE_BOT_GEN === "LEGACY" ? legacyEntries : allEntries);
-  const botEntries = filteredEntries.slice().sort((a, b) => getRowMetric(b[0], b[1]).ret1x - getRowMetric(a[0], a[1]).ret1x);
+  const botEntries = filteredEntries.slice().sort((a, b) => {
+    const ma = getRowMetric(a[0], a[1]);
+    const mb = getRowMetric(b[0], b[1]);
+    if (ma.hasRange !== mb.hasRange) return mb.hasRange ? 1 : -1;
+    return mb.ret1x - ma.ret1x;
+  });
 
   if (botEntries.length > 0 && !botEntries.some(([k]) => k === ACTIVE_PAPER_BOT)) {
     ACTIVE_PAPER_BOT = botEntries[0][0];
@@ -1000,14 +1134,24 @@ function renderAutoPaperBot() {
     } else {
       lbEl.innerHTML = `
         <table class="mini-table">
-          <thead><tr><th>モデル (区分)</th><th>現実1x</th><th>鬼2x</th><th>DD</th><th>対SPY</th></tr></thead>
+          <thead><tr><th>モデル (区分)</th><th>現実1x</th><th>鬼2x</th><th>期間DD</th><th>対SPY</th></tr></thead>
           <tbody>
             ${botEntries.map(([k, x]) => {
               const m = getRowMetric(k, x);
+              if (useWindow && !m.hasRange) {
+                return `
+                  <tr data-pick-bot="${k}" style="cursor:pointer;opacity:0.65;${k === ACTIVE_PAPER_BOT ? "background:rgba(52,211,153,0.10);" : ""}">
+                    <td><strong>${x.label}</strong> <span class="acct-tag">${x.tier_label || ""}</span></td>
+                    <td colspan="4" class="card-meta">選択期間内データ不足 (開始 ${x.started_at})</td>
+                  </tr>
+                `;
+              }
               const rCls = m.ret1x >= 0 ? "accent-green" : "accent-red";
               const aCls = m.alpha >= 0 ? "accent-green" : "accent-red";
               const s2x = m.ret2x !== null && m.ret2x !== undefined ? `${m.ret2x >= 0 ? "+" : ""}${m.ret2x.toFixed(2)}%` : "--";
-              const subDate = useCommon ? "" : ` <span style="font-size:10px;color:#71717A;">(${(x.started_at || "").slice(5)}~)</span>`;
+              const subDate = useWindow
+                ? (m.startDate > unified.targetFrom ? ` <span style="font-size:10px;color:#F59E0B;">(${m.startDate.slice(5)}~)</span>` : "")
+                : ` <span style="font-size:10px;color:#71717A;">(${(x.started_at || "").slice(5)}~)</span>`;
               return `
                 <tr data-pick-bot="${k}" style="cursor:pointer;${k === ACTIVE_PAPER_BOT ? "background:rgba(52,211,153,0.10);" : ""}">
                   <td><strong>${x.label}</strong> <span class="acct-tag">${x.tier_label || ""}</span>${subDate}</td>
@@ -1029,52 +1173,54 @@ function renderAutoPaperBot() {
   const posEl = document.getElementById("botPositionsTable");
   const trEl = document.getElementById("botTradesList");
   const footEl = document.getElementById("botEquityFoot");
+  const dailyLogEl = document.getElementById("botDailyLogTable");
 
   if (!b) {
     kpiEl.innerHTML = `<div class="kpi-item" style="grid-column:span 2;"><div class="kpi-sub">自動ペーパートレード待機中</div><div class="kpi-val" style="font-size:13px;">次回Actions実行から毎朝自動売買＆記録を開始します</div></div>`;
     posEl.innerHTML = `<div class="card-meta">初回実行待ち</div>`;
     trEl.innerHTML = `<div class="card-meta">まだ自動約定履歴はありません</div>`;
+    if (dailyLogEl) dailyLogEl.innerHTML = `<div class="card-meta">データ待機中</div>`;
     footEl.textContent = "緑線: 自動売買ボット / 白破線: SPY(円建て)放置比較";
     return;
   }
 
   const bm = getRowMetric(ACTIVE_PAPER_BOT, b);
   const tierTag = b.tier_label ? ` [${b.tier_label}]` : "";
-  const spanLabel = useCommon ? `共通 ${bm.startDate}〜${bm.endDate} (通算開始 ${b.started_at})` : `${b.started_at}〜${b.last_date}`;
+  const spanLabel = useWindow ? `選択 ${bm.startDate}〜${bm.endDate} (通算開始 ${b.started_at})` : `${b.started_at}〜${b.last_date}`;
   document.getElementById("botUpdatedMeta").textContent = `${spanLabel}${tierTag}`;
   const retCls = bm.ret1x >= 0 ? "accent-green" : "accent-red";
   const ddCls = bm.dd <= -38 ? "accent-red" : (bm.dd <= -25 ? "accent-amber" : "accent-green");
   const alphaCls = bm.alpha >= 0 ? "accent-green" : "accent-red";
-  const pnlSubLabel = useCommon
-    ? `共通期間損益率 (対SPY ${bm.alpha >= 0 ? "+" : ""}${bm.alpha.toFixed(2)}% · 通算 ${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%)`
+  const pnlSubLabel = useWindow
+    ? `選択期間の増減 (対SPY ${bm.alpha >= 0 ? "+" : ""}${bm.alpha.toFixed(2)}% · 通算 ${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%)`
     : `トータル損益 (対SPY ${b.alpha_vs_spy_pct >= 0 ? "+" : ""}${b.alpha_vs_spy_pct}%)`;
-  const pnlMainVal = useCommon
-    ? `${bm.ret1x >= 0 ? "+" : ""}${bm.ret1x.toFixed(2)}% (通算 ${fmtYen(b.total_pnl_jpy, true)})`
+  const pnlMainVal = useWindow
+    ? `${fmtYen(bm.pnlJpy, true)} (${bm.ret1x >= 0 ? "+" : ""}${bm.ret1x.toFixed(2)}%)`
     : `${fmtYen(b.total_pnl_jpy, true)} (${b.ret_pct >= 0 ? "+" : ""}${b.ret_pct}%)`;
 
   kpiEl.innerHTML = `
     <div class="kpi-item">
-      <div class="kpi-sub">仮想総資産 (現実1x / 税引後 ${fmtYen(b.equity_after_tax_jpy ?? b.equity_jpy)})</div>
+      <div class="kpi-sub">現在仮想総資産 (現実1x / 税引後 ${fmtYen(b.equity_after_tax_jpy ?? b.equity_jpy)})</div>
       <div class="kpi-val mono">${fmtYen(b.equity_jpy)}</div>
     </div>
     <div class="kpi-item">
       <div class="kpi-sub">${pnlSubLabel}</div>
-      <div class="kpi-val mono ${retCls}" style="font-size:${useCommon ? "13px" : "15px"};">${pnlMainVal}</div>
+      <div class="kpi-val mono ${retCls}" style="font-size:${useWindow ? "13.5px" : "15px"};">${pnlMainVal}</div>
     </div>
     <div class="kpi-item">
-      <div class="kpi-sub">通算コスト別比較 (無コスト / 鬼2xコスト)</div>
-      <div class="kpi-val mono" style="font-size:12.5px;">${b.ret_ideal_pct !== undefined ? `${b.ret_ideal_pct >= 0 ? "+" : ""}${b.ret_ideal_pct}% / ${b.ret_strict_2x_pct >= 0 ? "+" : ""}${b.ret_strict_2x_pct}%` : `--`}</div>
+      <div class="kpi-sub">${useWindow ? "期間 鬼2x / 通算 無コスト・鬼2x" : "通算コスト別比較 (無コスト / 鬼2xコスト)"}</div>
+      <div class="kpi-val mono" style="font-size:12px;">${useWindow && bm.ret2x !== null ? `期間2x ${bm.ret2x >= 0 ? "+" : ""}${bm.ret2x.toFixed(2)}% / ` : ""}${b.ret_ideal_pct !== undefined ? `${b.ret_ideal_pct >= 0 ? "+" : ""}${b.ret_ideal_pct}% / ${b.ret_strict_2x_pct >= 0 ? "+" : ""}${b.ret_strict_2x_pct}%` : `--`}</div>
     </div>
     <div class="kpi-item">
-      <div class="kpi-sub">${useCommon ? "期間DD" : "現在DD"} (${b.governance_status === "BREAKER_50%" ? "🚨50%縮小中" : (b.governance_status === "WARN_DD25" ? "⚠️警戒" : "正常")}) · 累計コスト</div>
+      <div class="kpi-sub">${useWindow ? "期間内最大DD" : "現在DD"} (${b.governance_status === "BREAKER_50%" ? "🚨50%縮小中" : (b.governance_status === "WARN_DD25" ? "⚠️警戒" : "正常")}) · 累計コスト</div>
       <div class="kpi-val mono ${ddCls}" style="font-size:13px;">${bm.dd.toFixed(2)}% / -${fmtYen(b.total_cost_jpy)}</div>
     </div>
   `;
 
-  // Equity Curve vs SPY Benchmark (normalized to same anchor start in COMMON mode!)
-  const curve = (useCommon && bm.subCurve && bm.subCurve.length >= 2) ? bm.subCurve : (b.equity_curve || []);
+  // Equity Curve vs SPY Benchmark (normalized to 100 at selected range start in window mode!)
+  const curve = (useWindow && bm.subCurve && bm.subCurve.length >= 2) ? bm.subCurve : (b.equity_curve || []);
   let eqPts, bnPts, fmtAxisFn;
-  if (useCommon && curve.length >= 2) {
+  if (useWindow && curve.length >= 2) {
     const eq0 = Math.max(Number(curve[0].equity || 1), 1e-6);
     const bn0 = Math.max(Number(curve[0].bench || 1), 1e-6);
     eqPts = curve.map((p) => (Number(p.equity) / eq0) * 100.0);
@@ -1092,8 +1238,42 @@ function renderAutoPaperBot() {
     fmtAxis: fmtAxisFn,
   });
   const cadenceTxt = b.cadence_label ? `ルール: ${b.cadence_label} · PIT保存: ${b.pit_snapshots_count || 0}日<br />` : "";
-  const chartModeTxt = useCommon ? `[共通基準 ${bm.startDate}=100指数化] ` : "";
+  const chartModeTxt = useWindow ? `[期間基準 ${bm.startDate}=100指数化] ` : "";
   footEl.innerHTML = `${cadenceTxt}執行判定: <strong>${b.last_exec_summary || "稼働中"}</strong><br />${chartModeTxt}緑線: ボット (${bm.ret1x >= 0 ? "+" : ""}${bm.ret1x.toFixed(2)}%) · 白破線: 円建SPY (${bm.spyRet >= 0 ? "+" : ""}${bm.spyRet.toFixed(2)}%) · <span class="${alphaCls}">超過α ${bm.alpha >= 0 ? "+" : ""}${bm.alpha.toFixed(2)}%</span> · 現金 ${fmtYen(b.cash_jpy)}`;
+
+  // Day-by-Day Table inside selected period
+  if (dailyLogEl) {
+    if (!curve || curve.length === 0) {
+      dailyLogEl.innerHTML = `<div class="card-meta">選択期間内の日別データがありません</div>`;
+    } else {
+      const baseEq = Math.max(Number(curve[0].equity || 1), 1e-6);
+      const baseBn = Math.max(Number(curve[0].bench || 1), 1e-6);
+      const rows = curve.map((p, idx) => {
+        const eq = Number(p.equity || 0);
+        const prevEq = idx > 0 ? Math.max(Number(curve[idx - 1].equity || 1), 1e-6) : eq;
+        const dRet = idx > 0 ? ((eq / prevEq) - 1.0) * 100.0 : 0.0;
+        const cumRet = ((eq / baseEq) - 1.0) * 100.0;
+        const spyCum = ((Number(p.bench || baseBn) / baseBn) - 1.0) * 100.0;
+        return { date: p.date, eq, dRet, cumRet, spyCum, isFirst: idx === 0 };
+      }).reverse();
+      dailyLogEl.innerHTML = `
+        <table class="mini-table">
+          <thead><tr><th>日付</th><th>仮想資産</th><th>前日比</th><th>開始日比</th><th>SPY比</th></tr></thead>
+          <tbody>
+            ${rows.map((r) => `
+              <tr>
+                <td class="mono">${r.date}</td>
+                <td class="mono">${fmtYen(r.eq)}</td>
+                <td class="mono ${r.isFirst ? "card-meta" : (r.dRet >= 0 ? "accent-green" : "accent-red")}">${r.isFirst ? "基準日" : `${r.dRet >= 0 ? "+" : ""}${r.dRet.toFixed(2)}%`}</td>
+                <td class="mono ${r.cumRet >= 0 ? "accent-green" : "accent-red"}"><strong>${r.cumRet >= 0 ? "+" : ""}${r.cumRet.toFixed(2)}%</strong></td>
+                <td class="mono ${r.cumRet - r.spyCum >= 0 ? "accent-green" : "accent-red"}">${r.cumRet - r.spyCum >= 0 ? "+" : ""}${(r.cumRet - r.spyCum).toFixed(2)}%</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+  }
 
   // Active Positions Table
   const positions = b.positions || [];
@@ -2498,12 +2678,38 @@ function wireEvents() {
     });
   }
 
-  // Bot Comparison Basis Switcher (📅 共通期間で比較 / 📊 各モデル通算)
+  // Bot Comparison Basis Switcher (📅 共通期間 / 1週間 / 1ヶ月 / 3ヶ月 / 🔍 期間指定 / 📊 通算)
   const botMetricEl = document.getElementById("botMetricPills");
   if (botMetricEl) {
     botMetricEl.addEventListener("click", (e) => {
       if (!e.target.matches(".pill")) return;
       ACTIVE_BOT_METRIC = e.target.dataset.bmetric;
+      renderAutoPaperBot();
+    });
+  }
+
+  const inpBotFrom = document.getElementById("inpBotFrom");
+  const inpBotTo = document.getElementById("inpBotTo");
+  const btnBotReset = document.getElementById("btnBotRangeReset");
+  if (inpBotFrom) {
+    inpBotFrom.addEventListener("change", () => {
+      BOT_RANGE_FROM = inpBotFrom.value;
+      ACTIVE_BOT_METRIC = "CUSTOM";
+      renderAutoPaperBot();
+    });
+  }
+  if (inpBotTo) {
+    inpBotTo.addEventListener("change", () => {
+      BOT_RANGE_TO = inpBotTo.value;
+      ACTIVE_BOT_METRIC = "CUSTOM";
+      renderAutoPaperBot();
+    });
+  }
+  if (btnBotReset) {
+    btnBotReset.addEventListener("click", () => {
+      BOT_RANGE_FROM = "";
+      BOT_RANGE_TO = "";
+      ACTIVE_BOT_METRIC = "COMMON";
       renderAutoPaperBot();
     });
   }
