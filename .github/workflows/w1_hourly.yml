@@ -8,10 +8,10 @@ on:
     inputs:
       capital_jpy:
         description: '運用元本(円)'
-        default: '1000000'
+        default: '100000'
       target_vol:
-        description: '目標年率ボラ (0.30=安全始動 / 0.50=黄金本命)'
-        default: '0.30'
+        description: '主軸の目標年率ボラ (0.50=黄金本命)'
+        default: '0.50'
 
 permissions:
   contents: write
@@ -37,19 +37,20 @@ jobs:
       - name: Install dependencies
         run: pip install numpy pandas yfinance
 
-      - name: Run W1 engine (paper auto-trade + notify)
+      - name: Run W1 engine (50% main + 30% safe parallel paper auto-trade)
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
-          CAP="${{ github.event.inputs.capital_jpy || '1000000' }}"
-          TV="${{ github.event.inputs.target_vol || '0.30' }}"
-          python engine/w1_realtime_1h_signal_engine.py --capital-jpy "$CAP" --target-vol "$TV" --out-dir data/w1_live --web-json docs/data/w1_live.json --paper --notify
+          CAP="${{ github.event.inputs.capital_jpy || '100000' }}"
+          TV="${{ github.event.inputs.target_vol || '0.50' }}"
+          python engine/w1_realtime_1h_signal_engine.py --capital-jpy "$CAP" --target-vol "$TV" --out-dir data/w1_live_v50 --web-json docs/data/w1_live.json --paper --notify
+          python engine/w1_realtime_1h_signal_engine.py --capital-jpy "$CAP" --target-vol 0.30 --out-dir data/w1_live --web-json docs/data/w1_live_v30.json --paper
 
       - name: Commit W1 logs
         run: |
           git config user.name "Crossandra Bot"
           git config user.email "bot@crossandra.local"
-          git add data/w1_live/ docs/data/w1_live.json
+          git add data/w1_live/ data/w1_live_v50/ docs/data/w1_live.json docs/data/w1_live_v30.json
           if ! git diff --staged --quiet; then
             git commit -m "chore: W1 hourly paper update $(date -u +'%Y-%m-%d %H:%M')"
             git pull --rebase -X theirs origin main

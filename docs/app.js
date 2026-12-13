@@ -3198,6 +3198,17 @@ boot().catch((err) => {
     const onActive = Object.entries((d.daily_sleeves || {}).overnight || {}).filter(([, v]) => v.active).map(([k]) => `${k}(¥${Math.round(posMap["OVERNIGHT_" + k] || 0).toLocaleString()})`);
     const rsiActive = Object.entries((d.daily_sleeves || {}).rsi2 || {}).filter(([, v]) => v.active).map(([k]) => `${k}(¥${Math.round(posMap["RSI2_" + k] || 0).toLocaleString()})`);
     rows.push(`<div style="margin-top:6px;opacity:0.85;">🌙 Overnight(15%): ${onActive.length ? onActive.join(", ") : "CASH"} &nbsp;|&nbsp; 📉 RSI2(15%): ${rsiActive.length ? rsiActive.join(", ") : "CASH"}</div>`);
+    try {
+      const r30 = await fetch(`./data/w1_live_v30.json?t=${Date.now()}`, { cache: "no-store" });
+      if (r30.ok) {
+        const d30 = await r30.json();
+        const p30 = d30.paper_state || {};
+        const c30 = Number(p30.initial_capital_jpy || d30.capital_jpy || 100000);
+        const e30 = Number(p30.equity_jpy || c30);
+        const rt30 = ((e30 / c30) - 1) * 100;
+        rows.push(`<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.12);opacity:0.9;">🛡️ 併走記録 (目標ボラ30%): 資産 ¥${Math.round(e30).toLocaleString()} (${rt30 >= 0 ? "+" : ""}${rt30.toFixed(2)}%) | レバ ${Number(d30.gross_leverage || 0).toFixed(2)}x</div>`);
+      }
+    } catch (_) {}
     const listHtml = rows.join("");
     for (const t of targets) {
       t.meta.textContent = metaText;
