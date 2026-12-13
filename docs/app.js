@@ -3161,12 +3161,13 @@ boot().catch((err) => {
 });
 
 
-// ==================== W1 1時間足 自動売買モニタ (Phase LXII) ====================
+// ==================== W1 1時間足 自動売買モニタ (Phase LXII: 概要 & 保有タブ共通) ====================
 (async function loadW1LiveCard() {
-  const metaEl = document.getElementById("w1UpdatedMeta");
-  const sumEl = document.getElementById("w1SummaryRow");
-  const listEl = document.getElementById("w1HoldingsList");
-  if (!metaEl || !sumEl || !listEl) return;
+  const targets = [
+    { meta: document.getElementById("w1UpdatedMeta"), sum: document.getElementById("w1SummaryRow"), list: document.getElementById("w1HoldingsList") },
+    { meta: document.getElementById("w1HoldMeta"), sum: document.getElementById("w1HoldSummary"), list: document.getElementById("w1HoldList") },
+  ].filter((t) => t.meta && t.sum && t.list);
+  if (!targets.length) return;
   try {
     const res = await fetch(`./data/w1_live.json?t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -3176,8 +3177,8 @@ boot().catch((err) => {
     const eq = Number(ps.equity_jpy || cap);
     const retPct = ((eq / cap) - 1) * 100;
     const retColor = retPct >= 0 ? "accent-green" : "accent-red";
-    metaEl.textContent = (d.generated_utc || "--").replace("T", " ").replace("Z", " UTC");
-    sumEl.innerHTML = `
+    const metaText = (d.generated_utc || "--").replace("T", " ").replace("Z", " UTC");
+    const sumHtml = `
       <div class="kpi-item"><div class="kpi-sub">ペーパー資産</div><div class="kpi-val mono">¥${Math.round(eq).toLocaleString()}</div></div>
       <div class="kpi-item"><div class="kpi-sub">通算損益</div><div class="kpi-val mono ${retColor}">${retPct >= 0 ? "+" : ""}${retPct.toFixed(2)}%</div></div>
       <div class="kpi-item"><div class="kpi-sub">目標ボラ</div><div class="kpi-val mono">${Math.round((d.target_vol || 0.3) * 100)}%</div></div>
@@ -3194,12 +3195,19 @@ boot().catch((err) => {
         <strong>${nm}</strong> ${badge} (${s.status}) | 保有: ¥${Math.round(held).toLocaleString()} | 終値:${Number(s.close).toFixed(2)} (EMA20:${Number(s.exit_ema20).toFixed(2)}${tp})
       </div>`);
     }
-    const onActive = Object.entries((d.daily_sleeves || {}).overnight || {}).filter(([, v]) => v.active).map(([k]) => k);
-    const rsiActive = Object.entries((d.daily_sleeves || {}).rsi2 || {}).filter(([, v]) => v.active).map(([k]) => k);
+    const onActive = Object.entries((d.daily_sleeves || {}).overnight || {}).filter(([, v]) => v.active).map(([k]) => `${k}(¥${Math.round(posMap["OVERNIGHT_" + k] || 0).toLocaleString()})`);
+    const rsiActive = Object.entries((d.daily_sleeves || {}).rsi2 || {}).filter(([, v]) => v.active).map(([k]) => `${k}(¥${Math.round(posMap["RSI2_" + k] || 0).toLocaleString()})`);
     rows.push(`<div style="margin-top:6px;opacity:0.85;">🌙 Overnight(15%): ${onActive.length ? onActive.join(", ") : "CASH"} &nbsp;|&nbsp; 📉 RSI2(15%): ${rsiActive.length ? rsiActive.join(", ") : "CASH"}</div>`);
-    listEl.innerHTML = rows.join("");
+    const listHtml = rows.join("");
+    for (const t of targets) {
+      t.meta.textContent = metaText;
+      t.sum.innerHTML = sumHtml;
+      t.list.innerHTML = listHtml;
+    }
   } catch (e) {
-    metaEl.textContent = "待機中";
-    listEl.textContent = "W1初回データ生成待ちです（毎時05分UTCに自動更新されます）。";
+    for (const t of targets) {
+      t.meta.textContent = "待機中";
+      t.list.textContent = "W1初回データ生成待ちです（毎時05分UTCに自動更新されます）。";
+    }
   }
 })();
