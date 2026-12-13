@@ -33,8 +33,8 @@ TEMPLATE = '''#!/usr/bin/env python3
 # ==============================================================================
 # Crossandra Full System Bundle (自動生成: {built_at})
 #   収録 {n_files} ファイル / 合計 {total_bytes:,} bytes / git commit {commit}
-#   構成: 全17モデル(新V3.4-Hybrid 7 + 攻めサテライト 2 + 旧モデル10) + 自動売買ペーパートレーダー
-#         + 執行ラボV2.0 + Mini-Aladdin + 研究監査OS + スマホPWA + GitHub Actions + 理論書/失敗台帳
+#   構成: 全19モデル(新V3.6-MiniAladdin 7 + HighOctane V3.3サテライト 2 + 旧モデル10) + Crossandra V3.5-A FX
+#         + 自動売買ペーパートレーダー + 執行ラボV2.0 + 日曜ダッシュボード + 研究監査OS + スマホPWA + GitHub Actions + 理論書/失敗台帳
 #   使い方: --list / --extract DIR / --verify DIR
 # ==============================================================================
 import argparse, base64, hashlib, json, sys, zlib

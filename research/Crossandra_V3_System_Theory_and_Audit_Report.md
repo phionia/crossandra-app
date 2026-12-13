@@ -117,3 +117,23 @@ python research/verify_crossandra_v3_theories.py
 * **F17 (`EXP_29`): HRP13 での H系為替ヘッジ維持** — 日米金利差ヘッジコストにより SR `1.20 → 1.04`, DSR `62.6% → 47.8%` へ悪化。無ヘッジ円リターン統一を採用。
 * **F18 (`EXP_30`): 日本株300万円 100株共分散TE最適化の自動売買適用** — 単純100株切捨て（投資率 `16.5%`, CAGR `3.19%`）からは劇的に改善（投資率 `72.5%`, CAGR `15.02%`）するものの、日次100株入替で年回転 **`9,344%`** に爆発し SR `0.87` で S株1株（CAGR `25.88%`, SR `1.39`）に大敗。自動売買は S株1株を維持し、100株最適化は参考表示のみ。
 * **F19 (`EXP_31`): Yahoo 決算日フィルタ** — 日本株 `.T` の決算日は Yahoo 上で欠損・誤日付・APIレート制限が多く、さらに一律除外で PEAD ドリフト収益を削る恐れがあるため却下。確定イベントである配当権利落ち日（`Ex-Dividend Date`）のみ採用。
+
+---
+
+## 5. V3.6-MiniAladdin / High-Octane V3.3-Hawkes-M10 / Crossandra V3.5-A 統合アップグレード (2026-12-13)
+
+### 5.1 採用済みアップグレード（新モデル・独立エンジン反映済）
+1. **StockML V3.6-MiniAladdin (`engine/auto_trade_v3_engine.py`, `EXP_35`)**
+   * **N5c SPY 夜間機関フローゲート**: SPY の 20営業日累積オーバーナイト収益 $\sum_{20d}(\text{Open}_t/\text{Close}_{t-1}-1) < -1.5\%$ で米国株エクスポージャーを `0.50x` に減速（デッドバンド `0.10`、R-04 と `min` 合成）。
+   * **N1a JP30 平均ペアワイズ相関ブレーキ**: JP30 の20日クロスセクション平均相関 $\bar{\rho}_{20}$ の 252日 Zスコアが `> 1.2` を 3営業日連続（`L=3`）で維持した場合、日本株5本柱を `0.50x` に減速（回転増ゼロでドローダウン圧縮）。
+   * **Spinu (2013) Damped Newton ERC & 新NISA 無レバ決定版 N4**: 50% R-04(CTA循環) + 30% Spinu ERC(株債相関 `>0.15` 時の金/コモディティ退避付) + 20% P3_LO(HYG/IEF 63dクレジットキャリー連動) を自動算出。
+   * **X1_WinHold_MA20 差分発注 & 週次乖離要因分解 (`generate_weekly_attribution_report`)**: 含み益 `+2%` 超かつ終値 `> MA20` の勝ち銘柄は売りデッドバンドを 3倍に拡張して利確繰延。Crossandra 自動売買ブリッジ（`ohlc_snapshot`, `extra_prices_usd`, `jp_prices_jpy`, `exec_signals`, `us_r04_cta_orders`, `data/v3_jp5_scores_log.csv`）を完全維持。
+2. **High-Octane Satellite V3.3-Hawkes-M10 (`engine/high_octane_satellite.py`, `EXP_36`)**
+   * **OP-2B 自己励起ホークス過程 (`_hawkes_intensity`)**: 暗号資産の下落ジャンプ（$r_t < -1.8\sigma_{30,t-1}$）に対し強度 $\lambda_t = \mu + \sum \alpha e^{-\beta(t-t_k)}$ を算出し、$1/(1+1.8\max(\lambda_t-0.15,0))$ でポジションを連続縮小。
+   * **N5c SPY 夜間機関フロー + M10 暗号QQQ高相関ゲート**: 暗号資産と QQQ の 60日ローリング相関が `> 0.35` のリスク資産化レジーム時のみ、米国 `R-04 + N5c` ゲートを暗号へ連動。100万〜サテライト比較枠（`sat_v31_ladder`, `sat_v31_taxopt`）へ即時反映。
+3. **Crossandra V3.5-A FXエンジン (`engine/crossandra_v3.py`, `EXP_37`) & 日曜統合ダッシュボード (`engine/sunday_live_dashboard.py`)**
+   * **21特徴 USD/JPY コア**: V2.1 の 17特徴に Flight-to-Fundamentals 4交互作用と Q10 ブレーキを追加。11年厳格OOS (2016–2026・15営業日エンバーゴ・実スプレッド/スワップ込) で CAGR `+2.63%→+3.02%`, SR `0.51→0.56`, Calmar `0.28→0.31`, 純α `+3.13% (t=+2.36)`。
+   * G10 Carry Credit + 月末機関リバランス実需 + CFTC COT 極端逆張り + Anytime-Valid E-process 劣化監視 + Polymarket FOMC 金利確率モニターを統合。
+
+### 5.2 少額サテライト (10万/20万円) 要因分解の却下記録 (`EXP_34`, `EXP_38`)
+* **F20 (`EXP_34`, `EXP_38`): High-Octane V3.1/V3.3 の 10万〜20万円少額枠への適用却下** — 6年実測（1株切り捨て実測）で **現行 Boost V1**（`QQQ > MA200 -> TQQQ/UPRO, 待機=SHY`）が 10万円枠で **CAGR 36.96% / SR 0.98 / MaxDD -37.71% / 平均投資率 98.2%** だったのに対し、V3.1 Top1 は **CAGR 21.93% / SR 0.64 / MaxDD -45.49% / 投資率 70.4%** と大敗。要因分解の結果、①Top1単一集中（`-12pt`）、②LEV5回転コスト（年回転 `5,195%` vs Boost V1 `777%`）、③CADSによる待機現金遊休（`-3.6pt`）が原因と特定。よって **少額枠(10万〜)は現行 Boost V1 を凍結維持し、100万円以上枠のみ `LADDER_10M` / `TAX_OPT` を並列運用する** 棲み分けを確定。

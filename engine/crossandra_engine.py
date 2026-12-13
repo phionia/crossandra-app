@@ -998,6 +998,7 @@ def run_daily_pipeline():
             us_capital_jpy=3_500_000, cta_capital_jpy=1_500_000,
             hrp14_capital_jpy=2_000_000, jp_capital_jpy=3_000_000,
             commod6_capital_jpy=1_500_000,
+            r04_recycle_to_cta=False,
             use_jp_us_mild_brake=False, enable_exdiv_filter=True,
             enable_stooq_crosscheck=True, save_files=True,
         )

@@ -160,10 +160,10 @@ def run_weekly_sync():
                 "content": fpath.read_text(encoding="utf-8-sig"),
                 "mimeType": mime,
             })
-    for fname in ("latest_v3_signals.json", "signal_history_v3.csv", "live_trade_fills_v3.csv"):
+    for fname in ("latest_v3_signals.json", "signal_history_v3.csv", "signal_history_v3.jsonl", "live_trade_fills_v3.csv"):
         fpath = DATA_DIR / "live_v3" / fname
         if fpath.exists():
-            mime = "application/json" if fname.endswith(".json") else "text/csv"
+            mime = "application/json" if fname.endswith((".json", ".jsonl")) else "text/csv"
             files_payload.append({
                 "folder": "StockML_Lab/live_v3",
                 "filename": fname,
@@ -171,7 +171,7 @@ def run_weekly_sync():
                 "mimeType": mime,
             })
     research_dir = ROOT_DIR / "research"
-    for fname in ("Crossandra_V3_System_Theory_and_Audit_Report.md", "formulas_and_trial_ledger.csv", "verify_crossandra_v3_theories.py", "replay_parity_audit.py"):
+    for fname in ("Crossandra_V3_System_Theory_and_Audit_Report.md", "formulas_and_trial_ledger.csv", "verify_crossandra_v3_theories.py", "replay_parity_audit.py", "crossandra_all_models_reconstruction.py", "build_full_system_bundle.py"):
         fpath = research_dir / fname
         if fpath.exists():
             mime = "text/markdown" if fname.endswith(".md") else ("text/csv" if fname.endswith(".csv") else "text/plain")

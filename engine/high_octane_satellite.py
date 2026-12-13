@@ -1,6 +1,6 @@
 # ==============================================================================
-# StockML High-Octane Satellite Engine V3.1 (high_octane_satellite.py)
-#   【V3.0 -> V3.1 外部コード監査 #1〜#5 全件修正版】
+# StockML High-Octane Satellite Engine V3.3 (high_octane_satellite.py)
+#   【V3.2 -> V3.3 Phase XXVII–XXVIII 勝者統合: N5c SPY夜間機関フロー ＋ M10 暗号QQQ高相関R-04連動ゲート】
 #     #1 二重レバレッジバグ根治: sub_lev * dd_mult の二重掛けを廃止し、全体グロス上限を厳格キャップ
 #        (BOOST_V2/NO_MARGIN <= 1.0x, TAX_OPT <= 1.5x, LADDER_10M <= 1.6x, DD_KELLY_2X <= 2.0x)
 #        さらに3倍ETF(LEV5)は常に現物上限 <= 1.0x に固定 (信用不可・追証防止)
@@ -18,7 +18,7 @@ import math
 import warnings
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
@@ -102,8 +102,30 @@ def _hrp_weights(ret_win: pd.DataFrame) -> pd.Series:
     return pd.Series(w / max(w.sum(), 1e-12), index=cols)
 
 
-def _donchian_ema_vt35_signal(close: pd.Series, high: pd.Series, low: pd.Series, target_vol: float = 0.35) -> float:
-    """Crossandra Boost準拠 Donchian(7d/14d) + EMA(3/9,6/20,12/40) + VT35% + ±6%デッドバンド (#3)。"""
+def _hawkes_intensity(rets: pd.Series, z_th: float = 1.8, alpha: float = 0.65, beta: float = 0.18, mu: float = 0.05) -> pd.Series:
+    """OP-2B: 1D 自己励起ホークス過程強度 lambda(t) = mu + sum alpha * exp(-beta * (t - t_k)) (厳密因果 shift(1))。"""
+    sig = rets.rolling(30, min_periods=15).std().shift(1)
+    jumps = (rets < -z_th * sig).fillna(False).values
+    lam = np.empty(len(jumps), dtype=float)
+    decay = math.exp(-beta)
+    state = 0.0
+    for i, is_jump in enumerate(jumps):
+        state = state * decay + (alpha if is_jump else 0.0)
+        lam[i] = mu + state
+    return pd.Series(lam, index=rets.index)
+
+
+def _donchian_ema_vt35_signal(
+    close: pd.Series,
+    high: pd.Series,
+    low: pd.Series,
+    target_vol: float = 0.35,
+    use_hawkes: bool = True,
+    qqq_rets: Optional[pd.Series] = None,
+    w_us_gate: Optional[pd.Series] = None,
+    corr_th: float = 0.35,
+) -> float:
+    """Crossandra Boost準拠 Donchian(7d/14d) + EMA + VT35% + OP-2Bホークス + M10 QQQ相関ゲート + ±6%デッドバンド (V3.3)。"""
     if len(close) < 45:
         return 0.0
     hh7 = high.shift(1).rolling(7, min_periods=4).max().values
@@ -127,7 +149,18 @@ def _donchian_ema_vt35_signal(close: pd.Series, high: pd.Series, low: pd.Series,
     raw_sig = 0.50 * (0.5 * st1 + 0.5 * st2) + 0.50 * ema
     rv20 = (np.log(close / close.shift(1)).rolling(20, min_periods=10).std() * math.sqrt(365.0)).fillna(0.45).values
     vol_sc = np.clip(target_vol / np.maximum(rv20, 0.18), 0.25, 1.0)
-    pos_db = _deadband(pd.Series(raw_sig * vol_sc, index=close.index), band=0.06)
+    pos_raw = raw_sig * vol_sc
+    rets_c = close.pct_change().fillna(0.0)
+    if use_hawkes:
+        lam = _hawkes_intensity(rets_c).values
+        h_scale = np.clip(1.0 / (1.0 + 1.8 * np.maximum(lam - 0.15, 0.0)), 0.15, 1.0)
+        pos_raw = pos_raw * h_scale
+    if qqq_rets is not None and w_us_gate is not None:
+        # V3.3 M10: QQQ 60日相関 > 0.35 のリスク資産化レジーム時のみ米国 R-04+N5c ゲートを連動
+        corr_q = rets_c.rolling(60, min_periods=30).corr(qqq_rets.reindex(close.index).fillna(0.0)).shift(1).fillna(0.0).values
+        wg = w_us_gate.reindex(close.index).ffill().fillna(1.0).values
+        pos_raw = pos_raw * np.where(corr_q > corr_th, wg, 1.0)
+    pos_db = _deadband(pd.Series(pos_raw, index=close.index), band=0.06)
     return round(float(pos_db.iloc[-1]), 4)
 
 
@@ -206,20 +239,30 @@ def get_high_octane_v3_targets(
 
     # #5 CI安定性: threads=False 指定
     start_dt = (datetime.now() - timedelta(days=520)).strftime("%Y-%m-%d")
-    us_tks = sorted(set(["SPY", "JPY=X", "AUDJPY=X", "BTC-USD", "ETH-USD", "SOL-USD", "MTUM", "QUAL", "USMV", "HYG", "LQD", "TLT", "GLD", "DBC"] + LEV5 + COMMOD6))
+    us_tks = sorted(set(["SPY", "QQQ", "JPY=X", "AUDJPY=X", "BTC-USD", "ETH-USD", "SOL-USD", "MTUM", "QUAL", "USMV", "HYG", "LQD", "TLT", "GLD", "DBC"] + LEV5 + COMMOD6))
     raw_u = yf.download(us_tks, start=start_dt, auto_adjust=True, progress=False, threads=False)
     Cu, Hu, Lu = raw_u["Close"], raw_u["High"], raw_u["Low"]
+    Ou = raw_u["Open"] if "Open" in raw_u else pd.DataFrame(index=Cu.index)
     if getattr(Cu.index, "tz", None) is not None:
         Cu.index = Cu.index.tz_localize(None); Hu.index = Hu.index.tz_localize(None); Lu.index = Lu.index.tz_localize(None)
+        if not Ou.empty: Ou.index = Ou.index.tz_localize(None)
     m = Cu.loc[Cu["SPY"].notna()].ffill(limit=3)
     Hm = Hu.reindex(m.index).ffill(limit=3)
     us_dt = str(m.index[-1].date())
     fx = m["JPY=X"].ffill(limit=3)
     usdjpy = float(Cu["JPY=X"].dropna().iloc[-1])
 
-    # 1) R-04 ハードカット + 独自指標 CADS ギア
+    # 1) R-04 ハードカット + V3.3 N5c 夜間機関フロー + 独自指標 CADS ギア
     r04_h = compute_r04_hard(m["SPY"])
-    w_r04_now = float(r04_h.iloc[-1])
+    w_us_gate_s = r04_h.copy()
+    ov_20_now = 0.0
+    if "SPY" in Ou.columns and len(m) > 25:
+        spy_op = Ou["SPY"].reindex(m.index).ffill(limit=3)
+        ov_20_s = (spy_op / m["SPY"].shift(1) - 1.0).fillna(0.0).rolling(20, min_periods=10).sum()
+        ov_20_now = float(ov_20_s.iloc[-1]) if np.isfinite(ov_20_s.iloc[-1]) else 0.0
+        w_ov_s = _deadband(pd.Series(np.where(ov_20_s < -0.015, 0.50, 1.0), index=m.index), band=0.10)
+        w_us_gate_s = _deadband(np.minimum(r04_h, w_ov_s), band=0.08)
+    w_r04_now = float(w_us_gate_s.iloc[-1])
     cads_now = float((m["SPY"].pct_change(20).iloc[-1] - 0.5 * ((m["DBC"] / m["GLD"]).pct_change(20).iloc[-1] + m["AUDJPY=X"].pct_change(20).iloc[-1])) * 100.0)
     cads_gear = 1.15 if cads_now < -1.5 else (0.70 if cads_now > 4.0 else 1.00)
     eq_gear = min(1.0, w_r04_now * cads_gear)
@@ -281,8 +324,12 @@ def get_high_octane_v3_targets(
     cry_w: Dict[str, float] = {}
     if eff_mode in ("BOOST_V2", "LADDER_10M"):
         cry_cap_mult = min(1.25, dd_mult)
+        qqq_r_s = m["QQQ"].pct_change().fillna(0.0) if "QQQ" in m.columns else None
         for tk, cw in (("BTC-USD", 0.40), ("ETH-USD", 0.30), ("SOL-USD", 0.30)):
-            sig_c = _donchian_ema_vt35_signal(Cu[tk].dropna(), Hu[tk].dropna(), Lu[tk].dropna(), target_vol=0.35)
+            sig_c = _donchian_ema_vt35_signal(
+                Cu[tk].dropna(), Hu[tk].dropna(), Lu[tk].dropna(),
+                target_vol=0.35, use_hawkes=True, qqq_rets=qqq_r_s, w_us_gate=w_us_gate_s, corr_th=0.35,
+            )
             if sig_c > 0.02:
                 cry_w[tk] = round(cw * sig_c * cry_cap_mult, 4)
     elif eff_mode == "DD_KELLY_2X":
@@ -341,7 +388,7 @@ def get_high_octane_v3_targets(
     ]
     cr_orders = [{"ticker": tk, "target_jpy": round(amt)} for tk, amt in sorted(cr_raw.items(), key=lambda kv: kv[1], reverse=True) if amt >= 500]
 
-    # Crossandra統合用: 総資金(current_equity_jpy)に対するサテライト単体ウェイト辞書 & 最新価格マップ
+    # Crossandra統合用: 総資金に対するサテライト単体ウェイト辞書 & 最新価格マップ
     sat_alloc_weights: Dict[str, float] = {}
     denom_cap = max(float(active_sat_cap), 1.0)
     for tk, amt in us_etf_orders.items():
@@ -356,7 +403,7 @@ def get_high_octane_v3_targets(
             sat_alloc_weights[sym] = round(amt / denom_cap, 4)
     extra_prices_usd = {
         tk: round(float(Cu[tk].dropna().iloc[-1]), 2)
-        for tk in set(LEV5 + COMMOD6 + ["MTUM", "QUAL", "USMV", "TLT", "GLD"])
+        for tk in set(LEV5 + COMMOD6 + ["MTUM", "QUAL", "USMV", "TLT", "GLD", "QQQ"])
         if tk in Cu.columns and not Cu[tk].dropna().empty
     }
     jp_prices_jpy = (
@@ -366,7 +413,7 @@ def get_high_octane_v3_targets(
 
     sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12] if Path(__file__).exists() else "unknown"
     payload = _sanitize_json({
-        "version": "HighOctane-V3.1-Audited",
+        "version": "HighOctane-V3.3-Hawkes-M10",
         "engine_sha256": sha,
         "timestamp_jst": now_jst,
         "requested_mode": mode,
@@ -388,6 +435,7 @@ def get_high_octane_v3_targets(
         "jp_data_date": jp_dt,
         "usdjpy": round(usdjpy, 3),
         "r04_hard_exposure": round(w_r04_now, 4),
+        "overnight_flow_20d_pct": round(ov_20_now * 100.0, 2),
         "cads_divergence_pct": round(cads_now, 2),
         "f3_factor_regime": ("UNUSED_IN_BOOST_V2" if eff_mode == "BOOST_V2" else ("OFFENSE_MTUM_QUAL" if f3_off else "DEFENSE_USMV_GLD_TLT")),
         "sleeve_allocation": alloc,
@@ -432,7 +480,7 @@ def compute_satellite_rebalance_diff(
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="StockML High-Octane Satellite Engine V3.1 (Audited)")
+    ap = argparse.ArgumentParser(description="StockML High-Octane Satellite Engine V3.3 (Hawkes+M10)")
     ap.add_argument("--mode", default="AUTO", choices=["AUTO", "BOOST_V2", "LADDER_10M", "NO_MARGIN", "TAX_OPT", "DD_KELLY_2X"])
     ap.add_argument("--equity", type=float, default=100_000)
     ap.add_argument("--peak", type=float, default=100_000)
