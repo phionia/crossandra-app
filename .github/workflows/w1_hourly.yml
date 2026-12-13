@@ -1,0 +1,57 @@
+name: W1 Hourly 1h Signal & Paper Auto-Trade
+
+on:
+  schedule:
+    # 毎時05分 (UTC) に確定1時間足で自動実行 → ペーパー自動売買 & 記録
+    - cron: '5 * * * *'
+  workflow_dispatch:
+    inputs:
+      capital_jpy:
+        description: '運用元本(円)'
+        default: '1000000'
+      target_vol:
+        description: '目標年率ボラ (0.30=安全始動 / 0.50=黄金本命)'
+        default: '0.30'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crossandra-main-writer
+  cancel-in-progress: false
+
+jobs:
+  w1-hourly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install numpy pandas yfinance
+
+      - name: Run W1 engine (paper auto-trade + notify)
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          CAP="${{ github.event.inputs.capital_jpy || '1000000' }}"
+          TV="${{ github.event.inputs.target_vol || '0.30' }}"
+          python engine/w1_realtime_1h_signal_engine.py --capital-jpy "$CAP" --target-vol "$TV" --out-dir data/w1_live --paper --notify
+
+      - name: Commit W1 logs
+        run: |
+          git config user.name "Crossandra Bot"
+          git config user.email "bot@crossandra.local"
+          git add data/w1_live/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: W1 hourly paper update $(date -u +'%Y-%m-%d %H:%M')"
+            git pull --rebase -X theirs origin main
+            git push
+          fi

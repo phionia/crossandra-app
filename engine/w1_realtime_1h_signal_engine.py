@@ -29,6 +29,7 @@ import json
 import math
 import argparse
 import warnings
+import urllib.request
 from datetime import datetime, timezone
 
 import numpy as np
@@ -361,13 +362,111 @@ def run_live_engine(capital_jpy: float, target_vol: float, out_dir: str = None) 
     return payload
 
 
+def notify_discord(text: str) -> None:
+    url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+    if not url:
+        return
+    try:
+        body = json.dumps({"content": text[:1900]}).encode("utf-8")
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "User-Agent": "W1-Bot"})
+        urllib.request.urlopen(req, timeout=10)
+    except Exception as e:
+        print(f"[Notify] Discord送信失敗: {e}")
+
+
+def paper_auto_trade(payload: dict, out_dir: str, initial_capital: float) -> dict:
+    """
+    自動ペーパー売買: 前回保有(円名目)×価格変化で損益を確定 → 最新推奨名目へ自動リバランス。
+    状態は w1_paper_state.json、約定は w1_paper_trades.csv、資産推移は w1_paper_equity.csv に記録。
+    コスト: FX 0.35bp / Gold 1.2bp / 暗号 2bp / ETF 2bp (片道=往復の半分)。
+    """
+    os.makedirs(out_dir, exist_ok=True)
+    st_path = os.path.join(out_dir, "w1_paper_state.json")
+    state = {"equity_jpy": initial_capital, "positions": {}, "last_px": {}}
+    if os.path.exists(st_path):
+        with open(st_path, "r", encoding="utf-8") as f:
+            state = json.load(f)
+
+    cost_bps = {"USD/JPY": 0.35, "Gold": 1.2, "ETH": 2.0, "BTC": 2.0}
+    targets, prices = {}, {}
+    for nm, s in payload["fam_a_1h"].items():
+        targets[nm] = s["notional_jpy"]
+        prices[nm] = s["close"]
+    for grp in ("overnight", "rsi2"):
+        for tk, s in payload["daily_sleeves"][grp].items():
+            key = f"{grp.upper()}_{tk}"
+            targets[key] = s.get("notional_jpy", 0.0)
+            prices[key] = s["close"]
+
+    # 1) 前回保有の損益確定
+    pnl = 0.0
+    for k, n_jpy in state["positions"].items():
+        p0 = state["last_px"].get(k)
+        p1 = prices.get(k)
+        if p0 and p1:
+            pnl += n_jpy * (p1 / p0 - 1.0)
+    equity = state["equity_jpy"] + pnl
+
+    # 2) 現在資産比でターゲットを再スケールしてリバランス
+    scale = equity / max(initial_capital, 1.0)
+    trades, cost = [], 0.0
+    new_pos = {}
+    for k, tgt in targets.items():
+        tgt_s = tgt * scale
+        cur = state["positions"].get(k, 0.0)
+        d = tgt_s - cur
+        if abs(d) > 1.0:
+            c_bp = cost_bps.get(k, 2.0) * 0.5
+            cost += abs(d) * c_bp * 1e-4
+            trades.append({"timestamp_utc": payload["generated_utc"], "instrument": k,
+                           "from_jpy": round(cur), "to_jpy": round(tgt_s), "delta_jpy": round(d),
+                           "price": prices.get(k)})
+        if abs(tgt_s) > 1.0:
+            new_pos[k] = tgt_s
+    equity -= cost
+
+    state = {"equity_jpy": equity, "positions": new_pos, "last_px": prices,
+             "updated_utc": payload["generated_utc"]}
+    with open(st_path, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=2)
+
+    if trades:
+        tp = os.path.join(out_dir, "w1_paper_trades.csv")
+        pd.DataFrame(trades).to_csv(tp, mode="a", header=not os.path.exists(tp), index=False, encoding="utf-8")
+    ep = os.path.join(out_dir, "w1_paper_equity.csv")
+    pd.DataFrame([{"timestamp_utc": payload["generated_utc"], "equity_jpy": round(equity),
+                   "pnl_jpy": round(pnl), "cost_jpy": round(cost),
+                   "return_total": round(equity / initial_capital - 1.0, 6)}]).to_csv(
+        ep, mode="a", header=not os.path.exists(ep), index=False, encoding="utf-8")
+
+    print(f"[Paper] 損益 {pnl:+,.0f}円 / コスト {cost:,.0f}円 / 資産 {equity:,.0f}円 / 約定 {len(trades)}件")
+    return {"equity": equity, "pnl": pnl, "trades": trades}
+
+
 def main():
     parser = argparse.ArgumentParser(description="W1 本番リアルタイム1時間足シグナル＆推奨ロット自動出力エンジン")
     parser.add_argument("--capital-jpy", type=float, default=1_000_000.0, help="運用元本(円) 例: 1000000")
     parser.add_argument("--target-vol", type=float, default=0.30, help="目標年率ボラ (0.30=初期安全 / 0.50=黄金本命)")
     parser.add_argument("--out-dir", type=str, default="w1_live_logs", help="JSON/CSVログ出力ディレクトリ")
+    parser.add_argument("--paper", action="store_true", help="自動ペーパー売買(状態保存・損益記録)を実行")
+    parser.add_argument("--notify", action="store_true", help="DISCORD_WEBHOOK_URL があれば通知")
     args = parser.parse_args()
-    run_live_engine(args.capital_jpy, args.target_vol, args.out_dir)
+    payload = run_live_engine(args.capital_jpy, args.target_vol, args.out_dir)
+
+    res = None
+    if args.paper:
+        res = paper_auto_trade(payload, args.out_dir, args.capital_jpy)
+
+    if args.notify:
+        lines = [f"**W1 1h シグナル** {payload['generated_utc']} (目標ボラ{args.target_vol*100:.0f}%, レバ{payload['gross_leverage']:.2f}x)"]
+        for nm, s in payload["fam_a_1h"].items():
+            lines.append(f"{nm}: {s['status']} {s['side']} | {s['notional_jpy']:+,.0f}円 | {s['lot_text']}")
+        if res is not None:
+            lines.append(f"Paper資産: {res['equity']:,.0f}円 (今回損益 {res['pnl']:+,.0f}円, 約定{len(res['trades'])}件)")
+        # 新規・決済イベントがあった時のみ通知 (毎時スパム防止)
+        events = [s["status"] for s in payload["fam_a_1h"].values()]
+        if any(e in ("NEW_LONG", "NEW_SHORT", "EXIT_NOW") for e in events) or datetime.now(timezone.utc).hour == 22:
+            notify_discord("\n".join(lines))
 
 
 if __name__ == "__main__":
