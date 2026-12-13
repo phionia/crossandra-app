@@ -448,6 +448,7 @@ def main():
     parser.add_argument("--capital-jpy", type=float, default=1_000_000.0, help="運用元本(円) 例: 1000000")
     parser.add_argument("--target-vol", type=float, default=0.30, help="目標年率ボラ (0.30=初期安全 / 0.50=黄金本命)")
     parser.add_argument("--out-dir", type=str, default="w1_live_logs", help="JSON/CSVログ出力ディレクトリ")
+    parser.add_argument("--web-json", type=str, default="", help="Webアプリ表示用の統合JSON出力先 (例: docs/data/w1_live.json)")
     parser.add_argument("--paper", action="store_true", help="自動ペーパー売買(状態保存・損益記録)を実行")
     parser.add_argument("--notify", action="store_true", help="DISCORD_WEBHOOK_URL があれば通知")
     args = parser.parse_args()
@@ -456,6 +457,25 @@ def main():
     res = None
     if args.paper:
         res = paper_auto_trade(payload, args.out_dir, args.capital_jpy)
+
+    if args.web_json:
+        os.makedirs(os.path.dirname(os.path.abspath(args.web_json)), exist_ok=True)
+        st_path = os.path.join(args.out_dir, "w1_paper_state.json")
+        paper_state = json.load(open(st_path, encoding="utf-8")) if os.path.exists(st_path) else {}
+        web_payload = {
+            "generated_utc": payload["generated_utc"],
+            "capital_jpy": payload["capital_jpy"],
+            "target_vol": payload["target_vol"],
+            "usdjpy_rate": payload["usdjpy_rate"],
+            "gross_notional_jpy": payload["gross_notional_jpy"],
+            "gross_leverage": payload["gross_leverage"],
+            "fam_a_1h": payload["fam_a_1h"],
+            "daily_sleeves": payload["daily_sleeves"],
+            "paper_state": paper_state,
+        }
+        with open(args.web_json, "w", encoding="utf-8") as f:
+            json.dump(web_payload, f, ensure_ascii=False, indent=2, allow_nan=False)
+        print(f"[Web JSON Saved] {args.web_json}")
 
     if args.notify:
         lines = [f"**W1 1h シグナル** {payload['generated_utc']} (目標ボラ{args.target_vol*100:.0f}%, レバ{payload['gross_leverage']:.2f}x)"]

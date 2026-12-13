@@ -3159,3 +3159,47 @@ async function boot() {
 boot().catch((err) => {
   document.getElementById("actionList").innerHTML = `<div class="act-card urgent-close">データ読込エラー: ${err.message}</div>`;
 });
+
+
+// ==================== W1 1時間足 自動売買モニタ (Phase LXII) ====================
+(async function loadW1LiveCard() {
+  const metaEl = document.getElementById("w1UpdatedMeta");
+  const sumEl = document.getElementById("w1SummaryRow");
+  const listEl = document.getElementById("w1HoldingsList");
+  if (!metaEl || !sumEl || !listEl) return;
+  try {
+    const res = await fetch(`./data/w1_live.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const d = await res.json();
+    const ps = d.paper_state || {};
+    const cap = Number(d.capital_jpy || 1000000);
+    const eq = Number(ps.equity_jpy || cap);
+    const retPct = ((eq / cap) - 1) * 100;
+    const retColor = retPct >= 0 ? "accent-green" : "accent-red";
+    metaEl.textContent = (d.generated_utc || "--").replace("T", " ").replace("Z", " UTC");
+    sumEl.innerHTML = `
+      <div class="kpi-item"><div class="kpi-sub">ペーパー資産</div><div class="kpi-val mono">¥${Math.round(eq).toLocaleString()}</div></div>
+      <div class="kpi-item"><div class="kpi-sub">通算損益</div><div class="kpi-val mono ${retColor}">${retPct >= 0 ? "+" : ""}${retPct.toFixed(2)}%</div></div>
+      <div class="kpi-item"><div class="kpi-sub">目標ボラ</div><div class="kpi-val mono">${Math.round((d.target_vol || 0.3) * 100)}%</div></div>
+      <div class="kpi-item"><div class="kpi-sub">実効レバ</div><div class="kpi-val mono">${Number(d.gross_leverage || 0).toFixed(2)}x</div></div>
+    `;
+    const posMap = ps.positions || {};
+    const rows = [];
+    rows.push(`<div style="opacity:0.75;margin-bottom:4px;">【FamA 1時間足 (70%) — 現在保有 ＆ シグナル】</div>`);
+    for (const [nm, s] of Object.entries(d.fam_a_1h || {})) {
+      const held = Number(posMap[nm] || 0);
+      const badge = s.side === "LONG" ? "🟢LONG" : (s.side === "SHORT" ? "🔴SHORT" : "⚪FLAT");
+      const tp = s.tp_price != null ? ` / TP:${Number(s.tp_price).toFixed(2)}` : "";
+      rows.push(`<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <strong>${nm}</strong> ${badge} (${s.status}) | 保有: ¥${Math.round(held).toLocaleString()} | 終値:${Number(s.close).toFixed(2)} (EMA20:${Number(s.exit_ema20).toFixed(2)}${tp})
+      </div>`);
+    }
+    const onActive = Object.entries((d.daily_sleeves || {}).overnight || {}).filter(([, v]) => v.active).map(([k]) => k);
+    const rsiActive = Object.entries((d.daily_sleeves || {}).rsi2 || {}).filter(([, v]) => v.active).map(([k]) => k);
+    rows.push(`<div style="margin-top:6px;opacity:0.85;">🌙 Overnight(15%): ${onActive.length ? onActive.join(", ") : "CASH"} &nbsp;|&nbsp; 📉 RSI2(15%): ${rsiActive.length ? rsiActive.join(", ") : "CASH"}</div>`);
+    listEl.innerHTML = rows.join("");
+  } catch (e) {
+    metaEl.textContent = "待機中";
+    listEl.textContent = "W1初回データ生成待ちです（毎時05分UTCに自動更新されます）。";
+  }
+})();

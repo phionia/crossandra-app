@@ -43,13 +43,13 @@ jobs:
         run: |
           CAP="${{ github.event.inputs.capital_jpy || '1000000' }}"
           TV="${{ github.event.inputs.target_vol || '0.30' }}"
-          python engine/w1_realtime_1h_signal_engine.py --capital-jpy "$CAP" --target-vol "$TV" --out-dir data/w1_live --paper --notify
+          python engine/w1_realtime_1h_signal_engine.py --capital-jpy "$CAP" --target-vol "$TV" --out-dir data/w1_live --web-json docs/data/w1_live.json --paper --notify
 
       - name: Commit W1 logs
         run: |
           git config user.name "Crossandra Bot"
           git config user.email "bot@crossandra.local"
-          git add data/w1_live/
+          git add data/w1_live/ docs/data/w1_live.json
           if ! git diff --staged --quiet; then
             git commit -m "chore: W1 hourly paper update $(date -u +'%Y-%m-%d %H:%M')"
             git pull --rebase -X theirs origin main
