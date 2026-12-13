@@ -1,7 +1,7 @@
 {
   "version": "V3.7-MiniAladdin-D4-MOT",
   "engine_sha256": "26db067caf82",
-  "timestamp_jst": "2026-12-13 22:08:35 JST",
+  "timestamp_jst": "2026-12-13 23:53:11 JST",
   "halted": 0,
   "real_asset_mode": "COMMOD6",
   "fx_hedge_enabled": 0,
@@ -171,7 +171,7 @@
     {
       "ticker": "XLP",
       "weight": 0.0888,
-      "target_jpy": 177549
+      "target_jpy": 177550
     },
     {
       "ticker": "SPY",
@@ -278,7 +278,7 @@
     {
       "ticker": "XLP",
       "weight": 0.0888,
-      "target_jpy": 177549
+      "target_jpy": 177550
     },
     {
       "ticker": "SPY",
@@ -612,7 +612,7 @@
     "var99_1d_fhs_jpy": -127636,
     "cvar99_1d_fhs_jpy": -146408,
     "effective_bets_rc_entropy": 25.27,
-    "net_usd_exposure_jpy": 5055554,
+    "net_usd_exposure_jpy": 5055555,
     "crisis_replay": {
       "shock_2020_covid_est_jpy": -1422057,
       "shock_2022_rate_inflation_est_jpy": -1115562,
