@@ -1,12 +1,12 @@
 {
-  "generated_at_jst": "2026-12-13 08:28 JST",
+  "generated_at_jst": "2026-12-13 22:07 JST",
   "market_date": "2026-12-11",
   "model_saved_at": "2026-12-09 00:56 JST",
   "model_meta": {
     "saved_at": "2026-12-09 00:56 JST",
     "train_start": "2021-12-08",
     "train_end": "2026-12-08",
-    "age_days": 4,
+    "age_days": 5,
     "retrain_recommended": false,
     "crypto_source": "Binance 4H",
     "policy_rate_source": "BIS公式API自動取得",
@@ -89,18 +89,18 @@
       "unit": "株"
     },
     "BTC": {
-      "usd": 47781.7,
-      "jpy_unit": 7719611.0,
+      "usd": 47682.1,
+      "jpy_unit": 7703522.0,
       "unit": "BTC"
     },
     "ETH": {
-      "usd": 1464.0,
-      "jpy_unit": 236524.0,
+      "usd": 1474.76,
+      "jpy_unit": 238262.0,
       "unit": "ETH"
     },
     "SOL": {
-      "usd": 57.65,
-      "jpy_unit": 9314.0,
+      "usd": 57.48,
+      "jpy_unit": 9286.0,
       "unit": "SOL"
     },
     "EFA": {
@@ -563,11 +563,6 @@
       "currency": "JPY",
       "name": "SBG"
     },
-    "QQQ": {
-      "usd": 640.57,
-      "jpy_unit": 103490.5,
-      "unit": "株"
-    },
     "CPER": {
       "usd": 32.49,
       "jpy_unit": 5249.1,
@@ -578,14 +573,29 @@
       "jpy_unit": 4210.3,
       "unit": "株"
     },
+    "FXE": {
+      "usd": 99.48,
+      "jpy_unit": 16072.0,
+      "unit": "株"
+    },
+    "FXY": {
+      "usd": 56.77,
+      "jpy_unit": 9171.8,
+      "unit": "株"
+    },
     "GDX": {
       "usd": 78.86,
       "jpy_unit": 12740.6,
       "unit": "株"
     },
-    "MTUM": {
-      "usd": 63.92,
-      "jpy_unit": 10326.9,
+    "TIP": {
+      "usd": 104.9,
+      "jpy_unit": 16947.6,
+      "unit": "株"
+    },
+    "UUP": {
+      "usd": 30.17,
+      "jpy_unit": 4874.3,
       "unit": "株"
     },
     "QUAL": {
@@ -593,14 +603,9 @@
       "jpy_unit": 8491.6,
       "unit": "株"
     },
-    "USMV": {
-      "usd": 100.19,
-      "jpy_unit": 16186.7,
-      "unit": "株"
-    },
-    "TMF": {
-      "usd": 29.97,
-      "jpy_unit": 4842.0,
+    "MTUM": {
+      "usd": 63.92,
+      "jpy_unit": 10326.9,
       "unit": "株"
     },
     "UGL": {
@@ -608,9 +613,29 @@
       "jpy_unit": 5753.2,
       "unit": "株"
     },
+    "USMV": {
+      "usd": 100.19,
+      "jpy_unit": 16186.7,
+      "unit": "株"
+    },
     "SOXL": {
       "usd": 33.73,
       "jpy_unit": 5449.4,
+      "unit": "株"
+    },
+    "QQQ": {
+      "usd": 640.57,
+      "jpy_unit": 103490.5,
+      "unit": "株"
+    },
+    "TMF": {
+      "usd": 29.97,
+      "jpy_unit": 4842.0,
+      "unit": "株"
+    },
+    "DIG": {
+      "usd": 57.42,
+      "jpy_unit": 9276.8,
       "unit": "株"
     }
   },
@@ -618,11 +643,12 @@
     "stockml_v3_all": {
       "name": "✨[新V3.4] E3ハイブリッド統合マスター (US R04×CTA 35%+JP5 30%+HRP13 20%+COMMOD6 15%)",
       "alloc": {
+        "UUP": 0.1019,
         "SPY": 0.0946,
-        "QQQ": 0.0546,
-        "IEF": 0.1159,
-        "TLT": 0.1212,
-        "SHY": 0.0082,
+        "IEF": 0.0515,
+        "TIP": 0.0299,
+        "TLT": 0.0422,
+        "DBC": 0.0192,
         "9432.T": 0.0268,
         "4568.T": 0.0197,
         "4502.T": 0.0191,
@@ -650,8 +676,8 @@
         "DVY": 0.0071,
         "GLD": 0.0109,
         "EWH": 0.0047,
+        "SHY": 0.0043,
         "BRK-B": 0.004,
-        "DBC": 0.0036,
         "XLF": 0.0035,
         "VNQ": 0.0027,
         "EFA": 0.0021,
@@ -667,11 +693,12 @@
     "stockml_v3_us_r04_cta": {
       "name": "✨[新V3.4] 米国株 R-04×CTA自動循環 (Stage1勝者)",
       "alloc": {
+        "UUP": 0.2911,
         "SPY": 0.2341,
-        "QQQ": 0.1561,
-        "IEF": 0.3049,
-        "TLT": 0.2937,
-        "SHY": 0.0112
+        "IEF": 0.1209,
+        "TIP": 0.0854,
+        "TLT": 0.0679,
+        "DBC": 0.0445
       },
       "mode": "V3_NEW",
       "generation": "NEW"
@@ -691,8 +718,7 @@
     "stockml_v3_us_r04": {
       "name": "✨[新V3.4] 米国株 R-04(L=3) 現金退避基準",
       "alloc": {
-        "SPY": 0.2341,
-        "QQQ": 0.1561
+        "SPY": 0.2341
       },
       "mode": "V3_NEW",
       "generation": "NEW"
@@ -760,7 +786,7 @@
       "generation": "NEW"
     },
     "sat_v31_ladder": {
-      "name": "🚀[サテライト] LADDER_10M (1.6xラチェット・100万〜)",
+      "name": "🚀[サテライトV3.3] LADDER_10M (1.6xラチェット・Hawkes+M10)",
       "alloc": {
         "TMF": 0.25,
         "USMV": 0.0938,
@@ -775,7 +801,7 @@
       "generation": "NEW"
     },
     "sat_v31_taxopt": {
-      "name": "🚀[サテライト] TAX_OPT (分離課税20.315%のみ・1.3x)",
+      "name": "🚀[サテライトV3.3] TAX_OPT (分離課税20.315%のみ・1.3x)",
       "alloc": {
         "TMF": 0.3,
         "USMV": 0.13,
@@ -785,6 +811,14 @@
         "DBA": 0.1218,
         "USO": 0.0076,
         "GDX": 0.0082
+      },
+      "mode": "V3_NEW",
+      "generation": "NEW"
+    },
+    "fx_v35a_full": {
+      "name": "✨[新FX V3.5-A] Crossandra V3.5-A (21特徴+Q10+Carry+月末+COT)",
+      "alloc": {
+        "USD/JPY": 0.3543
       },
       "mode": "V3_NEW",
       "generation": "NEW"
@@ -1100,6 +1134,36 @@
       "v3_full_jpy": 0.457,
       "v21_eur": -0.474
     },
+    "fx_v35a": {
+      "version": "V3.5-A",
+      "timestamp_jst": "2026-12-13 22:09 JST",
+      "data_date": "2026-12-13",
+      "mode": "V3_FULL",
+      "usdjpy_px": 161.55999755859375,
+      "credit_z": -1.5229555368423462,
+      "v21_pos": 0.5061752064816143,
+      "tail_brake": 0.4361200637194088,
+      "month_end_sig": 0.0,
+      "cot_z": NaN,
+      "cot_sig": 0.0,
+      "usdjpy_net_pos": 0.35432264453712997,
+      "usdjpy_notional_jpy": 1062967.93361139,
+      "g10_weight": 0.3,
+      "g10_longs": [
+        "GBP",
+        "NOK",
+        "AUD"
+      ],
+      "g10_shorts": [
+        "EUR",
+        "JPY",
+        "CHF"
+      ],
+      "g10_credit_scale": 0.7908177852630616,
+      "e_process_val": 1.0,
+      "e_process_status": "OK(履歴蓄積中)",
+      "quarter_end_alert": false
+    },
     "governance": {
       "freeze_start": "2026-12-06",
       "freeze_end": "2027-06-06",
@@ -1111,20 +1175,84 @@
     }
   },
   "stockml_v3": {
-    "version": "V3.4-Hybrid-MiniAladdin",
-    "engine_sha256": "52c58c16a89e",
-    "timestamp_jst": "2026-12-13 08:29:11 JST",
+    "version": "V3.7-MiniAladdin-D4-MOT",
+    "engine_sha256": "26db067caf82",
+    "timestamp_jst": "2026-12-13 22:08:35 JST",
+    "halted": false,
+    "real_asset_mode": "COMMOD6",
+    "fx_hedge_enabled": false,
+    "r04_recycle_to_cta": false,
+    "smart_lev_us": false,
+    "smart_lev_active": false,
+    "overnight_flow_20d_pct": 1.16,
+    "overnight_flow_gate": 1.0,
+    "jp_corr_z": 0.08,
+    "jp_corr_brake_active": false,
+    "nisa_v35_n4_weights": {
+      "SHY": 0.2042,
+      "UUP": 0.2027,
+      "SPY": 0.1321,
+      "IEF": 0.1235,
+      "TIP": 0.106,
+      "QQQ": 0.0879,
+      "TLT": 0.0725,
+      "DBC": 0.0581,
+      "GLD": 0.0082
+    },
+    "target30_pareto_recipe": {
+      "core_v35_smartlev_ratio": 0.5,
+      "satellite_v32_hawkes_ratio": 0.5,
+      "separate_fx_crossandra_mult": 0.5,
+      "note": "Phase XXII A2c本命(追証ゼロ): SmartLev-V3.5コア50%(日本株5本柱+X1) + V3.2サテ50% + 口座分離FX 0.5x -> 年利30%水準"
+    },
     "us_data_date": "2026-12-11",
     "jp_data_date": "2026-12-11",
     "usdjpy": 161.56,
     "n225_close": 57564.6,
     "r04_state": {
-      "p_crisis_3d": 0.9799,
       "crisis_score_3d": 0.9799,
       "w_r04_us": 0.3902,
       "w_r04_jp_mild": 0.7185
     },
+    "fx_g10_carry_on": false,
+    "jp_lot100_coverage_pct": 12.1,
+    "jp_lot100_opt_coverage_pct": 85.1,
+    "jp_recommend_skabu": false,
+    "jp_event_excluded": {},
+    "stooq_crosscheck": {
+      "SPY": {
+        "status": "UNAVAILABLE"
+      },
+      "JPY=X": {
+        "status": "UNAVAILABLE"
+      },
+      "^N225": {
+        "status": "UNAVAILABLE"
+      }
+    },
     "us_orders": [
+      {
+        "ticker": "JPY_CASH",
+        "weight": 0.6098,
+        "target_jpy": 2134300
+      },
+      {
+        "ticker": "SPY",
+        "weight": 0.2341,
+        "target_jpy": 819420
+      },
+      {
+        "ticker": "QQQ",
+        "weight": 0.1561,
+        "target_jpy": 546280
+      }
+    ],
+    "us_r04_cta_orders": [
+      {
+        "ticker": "UUP",
+        "weight": 0.2911,
+        "target_jpy": 1018701
+      },
       {
         "ticker": "SPY",
         "weight": 0.2341,
@@ -1136,36 +1264,24 @@
         "target_jpy": 546280
       },
       {
-        "ticker": "JPY_CASH",
-        "weight": 0.6098,
-        "target_jpy": 2134300
-      }
-    ],
-    "us_r04_cta_orders": [
-      {
-        "ticker": "SPY",
-        "weight": 0.2341,
-        "target_jpy": 819350
-      },
-      {
-        "ticker": "QQQ",
-        "weight": 0.1561,
-        "target_jpy": 546350
-      },
-      {
         "ticker": "IEF",
-        "weight": 0.3049,
-        "target_jpy": 1067150
+        "weight": 0.1209,
+        "target_jpy": 423232
+      },
+      {
+        "ticker": "TIP",
+        "weight": 0.0854,
+        "target_jpy": 298802
       },
       {
         "ticker": "TLT",
-        "weight": 0.2937,
-        "target_jpy": 1027950
+        "weight": 0.0679,
+        "target_jpy": 237761
       },
       {
-        "ticker": "SHY",
-        "weight": 0.0112,
-        "target_jpy": 39200
+        "ticker": "DBC",
+        "weight": 0.0445,
+        "target_jpy": 155804
       }
     ],
     "cta_orders": [
@@ -1217,113 +1333,6 @@
         "target_jpy": 750000
       }
     ],
-    "hrp14_orders": [
-      {
-        "ticker": "JPY_CASH",
-        "weight": 0.2755,
-        "target_jpy": 551041
-      },
-      {
-        "ticker": "TLT",
-        "weight": 0.0922,
-        "target_jpy": 184480
-      },
-      {
-        "ticker": "XLP",
-        "weight": 0.0888,
-        "target_jpy": 177550
-      },
-      {
-        "ticker": "SPY",
-        "weight": 0.0637,
-        "target_jpy": 127434
-      },
-      {
-        "ticker": "XLV",
-        "weight": 0.0582,
-        "target_jpy": 116303
-      },
-      {
-        "ticker": "XLE",
-        "weight": 0.0477,
-        "target_jpy": 95457
-      },
-      {
-        "ticker": "IEF",
-        "weight": 0.046,
-        "target_jpy": 91949
-      },
-      {
-        "ticker": "XLI",
-        "weight": 0.046,
-        "target_jpy": 91915
-      },
-      {
-        "ticker": "XLU",
-        "weight": 0.0386,
-        "target_jpy": 77113
-      },
-      {
-        "ticker": "IWM",
-        "weight": 0.0363,
-        "target_jpy": 72561
-      },
-      {
-        "ticker": "DVY",
-        "weight": 0.0356,
-        "target_jpy": 71101
-      },
-      {
-        "ticker": "GLD",
-        "weight": 0.0344,
-        "target_jpy": 68756
-      },
-      {
-        "ticker": "EWH",
-        "weight": 0.0237,
-        "target_jpy": 47393
-      },
-      {
-        "ticker": "SHY",
-        "weight": 0.0213,
-        "target_jpy": 42527
-      },
-      {
-        "ticker": "BRK-B",
-        "weight": 0.0198,
-        "target_jpy": 39654
-      },
-      {
-        "ticker": "DBC",
-        "weight": 0.0181,
-        "target_jpy": 36191
-      },
-      {
-        "ticker": "XLF",
-        "weight": 0.0175,
-        "target_jpy": 34911
-      },
-      {
-        "ticker": "VNQ",
-        "weight": 0.0137,
-        "target_jpy": 27443
-      },
-      {
-        "ticker": "EFA",
-        "weight": 0.0107,
-        "target_jpy": 21417
-      },
-      {
-        "ticker": "USO",
-        "weight": 0.0072,
-        "target_jpy": 14486
-      },
-      {
-        "ticker": "XLK",
-        "weight": 0.0052,
-        "target_jpy": 10316
-      }
-    ],
     "hrp13_orders": [
       {
         "ticker": "JPY_CASH",
@@ -1338,7 +1347,7 @@
       {
         "ticker": "XLP",
         "weight": 0.0888,
-        "target_jpy": 177550
+        "target_jpy": 177549
       },
       {
         "ticker": "SPY",
@@ -1431,178 +1440,303 @@
         "target_jpy": 10316
       }
     ],
-    "hrp14_usd_hedge_frac": 0.0,
-    "hrp13_port_lev": 0.724,
-    "exec_signals": {
-      "qqq_ret1d_pct": 1.26,
-      "spy_mom60_pct": -7.29,
-      "us_hot_night": false,
-      "us_downtrend_60d": true
-    },
+    "hrp14_orders": [
+      {
+        "ticker": "JPY_CASH",
+        "weight": 0.2755,
+        "target_jpy": 551041
+      },
+      {
+        "ticker": "TLT",
+        "weight": 0.0922,
+        "target_jpy": 184480
+      },
+      {
+        "ticker": "XLP",
+        "weight": 0.0888,
+        "target_jpy": 177549
+      },
+      {
+        "ticker": "SPY",
+        "weight": 0.0637,
+        "target_jpy": 127434
+      },
+      {
+        "ticker": "XLV",
+        "weight": 0.0582,
+        "target_jpy": 116303
+      },
+      {
+        "ticker": "XLE",
+        "weight": 0.0477,
+        "target_jpy": 95457
+      },
+      {
+        "ticker": "IEF",
+        "weight": 0.046,
+        "target_jpy": 91949
+      },
+      {
+        "ticker": "XLI",
+        "weight": 0.046,
+        "target_jpy": 91915
+      },
+      {
+        "ticker": "XLU",
+        "weight": 0.0386,
+        "target_jpy": 77113
+      },
+      {
+        "ticker": "IWM",
+        "weight": 0.0363,
+        "target_jpy": 72561
+      },
+      {
+        "ticker": "DVY",
+        "weight": 0.0356,
+        "target_jpy": 71101
+      },
+      {
+        "ticker": "GLD",
+        "weight": 0.0344,
+        "target_jpy": 68756
+      },
+      {
+        "ticker": "EWH",
+        "weight": 0.0237,
+        "target_jpy": 47393
+      },
+      {
+        "ticker": "SHY",
+        "weight": 0.0213,
+        "target_jpy": 42527
+      },
+      {
+        "ticker": "BRK-B",
+        "weight": 0.0198,
+        "target_jpy": 39654
+      },
+      {
+        "ticker": "DBC",
+        "weight": 0.0181,
+        "target_jpy": 36191
+      },
+      {
+        "ticker": "XLF",
+        "weight": 0.0175,
+        "target_jpy": 34911
+      },
+      {
+        "ticker": "VNQ",
+        "weight": 0.0137,
+        "target_jpy": 27443
+      },
+      {
+        "ticker": "EFA",
+        "weight": 0.0107,
+        "target_jpy": 21417
+      },
+      {
+        "ticker": "USO",
+        "weight": 0.0072,
+        "target_jpy": 14486
+      },
+      {
+        "ticker": "XLK",
+        "weight": 0.0052,
+        "target_jpy": 10316
+      }
+    ],
     "jp_orders": [
       {
         "ticker": "9432.T",
         "last_price": 175.7,
         "weight": 0.0895,
         "target_jpy": 268503,
-        "shares_100": 1500,
+        "shares_100_naive": 1500,
         "shares_100_opt": 100,
-        "shares_1_skabu": 1528
+        "shares_1_skabu": 1528,
+        "unfillable_100lot_naive": false
       },
       {
         "ticker": "4568.T",
         "last_price": 2920.0,
         "weight": 0.0658,
         "target_jpy": 197411,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 100,
-        "shares_1_skabu": 67
+        "shares_1_skabu": 67,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "4502.T",
         "last_price": 7102.0,
         "weight": 0.0638,
         "target_jpy": 191353,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 100,
-        "shares_1_skabu": 26
+        "shares_1_skabu": 26,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "8058.T",
         "last_price": 5149.0,
         "weight": 0.0577,
         "target_jpy": 173144,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 0,
-        "shares_1_skabu": 33
+        "shares_1_skabu": 33,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "3382.T",
         "last_price": 2202.0,
         "weight": 0.0557,
         "target_jpy": 167102,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 0,
-        "shares_1_skabu": 75
+        "shares_1_skabu": 75,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "6758.T",
         "last_price": 4091.0,
         "weight": 0.049,
         "target_jpy": 147048,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 100,
-        "shares_1_skabu": 35
+        "shares_1_skabu": 35,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "6367.T",
         "last_price": 23295.0,
         "weight": 0.0469,
         "target_jpy": 140827,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 0,
-        "shares_1_skabu": 6
+        "shares_1_skabu": 6,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "8001.T",
         "last_price": 2244.5,
         "weight": 0.0466,
         "target_jpy": 139692,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 100,
-        "shares_1_skabu": 62
+        "shares_1_skabu": 62,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "7203.T",
         "last_price": 3365.0,
         "weight": 0.0439,
         "target_jpy": 131576,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 0,
-        "shares_1_skabu": 39
+        "shares_1_skabu": 39,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "9983.T",
         "last_price": 75270.0,
         "weight": 0.0367,
         "target_jpy": 110140,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 0,
-        "shares_1_skabu": 1
+        "shares_1_skabu": 1,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "3692.T",
         "last_price": 6740.0,
         "weight": 0.0338,
         "target_jpy": 101250,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 0,
-        "shares_1_skabu": 15
+        "shares_1_skabu": 15,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "4493.T",
         "last_price": 1960.0,
         "weight": 0.0338,
         "target_jpy": 101250,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 100,
-        "shares_1_skabu": 51
+        "shares_1_skabu": 51,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "7974.T",
         "last_price": 8763.0,
         "weight": 0.0276,
         "target_jpy": 82725,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 0,
-        "shares_1_skabu": 9
+        "shares_1_skabu": 9,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "6098.T",
         "last_price": 16080.0,
         "weight": 0.0247,
         "target_jpy": 74122,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 0,
-        "shares_1_skabu": 4
+        "shares_1_skabu": 4,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "6501.T",
         "last_price": 5306.0,
         "weight": 0.0156,
         "target_jpy": 46940,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 0,
-        "shares_1_skabu": 8
+        "shares_1_skabu": 8,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "2326.T",
         "last_price": 6250.0,
         "weight": 0.0112,
         "target_jpy": 33750,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 0,
-        "shares_1_skabu": 5
+        "shares_1_skabu": 5,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "4258.T",
         "last_price": 7710.0,
         "weight": 0.0112,
         "target_jpy": 33750,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 0,
-        "shares_1_skabu": 4
+        "shares_1_skabu": 4,
+        "unfillable_100lot_naive": true
       },
       {
         "ticker": "4704.T",
         "last_price": 7755.0,
         "weight": 0.0112,
         "target_jpy": 33750,
-        "shares_100": 0,
+        "shares_100_naive": 0,
         "shares_100_opt": 0,
-        "shares_1_skabu": 4
+        "shares_1_skabu": 4,
+        "unfillable_100lot_naive": true
       }
     ],
+    "fx_hedge_order": null,
+    "hrp14_usd_hedge_frac": 0.0,
+    "exec_signals": {
+      "qqq_ret1d_pct": 1.26,
+      "spy_mom60_pct": -7.29,
+      "us_hot_night": false,
+      "us_downtrend_60d": true
+    },
     "jp_net_weights": {
       "9432.T": 0.0895,
       "4568.T": 0.0658,
@@ -1623,24 +1757,22 @@
       "4258.T": 0.0112,
       "4704.T": 0.0112
     },
-    "jp_invested_w": 0.805,
-    "jp_cash_w": 0.195,
-    "jp_lot100_coverage_pct": 12.1,
-    "jp_lot100_opt_coverage_pct": 85.1,
+    "d4_fx_hedge_state": {
+      "active": false,
+      "source": "UUP/FXY",
+      "irx_pct": 4.24,
+      "ratio_below_ma200": false,
+      "streak_days": 0
+    },
+    "a4_mot_governor": {
+      "active": false,
+      "mult": 1.0,
+      "corr60": 0.316,
+      "port_vol20_pct": 27.4
+    },
     "jp_exdiv_excluded": {},
     "us_missing_tickers": [],
     "jp_missing_tickers": [],
-    "stooq_crosscheck": {
-      "SPY": {
-        "status": "UNAVAILABLE"
-      },
-      "JPY=X": {
-        "status": "UNAVAILABLE"
-      },
-      "^N225": {
-        "status": "UNAVAILABLE"
-      }
-    },
     "proprietary_indicators": {
       "GCI_crisis_0_100": 55.7,
       "GCI_regime": "CAUTION",
@@ -1648,26 +1780,24 @@
       "J_Flow_Heat_0_100": 25.0
     },
     "aladdin_risk": {
-      "master_capital_jpy": 3000000,
-      "gross_invested_ratio": 0.7864,
-      "us_eq_group_ratio": 0.1493,
-      "ann_vol_ewma_pct": 8.13,
-      "var99_1d_fhs_pct": -1.31,
-      "var99_1d_fhs_jpy": -39296,
-      "cvar99_1d_fhs_pct": -1.49,
-      "cvar99_1d_fhs_jpy": -44580,
-      "effective_bets_rc_entropy": 23.99,
-      "net_usd_exposure_jpy": 1707075,
+      "total_capital_jpy": 11500000,
+      "gross_invested_ratio": 0.6287,
+      "us_eq_group_ratio": 0.1298,
+      "ann_vol_ewma": 0.0699,
+      "var99_1d_fhs_pct": -0.0111,
+      "var99_1d_fhs_jpy": -127636,
+      "cvar99_1d_fhs_jpy": -146408,
+      "effective_bets_rc_entropy": 25.27,
+      "net_usd_exposure_jpy": 5055554,
       "crisis_replay": {
-        "shock_2020_covid_est_jpy": -409572,
-        "shock_2022_rate_inflation_est_jpy": -352461,
-        "shock_2024Aug_actual_replay_jpy": -96956,
-        "shock_2024Aug_actual_pct": -3.23,
-        "shock_fx_10jpy_stronger_jpy": -105662
+        "shock_2020_covid_est_jpy": -1422057,
+        "shock_2022_rate_inflation_est_jpy": -1115562,
+        "shock_2024Aug_actual_replay_jpy": -305956,
+        "shock_fx_10jpy_stronger_jpy": -312921
       },
       "max_single_ticker": {
-        "ticker": "TLT",
-        "weight_pct": 12.1
+        "ticker": "SPY",
+        "weight": 0.0823
       },
       "pre_trade_guard": {
         "halt_orders": false,
@@ -1968,35 +2098,35 @@
         "theme": "CyberSecurity",
         "rel5_pct": 0.35,
         "burst_pct": 0.0,
-        "news_per_day": 14.8,
+        "news_per_day": 15.4,
         "is_burst": false
       },
       {
         "theme": "DataCenter",
         "rel5_pct": -0.34,
         "burst_pct": 0.0,
-        "news_per_day": 15.3,
+        "news_per_day": -1.0,
         "is_burst": false
       },
       {
         "theme": "AI_DX",
         "rel5_pct": -1.91,
         "burst_pct": 0.0,
-        "news_per_day": 7.1,
+        "news_per_day": 7.5,
         "is_burst": false
       },
       {
         "theme": "Semicon",
         "rel5_pct": -2.82,
         "burst_pct": 0.0,
-        "news_per_day": 14.6,
+        "news_per_day": 15.2,
         "is_burst": false
       },
       {
         "theme": "Banks",
         "rel5_pct": -3.25,
         "burst_pct": 0.0,
-        "news_per_day": 9.9,
+        "news_per_day": 9.7,
         "is_burst": false
       }
     ],
@@ -2369,34 +2499,34 @@
       "risk_on": false
     },
     "BTC": {
-      "bar_jst": "12/13 01:00 JST",
+      "bar_jst": "12/13 17:00 JST",
       "don": "7d=OFF/14d=OFF",
       "ema_pct": 0.0,
       "sig_pct": 0,
       "buy_7d": 51100.0,
       "stop_3_5d": 45649.0,
-      "dist_buy": 6.95,
-      "dist_stop": -4.46
+      "dist_buy": 7.17,
+      "dist_stop": -4.26
     },
     "ETH": {
-      "bar_jst": "12/13 01:00 JST",
+      "bar_jst": "12/13 17:00 JST",
       "don": "7d=OFF/14d=OFF",
       "ema_pct": 0.0,
       "sig_pct": 0,
       "buy_7d": 1541.7,
       "stop_3_5d": 1411.8,
-      "dist_buy": 5.31,
-      "dist_stop": -3.57
+      "dist_buy": 4.54,
+      "dist_stop": -4.27
     },
     "SOL": {
-      "bar_jst": "12/13 01:00 JST",
+      "bar_jst": "12/13 17:00 JST",
       "don": "7d=OFF/14d=OFF",
       "ema_pct": 0.0,
       "sig_pct": 0,
       "buy_7d": 63.27,
       "stop_3_5d": 55.96,
-      "dist_buy": 9.75,
-      "dist_stop": -2.93
+      "dist_buy": 10.07,
+      "dist_stop": -2.64
     }
   },
   "shap": {
@@ -2762,30 +2892,30 @@
       },
       {
         "asset": "BTC",
-        "r1d": 1.74,
+        "r1d": 0.12,
         "r1w": 0.75,
-        "r1m": -20.65,
-        "r3m": -42.42,
-        "r1y": -29.0,
-        "dd1y": -44.84
+        "r1m": -22.18,
+        "r3m": -43.08,
+        "r1y": -30.93,
+        "dd1y": -44.95
       },
       {
         "asset": "ETH",
-        "r1d": 0.99,
-        "r1w": 1.46,
-        "r1m": -13.15,
-        "r3m": -41.59,
-        "r1y": -29.12,
-        "dd1y": -47.27
+        "r1d": 1.13,
+        "r1w": 3.19,
+        "r1m": -14.47,
+        "r3m": -41.87,
+        "r1y": -30.11,
+        "dd1y": -46.88
       },
       {
         "asset": "SOL",
-        "r1d": 0.56,
-        "r1w": -2.54,
-        "r1m": -18.01,
-        "r3m": -47.63,
-        "r1y": -35.05,
-        "dd1y": -52.8
+        "r1d": 0.65,
+        "r1w": -3.72,
+        "r1m": -18.73,
+        "r3m": -48.38,
+        "r1y": -35.24,
+        "dd1y": -52.94
       }
     ],
     "strategy_perf_1y": {
@@ -3522,7 +3652,6 @@
       0.653
     ],
     "btc_dates": [
-      "2026-09-14",
       "2026-09-15",
       "2026-09-16",
       "2026-09-17",
@@ -3611,10 +3740,10 @@
       "2026-12-09",
       "2026-12-10",
       "2026-12-11",
-      "2026-12-12"
+      "2026-12-12",
+      "2026-12-13"
     ],
     "btc_close": [
-      78189.2,
       75644.5,
       76206.0,
       76417.0,
@@ -3703,10 +3832,10 @@
       50433.1,
       46920.2,
       46962.9,
-      47781.7
+      47625.4,
+      47682.1
     ],
     "btc_hh42": [
-      79890.0,
       79890.0,
       79890.0,
       79890.0,
@@ -3795,10 +3924,10 @@
       59854.6,
       54574.0,
       51100.2,
+      51100.2,
       51100.2
     ],
     "btc_ll21": [
-      76046.6,
       74968.0,
       74968.0,
       74968.0,
@@ -3886,6 +4015,7 @@
       40832.9,
       43660.8,
       46066.7,
+      45649.2,
       45649.2,
       45649.2
     ],
@@ -4343,12 +4473,12 @@
     },
     {
       "Date": "2026-12-11",
-      "Run_JST": "2026-12-13 08:28",
+      "Run_JST": "2026-12-13 22:07",
       "USDJPY": 161.56,
       "VIX": 23.25,
       "USDJPY_Z": 0.25,
       "QQQ_Above_MA200": 0,
-      "BTC_USD": 47781.7,
+      "BTC_USD": 47682.1,
       "W_USDJPY": 1.3297,
       "W_GLD": 0.1323,
       "W_SPY": 0.1251,
@@ -5315,7 +5445,7 @@
       "ret_strict_2x_pct": -0.75,
       "dd_pct": -0.68,
       "bench_ret_pct": 0.25,
-      "alpha_vs_spy_pct": -0.93,
+      "alpha_vs_spy_pct": -0.92,
       "realized_pnl_jpy": 0.0,
       "unrealized_pnl_jpy": -12185.0,
       "total_cost_jpy": 1058.0,
@@ -6840,7 +6970,7 @@
       "ret_strict_2x_pct": -0.35,
       "dd_pct": -0.18,
       "bench_ret_pct": 0.25,
-      "alpha_vs_spy_pct": -0.42,
+      "alpha_vs_spy_pct": -0.41,
       "realized_pnl_jpy": -1691.0,
       "unrealized_pnl_jpy": 1114.0,
       "total_cost_jpy": 1796.0,
@@ -7133,7 +7263,7 @@
       "ret_strict_2x_pct": 0.06,
       "dd_pct": 0.0,
       "bench_ret_pct": 0.25,
-      "alpha_vs_spy_pct": -0.09,
+      "alpha_vs_spy_pct": -0.08,
       "realized_pnl_jpy": 0.0,
       "unrealized_pnl_jpy": 2583.0,
       "total_cost_jpy": 1501.0,
@@ -7328,6 +7458,77 @@
       "common_dd_pct": 0.0,
       "common_bench_ret_pct": 0.25,
       "common_alpha_vs_spy_pct": -0.12
+    },
+    "fx_v35a_full": {
+      "label": "★新FX Crossandra V3.5-A",
+      "generation": "NEW",
+      "tier": "PROD_NEW",
+      "tier_label": "新FX本番",
+      "cadence_label": "21特徴(Flight-to-Fundamentals+Q10)70%+G10Carry30%+月末25%+COT20% 日次",
+      "started_at": "2026-12-11",
+      "last_date": "2026-12-11",
+      "initial_capital": 3000000.0,
+      "equity_ideal_jpy": 3000000.0,
+      "equity_jpy": 2999745.0,
+      "equity_strict_2x_jpy": 2999490.0,
+      "equity_after_tax_jpy": 2999745.0,
+      "est_tax_jpy": 0.0,
+      "cash_jpy": 3000000.0,
+      "total_pnl_jpy": -255.0,
+      "ret_ideal_pct": -0.0,
+      "ret_pct": -0.01,
+      "ret_strict_2x_pct": -0.02,
+      "dd_pct": -0.01,
+      "bench_ret_pct": 0.0,
+      "alpha_vs_spy_pct": -0.01,
+      "realized_pnl_jpy": 0.0,
+      "unrealized_pnl_jpy": -255.0,
+      "total_cost_jpy": 255.0,
+      "total_swap_jpy": 0.0,
+      "trades_today": 1,
+      "last_exec_summary": "約定 1件 (初回ポートフォリオ構築)",
+      "governance_status": "NORMAL",
+      "pit_snapshots_count": 5,
+      "positions": [
+        {
+          "asset": "USD/JPY",
+          "qty": 0.65,
+          "unit": "万通貨",
+          "avg_cost": 161.599,
+          "cur_price": 161.56,
+          "value_jpy": 1050140.0,
+          "pnl_jpy": -255.0
+        }
+      ],
+      "equity_curve": [
+        {
+          "date": "2026-12-11",
+          "equity": 2999745.0,
+          "equity_2x": 2999490.0,
+          "bench": 3000000.0,
+          "spy_jpy": 113946.6,
+          "dd_pct": -0.01
+        }
+      ],
+      "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-13 22:09 JST",
+          "date": "2026-12-11",
+          "bot_key": "fx_v35a_full",
+          "tier": "PROD_NEW",
+          "asset": "USD/JPY",
+          "side": "BUY",
+          "qty": 0.65,
+          "unit": "万通貨",
+          "target_price": 161.56,
+          "exec_price": 161.5992,
+          "slip_bps": 2.43,
+          "notional_jpy": 1050140.0,
+          "cost_jpy": 255.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        }
+      ]
     },
     "v3_grand_master": {
       "label": "V3.0 グランドマスター",
@@ -8393,7 +8594,7 @@
       "ret_strict_2x_pct": 0.48,
       "dd_pct": -0.26,
       "bench_ret_pct": -2.75,
-      "alpha_vs_spy_pct": 3.3,
+      "alpha_vs_spy_pct": 3.31,
       "realized_pnl_jpy": 0.0,
       "unrealized_pnl_jpy": 10324.0,
       "total_cost_jpy": 2194.0,
@@ -8695,7 +8896,7 @@
       "ret_strict_2x_pct": 0.52,
       "dd_pct": 0.0,
       "bench_ret_pct": -2.75,
-      "alpha_vs_spy_pct": 3.42,
+      "alpha_vs_spy_pct": 3.43,
       "realized_pnl_jpy": 0.0,
       "unrealized_pnl_jpy": 64.0,
       "total_cost_jpy": 150.0,
@@ -8804,7 +9005,7 @@
       "ret_strict_2x_pct": 0.52,
       "dd_pct": 0.0,
       "bench_ret_pct": -2.75,
-      "alpha_vs_spy_pct": 3.42,
+      "alpha_vs_spy_pct": 3.43,
       "realized_pnl_jpy": 0.0,
       "unrealized_pnl_jpy": 64.0,
       "total_cost_jpy": 150.0,
@@ -10155,21 +10356,21 @@
         "generation": "NEW",
         "tier_label": "新CTA比較",
         "n_days": 4,
-        "n_ret": 3,
+        "n_ret": 4,
         "stat_ready": false,
         "ret_pct": 1.63,
         "ret_ideal_pct": 1.8,
         "ret_2x_pct": 1.46,
         "cost_drag_1x_pct": 0.17,
         "cost_drag_2x_pct": 0.34,
-        "vol_ann_pct": 2.4,
+        "vol_ann_pct": 5.1,
         "sharpe": null,
-        "t_stat": 4.82,
-        "p_value": 0.0,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 100.0,
-        "profit_factor": 9.99,
+        "win_rate_pct": 75.0,
+        "profit_factor": 1.0,
         "max_dd_pct": -0.27
       },
       {
@@ -10178,21 +10379,21 @@
         "generation": "LEGACY",
         "tier_label": "暗号比較",
         "n_days": 5,
-        "n_ret": 4,
+        "n_ret": 5,
         "stat_ready": false,
         "ret_pct": 0.67,
         "ret_ideal_pct": 0.82,
         "ret_2x_pct": 0.52,
         "cost_drag_1x_pct": 0.15,
         "cost_drag_2x_pct": 0.3,
-        "vol_ann_pct": 1.6,
+        "vol_ann_pct": 2.3,
         "sharpe": null,
-        "t_stat": 2.25,
-        "p_value": 0.012,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 75.0,
-        "profit_factor": 152.37,
+        "win_rate_pct": 60.0,
+        "profit_factor": 1.0,
         "max_dd_pct": -0.25
       },
       {
@@ -10201,21 +10402,21 @@
         "generation": "LEGACY",
         "tier_label": "3倍比較",
         "n_days": 5,
-        "n_ret": 4,
+        "n_ret": 5,
         "stat_ready": false,
         "ret_pct": 0.67,
         "ret_ideal_pct": 0.82,
         "ret_2x_pct": 0.52,
         "cost_drag_1x_pct": 0.15,
         "cost_drag_2x_pct": 0.3,
-        "vol_ann_pct": 1.6,
+        "vol_ann_pct": 2.3,
         "sharpe": null,
-        "t_stat": 2.25,
-        "p_value": 0.012,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 75.0,
-        "profit_factor": 152.37,
+        "win_rate_pct": 60.0,
+        "profit_factor": 1.0,
         "max_dd_pct": -0.25
       },
       {
@@ -10224,21 +10425,21 @@
         "generation": "NEW",
         "tier_label": "新US最適",
         "n_days": 4,
-        "n_ret": 3,
+        "n_ret": 4,
         "stat_ready": false,
         "ret_pct": 0.56,
         "ret_ideal_pct": 0.7,
         "ret_2x_pct": 0.42,
         "cost_drag_1x_pct": 0.14,
         "cost_drag_2x_pct": 0.28,
-        "vol_ann_pct": 5.4,
+        "vol_ann_pct": 4.8,
         "sharpe": null,
-        "t_stat": 0.46,
-        "p_value": 0.323,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 66.7,
-        "profit_factor": 1.92,
+        "win_rate_pct": 50.0,
+        "profit_factor": 1.0,
         "max_dd_pct": -0.43
       },
       {
@@ -10247,21 +10448,21 @@
         "generation": "LEGACY",
         "tier_label": "旧王者",
         "n_days": 5,
-        "n_ret": 4,
+        "n_ret": 5,
         "stat_ready": false,
         "ret_pct": 0.55,
         "ret_ideal_pct": 0.63,
         "ret_2x_pct": 0.48,
         "cost_drag_1x_pct": 0.08,
         "cost_drag_2x_pct": 0.15,
-        "vol_ann_pct": 8.4,
+        "vol_ann_pct": 7.3,
         "sharpe": null,
-        "t_stat": -0.02,
-        "p_value": 0.507,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 75.0,
-        "profit_factor": 0.98,
+        "win_rate_pct": 60.0,
+        "profit_factor": 1.0,
         "max_dd_pct": -0.9
       },
       {
@@ -10270,21 +10471,21 @@
         "generation": "LEGACY",
         "tier_label": "FX単体",
         "n_days": 5,
-        "n_ret": 4,
+        "n_ret": 5,
         "stat_ready": false,
         "ret_pct": 0.52,
         "ret_ideal_pct": 0.55,
         "ret_2x_pct": 0.49,
         "cost_drag_1x_pct": 0.03,
         "cost_drag_2x_pct": 0.06,
-        "vol_ann_pct": 1.6,
+        "vol_ann_pct": 1.5,
         "sharpe": null,
-        "t_stat": 1.66,
-        "p_value": 0.048,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 75.0,
-        "profit_factor": 9.59,
+        "win_rate_pct": 60.0,
+        "profit_factor": 1.0,
         "max_dd_pct": -0.24
       },
       {
@@ -10293,21 +10494,21 @@
         "generation": "LEGACY",
         "tier_label": "少額本番",
         "n_days": 7,
-        "n_ret": 6,
+        "n_ret": 7,
         "stat_ready": false,
         "ret_pct": 0.46,
         "ret_ideal_pct": 0.62,
         "ret_2x_pct": 0.29,
         "cost_drag_1x_pct": 0.16,
         "cost_drag_2x_pct": 0.33,
-        "vol_ann_pct": 2.3,
+        "vol_ann_pct": 2.5,
         "sharpe": null,
-        "t_stat": 0.61,
-        "p_value": 0.271,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 50.0,
-        "profit_factor": 1.95,
+        "win_rate_pct": 42.9,
+        "profit_factor": 1.0,
         "max_dd_pct": -0.39
       },
       {
@@ -10316,14 +10517,14 @@
         "generation": "NEW",
         "tier_label": "節税サテライト",
         "n_days": 2,
-        "n_ret": 1,
+        "n_ret": 2,
         "stat_ready": false,
         "ret_pct": 0.16,
         "ret_ideal_pct": 0.26,
         "ret_2x_pct": 0.06,
         "cost_drag_1x_pct": 0.1,
         "cost_drag_2x_pct": 0.2,
-        "vol_ann_pct": 0.0,
+        "vol_ann_pct": 0.7,
         "sharpe": null,
         "t_stat": 0.0,
         "p_value": 0.5,
@@ -10339,22 +10540,45 @@
         "generation": "LEGACY",
         "tier_label": "シャドウML",
         "n_days": 4,
-        "n_ret": 3,
+        "n_ret": 4,
         "stat_ready": false,
         "ret_pct": 0.09,
         "ret_ideal_pct": 0.11,
         "ret_2x_pct": 0.07,
         "cost_drag_1x_pct": 0.02,
         "cost_drag_2x_pct": 0.04,
-        "vol_ann_pct": 1.1,
+        "vol_ann_pct": 0.9,
         "sharpe": null,
-        "t_stat": 0.86,
-        "p_value": 0.195,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 66.7,
-        "profit_factor": 5.31,
+        "win_rate_pct": 50.0,
+        "profit_factor": 1.0,
         "max_dd_pct": -0.08
+      },
+      {
+        "bot_key": "fx_v35a_full",
+        "label": "★新FX Crossandra V3.5-A",
+        "generation": "NEW",
+        "tier_label": "新FX本番",
+        "n_days": 1,
+        "n_ret": 1,
+        "stat_ready": false,
+        "ret_pct": -0.01,
+        "ret_ideal_pct": -0.0,
+        "ret_2x_pct": -0.02,
+        "cost_drag_1x_pct": 0.01,
+        "cost_drag_2x_pct": 0.02,
+        "vol_ann_pct": 0.0,
+        "sharpe": null,
+        "t_stat": 0.0,
+        "p_value": 0.5,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
+        "win_rate_pct": 0.0,
+        "profit_factor": 1.0,
+        "max_dd_pct": -0.01
       },
       {
         "bot_key": "sat_v31_ladder",
@@ -10362,14 +10586,14 @@
         "generation": "NEW",
         "tier_label": "攻めサテライト",
         "n_days": 2,
-        "n_ret": 1,
+        "n_ret": 2,
         "stat_ready": false,
         "ret_pct": -0.17,
         "ret_ideal_pct": 0.01,
         "ret_2x_pct": -0.35,
         "cost_drag_1x_pct": 0.18,
         "cost_drag_2x_pct": 0.36,
-        "vol_ann_pct": 0.0,
+        "vol_ann_pct": 1.1,
         "sharpe": null,
         "t_stat": 0.0,
         "p_value": 0.5,
@@ -10385,21 +10609,21 @@
         "generation": "LEGACY",
         "tier_label": "シャドウML",
         "n_days": 4,
-        "n_ret": 3,
+        "n_ret": 4,
         "stat_ready": false,
         "ret_pct": -0.35,
         "ret_ideal_pct": -0.31,
         "ret_2x_pct": -0.38,
         "cost_drag_1x_pct": 0.04,
         "cost_drag_2x_pct": 0.07,
-        "vol_ann_pct": 3.5,
+        "vol_ann_pct": 2.9,
         "sharpe": null,
-        "t_stat": -0.88,
-        "p_value": 0.81,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 33.3,
-        "profit_factor": 0.18,
+        "win_rate_pct": 25.0,
+        "profit_factor": 1.0,
         "max_dd_pct": -0.37
       },
       {
@@ -10408,21 +10632,21 @@
         "generation": "NEW",
         "tier_label": "新US比較",
         "n_days": 4,
-        "n_ret": 3,
+        "n_ret": 4,
         "stat_ready": false,
         "ret_pct": -0.46,
         "ret_ideal_pct": -0.43,
         "ret_2x_pct": -0.49,
         "cost_drag_1x_pct": 0.03,
         "cost_drag_2x_pct": 0.06,
-        "vol_ann_pct": 5.6,
+        "vol_ann_pct": 4.7,
         "sharpe": null,
-        "t_stat": -0.87,
-        "p_value": 0.807,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 66.7,
-        "profit_factor": 0.09,
+        "win_rate_pct": 50.0,
+        "profit_factor": 1.0,
         "max_dd_pct": -0.59
       },
       {
@@ -10431,21 +10655,21 @@
         "generation": "NEW",
         "tier_label": "新V3.4本番",
         "n_days": 4,
-        "n_ret": 3,
+        "n_ret": 4,
         "stat_ready": false,
         "ret_pct": -0.48,
         "ret_ideal_pct": -0.34,
         "ret_2x_pct": -0.62,
         "cost_drag_1x_pct": 0.14,
         "cost_drag_2x_pct": 0.28,
-        "vol_ann_pct": 9.5,
+        "vol_ann_pct": 7.8,
         "sharpe": null,
-        "t_stat": -0.48,
-        "p_value": 0.683,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 66.7,
-        "profit_factor": 0.42,
+        "win_rate_pct": 50.0,
+        "profit_factor": 1.0,
         "max_dd_pct": -0.89
       },
       {
@@ -10454,21 +10678,21 @@
         "generation": "NEW",
         "tier_label": "新HRP本番",
         "n_days": 4,
-        "n_ret": 3,
+        "n_ret": 4,
         "stat_ready": false,
         "ret_pct": -0.53,
         "ret_ideal_pct": -0.43,
         "ret_2x_pct": -0.62,
         "cost_drag_1x_pct": 0.1,
         "cost_drag_2x_pct": 0.19,
-        "vol_ann_pct": 4.1,
+        "vol_ann_pct": 3.4,
         "sharpe": null,
-        "t_stat": -0.65,
-        "p_value": 0.742,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 66.7,
-        "profit_factor": 0.26,
+        "win_rate_pct": 50.0,
+        "profit_factor": 1.0,
         "max_dd_pct": -0.42
       },
       {
@@ -10477,14 +10701,14 @@
         "generation": "NEW",
         "tier_label": "新実物勝者",
         "n_days": 2,
-        "n_ret": 1,
+        "n_ret": 2,
         "stat_ready": false,
         "ret_pct": -0.68,
         "ret_ideal_pct": -0.61,
         "ret_2x_pct": -0.75,
         "cost_drag_1x_pct": 0.07,
         "cost_drag_2x_pct": 0.14,
-        "vol_ann_pct": 0.0,
+        "vol_ann_pct": 2.7,
         "sharpe": null,
         "t_stat": 0.0,
         "p_value": 0.5,
@@ -10500,21 +10724,21 @@
         "generation": "LEGACY",
         "tier_label": "本番1軍",
         "n_days": 7,
-        "n_ret": 6,
+        "n_ret": 7,
         "stat_ready": false,
         "ret_pct": -0.88,
         "ret_ideal_pct": -0.8,
         "ret_2x_pct": -0.96,
         "cost_drag_1x_pct": 0.08,
         "cost_drag_2x_pct": 0.16,
-        "vol_ann_pct": 3.7,
+        "vol_ann_pct": 3.3,
         "sharpe": null,
-        "t_stat": -1.18,
-        "p_value": 0.88,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 33.3,
-        "profit_factor": 0.2,
+        "win_rate_pct": 28.6,
+        "profit_factor": 1.0,
         "max_dd_pct": -0.73
       },
       {
@@ -10523,21 +10747,21 @@
         "generation": "LEGACY",
         "tier_label": "本番1軍",
         "n_days": 7,
-        "n_ret": 6,
+        "n_ret": 7,
         "stat_ready": false,
         "ret_pct": -1.27,
         "ret_ideal_pct": -1.13,
         "ret_2x_pct": -1.41,
         "cost_drag_1x_pct": 0.14,
         "cost_drag_2x_pct": 0.28,
-        "vol_ann_pct": 10.6,
+        "vol_ann_pct": 9.7,
         "sharpe": null,
-        "t_stat": -0.98,
-        "p_value": 0.836,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 33.3,
-        "profit_factor": 0.32,
+        "win_rate_pct": 28.6,
+        "profit_factor": 1.0,
         "max_dd_pct": -1.72
       },
       {
@@ -10546,21 +10770,21 @@
         "generation": "NEW",
         "tier_label": "新JP本番",
         "n_days": 4,
-        "n_ret": 3,
+        "n_ret": 4,
         "stat_ready": false,
         "ret_pct": -2.07,
         "ret_ideal_pct": -1.95,
         "ret_2x_pct": -2.2,
         "cost_drag_1x_pct": 0.12,
         "cost_drag_2x_pct": 0.25,
-        "vol_ann_pct": 19.7,
+        "vol_ann_pct": 16.8,
         "sharpe": null,
-        "t_stat": -0.92,
-        "p_value": 0.822,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 33.3,
-        "profit_factor": 0.06,
+        "win_rate_pct": 25.0,
+        "profit_factor": 1.0,
         "max_dd_pct": -2.23
       },
       {
@@ -10569,21 +10793,21 @@
         "generation": "LEGACY",
         "tier_label": "シャドウ",
         "n_days": 7,
-        "n_ret": 6,
+        "n_ret": 7,
         "stat_ready": false,
         "ret_pct": -2.36,
         "ret_ideal_pct": -2.19,
         "ret_2x_pct": -2.53,
         "cost_drag_1x_pct": 0.17,
         "cost_drag_2x_pct": 0.34,
-        "vol_ann_pct": 13.4,
+        "vol_ann_pct": 12.4,
         "sharpe": null,
-        "t_stat": -1.1,
-        "p_value": 0.865,
+        "t_stat": 0.0,
+        "p_value": 0.5,
         "dsr_pct": null,
         "ir_vs_spy": null,
-        "win_rate_pct": 33.3,
-        "profit_factor": 0.06,
+        "win_rate_pct": 28.6,
+        "profit_factor": 1.0,
         "max_dd_pct": -2.42
       }
     ],
@@ -10594,7 +10818,10 @@
         "boost_us3x",
         "jp_short_meta",
         "jp_short_term",
+        "sat_v31_ladder",
+        "sat_v31_taxopt",
         "stockml_v3_all",
+        "stockml_v3_commod6",
         "stockml_v3_cta",
         "stockml_v3_hrp14",
         "stockml_v3_jp5",
@@ -10612,7 +10839,10 @@
         "Boost 米国3倍",
         "日本株短期×メタML",
         "日本株 短期スイング",
+        "★攻めサテライト L",
+        "★攻めサテライト T",
         "★新V3.4 統合マ",
+        "★新V3.4 COM",
         "新V3.4 CTA_",
         "新V3.4 13本因",
         "新V3.4 日本株5",
@@ -10627,294 +10857,405 @@
       "matrix": [
         [
           1.0,
-          0.91,
-          0.91,
-          -0.27,
-          -0.28,
-          -0.03,
-          0.29,
-          -0.02,
-          -0.1,
-          -0.08,
-          0.12,
-          0.2,
-          0.87,
-          0.73,
-          0.11,
-          0.04
-        ],
-        [
-          0.91,
-          1.0,
-          1.0,
-          -0.19,
-          -0.14,
-          0.07,
-          -0.04,
-          0.11,
-          0.06,
-          0.08,
-          0.06,
-          0.3,
-          0.98,
-          0.82,
-          0.14,
-          0.09
-        ],
-        [
-          0.91,
-          1.0,
-          1.0,
-          -0.19,
-          -0.14,
-          0.07,
-          -0.04,
-          0.11,
-          0.06,
-          0.08,
-          0.06,
-          0.3,
-          0.98,
-          0.82,
-          0.14,
-          0.09
-        ],
-        [
-          -0.27,
-          -0.19,
-          -0.19,
-          1.0,
-          0.98,
-          0.95,
+          0.77,
+          0.77,
           -0.32,
-          0.93,
+          -0.31,
+          -0.18,
+          -0.05,
+          -0.11,
+          -0.2,
+          0.28,
+          -0.14,
+          -0.18,
+          -0.16,
+          0.06,
+          0.19,
+          0.85,
+          0.66,
+          0.05,
+          0.0
+        ],
+        [
+          0.77,
+          1.0,
+          1.0,
+          -0.25,
+          -0.26,
+          -0.02,
+          0.12,
+          -0.05,
+          -0.07,
+          0.09,
+          -0.07,
+          -0.08,
+          -0.07,
+          0.0,
+          0.26,
+          0.9,
+          0.64,
+          0.03,
+          -0.02
+        ],
+        [
+          0.77,
+          1.0,
+          1.0,
+          -0.25,
+          -0.26,
+          -0.02,
+          0.12,
+          -0.05,
+          -0.07,
+          0.09,
+          -0.07,
+          -0.08,
+          -0.07,
+          0.0,
+          0.26,
+          0.9,
+          0.64,
+          0.03,
+          -0.02
+        ],
+        [
+          -0.32,
+          -0.25,
+          -0.25,
+          1.0,
+          0.97,
+          0.74,
+          -0.01,
+          0.94,
+          0.88,
+          -0.33,
+          0.92,
           0.95,
           0.94,
-          0.8,
-          0.84,
-          -0.26,
-          -0.22,
-          0.75,
+          0.71,
+          0.81,
+          -0.31,
+          -0.24,
+          0.77,
           0.87
         ],
         [
-          -0.28,
-          -0.14,
-          -0.14,
-          0.98,
+          -0.31,
+          -0.26,
+          -0.26,
+          0.97,
           1.0,
-          0.93,
-          -0.5,
-          0.94,
+          0.86,
+          0.2,
+          0.91,
+          0.95,
+          -0.51,
+          0.92,
           0.97,
           0.96,
-          0.69,
-          0.83,
-          -0.19,
-          -0.15,
+          0.59,
+          0.8,
+          -0.23,
+          -0.18,
           0.73,
           0.85
         ],
         [
-          -0.03,
-          0.07,
-          0.07,
-          0.95,
-          0.93,
-          1.0,
-          -0.26,
-          0.99,
-          0.98,
-          0.98,
-          0.88,
-          0.97,
-          0.01,
-          0.1,
-          0.9,
-          0.97
-        ],
-        [
-          0.29,
-          -0.04,
-          -0.04,
-          -0.32,
-          -0.5,
-          -0.26,
-          1.0,
-          -0.36,
-          -0.46,
-          -0.44,
-          0.23,
-          -0.19,
-          -0.11,
-          0.01,
+          -0.18,
           -0.02,
-          -0.13
-        ],
-        [
           -0.02,
-          0.11,
-          0.11,
-          0.93,
-          0.94,
-          0.99,
-          -0.36,
+          0.74,
+          0.86,
           1.0,
-          0.99,
-          1.0,
-          0.82,
-          0.96,
-          0.06,
-          0.14,
-          0.88,
-          0.95
-        ],
-        [
-          -0.1,
-          0.06,
-          0.06,
-          0.95,
-          0.97,
-          0.98,
-          -0.46,
-          0.99,
-          1.0,
-          1.0,
+          0.66,
           0.76,
-          0.93,
-          0.02,
-          0.07,
+          0.97,
+          -0.77,
+          0.81,
+          0.89,
+          0.88,
+          0.3,
+          0.72,
+          0.12,
+          0.15,
+          0.62,
+          0.7
+        ],
+        [
+          -0.05,
+          0.12,
+          0.12,
+          -0.01,
+          0.2,
+          0.66,
+          1.0,
+          0.04,
+          0.45,
+          -0.84,
+          0.15,
+          0.25,
+          0.24,
+          -0.42,
+          0.08,
+          0.39,
+          0.35,
+          -0.0,
+          0.01
+        ],
+        [
+          -0.11,
+          -0.05,
+          -0.05,
+          0.94,
+          0.91,
+          0.76,
+          0.04,
+          1.0,
+          0.89,
+          -0.21,
+          0.99,
+          0.97,
+          0.97,
+          0.84,
+          0.95,
+          -0.06,
+          0.1,
+          0.94,
+          0.98
+        ],
+        [
+          -0.2,
+          -0.07,
+          -0.07,
+          0.88,
+          0.95,
+          0.97,
+          0.45,
+          0.89,
+          1.0,
+          -0.63,
+          0.92,
+          0.97,
+          0.97,
+          0.5,
           0.83,
+          0.01,
+          0.06,
+          0.74,
+          0.83
+        ],
+        [
+          0.28,
+          0.09,
+          0.09,
+          -0.33,
+          -0.51,
+          -0.77,
+          -0.84,
+          -0.21,
+          -0.63,
+          1.0,
+          -0.28,
+          -0.45,
+          -0.42,
+          0.35,
+          -0.16,
+          -0.06,
+          0.13,
+          0.02,
+          -0.11
+        ],
+        [
+          -0.14,
+          -0.07,
+          -0.07,
+          0.92,
+          0.92,
+          0.81,
+          0.15,
+          0.99,
+          0.92,
+          -0.28,
+          1.0,
+          0.98,
+          0.98,
+          0.8,
+          0.93,
+          -0.04,
+          0.15,
+          0.94,
+          0.98
+        ],
+        [
+          -0.18,
+          -0.08,
+          -0.08,
+          0.95,
+          0.97,
+          0.89,
+          0.25,
+          0.97,
+          0.97,
+          -0.45,
+          0.98,
+          1.0,
+          1.0,
+          0.68,
+          0.9,
+          -0.05,
+          0.04,
+          0.85,
           0.92
         ],
         [
-          -0.08,
-          0.08,
-          0.08,
+          -0.16,
+          -0.07,
+          -0.07,
           0.94,
           0.96,
-          0.98,
-          -0.44,
-          1.0,
-          1.0,
-          1.0,
-          0.77,
-          0.94,
-          0.04,
-          0.1,
-          0.84,
-          0.93
-        ],
-        [
-          0.12,
-          0.06,
-          0.06,
-          0.8,
-          0.69,
           0.88,
-          0.23,
-          0.82,
-          0.76,
-          0.77,
-          1.0,
-          0.89,
-          -0.03,
-          0.12,
-          0.9,
-          0.91
-        ],
-        [
-          0.2,
-          0.3,
-          0.3,
-          0.84,
-          0.83,
+          0.24,
           0.97,
-          -0.19,
-          0.96,
-          0.93,
-          0.94,
-          0.89,
+          0.97,
+          -0.42,
+          0.98,
           1.0,
-          0.24,
-          0.33,
-          0.94,
-          0.97
-        ],
-        [
-          0.87,
-          0.98,
-          0.98,
-          -0.26,
-          -0.19,
-          0.01,
-          -0.11,
-          0.06,
-          0.02,
-          0.04,
+          1.0,
+          0.7,
+          0.91,
           -0.03,
-          0.24,
-          1.0,
-          0.88,
-          0.12,
-          0.05
+          0.07,
+          0.87,
+          0.94
         ],
         [
-          0.73,
+          0.06,
+          0.0,
+          0.0,
+          0.71,
+          0.59,
+          0.3,
+          -0.42,
+          0.84,
+          0.5,
+          0.35,
+          0.8,
+          0.68,
+          0.7,
+          1.0,
           0.82,
+          -0.08,
+          0.18,
+          0.91,
+          0.88
+        ],
+        [
+          0.19,
+          0.26,
+          0.26,
+          0.81,
+          0.8,
+          0.72,
+          0.08,
+          0.95,
+          0.83,
+          -0.16,
+          0.93,
+          0.9,
+          0.91,
           0.82,
-          -0.22,
-          -0.15,
-          0.1,
-          0.01,
-          0.14,
-          0.07,
-          0.1,
+          1.0,
+          0.25,
+          0.32,
+          0.92,
+          0.95
+        ],
+        [
+          0.85,
+          0.9,
+          0.9,
+          -0.31,
+          -0.23,
           0.12,
-          0.33,
-          0.88,
+          0.39,
+          -0.06,
+          0.01,
+          -0.06,
+          -0.04,
+          -0.05,
+          -0.03,
+          -0.08,
+          0.25,
+          1.0,
+          0.83,
+          0.08,
+          0.01
+        ],
+        [
+          0.66,
+          0.64,
+          0.64,
+          -0.24,
+          -0.18,
+          0.15,
+          0.35,
+          0.1,
+          0.06,
+          0.13,
+          0.15,
+          0.04,
+          0.07,
+          0.18,
+          0.32,
+          0.83,
           1.0,
           0.37,
-          0.23
+          0.22
         ],
         [
-          0.11,
-          0.14,
-          0.14,
-          0.75,
+          0.05,
+          0.03,
+          0.03,
+          0.77,
           0.73,
-          0.9,
-          -0.02,
-          0.88,
-          0.83,
-          0.84,
-          0.9,
+          0.62,
+          -0.0,
           0.94,
-          0.12,
+          0.74,
+          0.02,
+          0.94,
+          0.85,
+          0.87,
+          0.91,
+          0.92,
+          0.08,
           0.37,
           1.0,
           0.98
         ],
         [
-          0.04,
-          0.09,
-          0.09,
+          0.0,
+          -0.02,
+          -0.02,
           0.87,
           0.85,
-          0.97,
-          -0.13,
-          0.95,
+          0.7,
+          0.01,
+          0.98,
+          0.83,
+          -0.11,
+          0.98,
           0.92,
-          0.93,
-          0.91,
-          0.97,
-          0.05,
-          0.23,
+          0.94,
+          0.88,
+          0.95,
+          0.01,
+          0.22,
           0.98,
           1.0
         ]
       ],
-      "n_days": 6
+      "n_days": 7
     },
     "jp_live_ic": {
       "dates_logged": 5,
@@ -11148,7 +11489,7 @@
         {
           "bot_key": "stockml_v3_cta",
           "label": "新V3.4 CTA_NE6_VT12",
-          "n_ret": 3,
+          "n_ret": 4,
           "actual_pct": 1.63,
           "p05": -2.69,
           "p25": -1.04,
@@ -11156,12 +11497,12 @@
           "p75": 1.23,
           "p95": 3.0,
           "status": "WARMUP",
-          "note": "蓄積中 (3/5営業日〜判定)"
+          "note": "蓄積中 (4/5営業日〜判定)"
         },
         {
           "bot_key": "stockml_v3_us_r04_cta",
           "label": "★新V3.4 米国R-04×CTA循環",
-          "n_ret": 3,
+          "n_ret": 4,
           "actual_pct": 0.56,
           "p05": -3.66,
           "p25": -1.39,
@@ -11169,51 +11510,12 @@
           "p75": 1.77,
           "p95": 4.25,
           "status": "WARMUP",
-          "note": "蓄積中 (3/5営業日〜判定)"
-        },
-        {
-          "bot_key": "stockml_v3_commod6",
-          "label": "★新V3.4 COMMOD6実物資産",
-          "n_ret": 1,
-          "actual_pct": -0.68,
-          "p05": -3.74,
-          "p25": -1.42,
-          "p50": 0.19,
-          "p75": 1.8,
-          "p95": 4.34,
-          "status": "WARMUP",
-          "note": "蓄積中 (1/5営業日〜判定)"
-        },
-        {
-          "bot_key": "stockml_v3_all",
-          "label": "★新V3.4 統合マスター",
-          "n_ret": 3,
-          "actual_pct": -0.48,
-          "p05": -2.4,
-          "p25": -0.87,
-          "p50": 0.19,
-          "p75": 1.24,
-          "p95": 2.88,
-          "status": "WARMUP",
-          "note": "蓄積中 (3/5営業日〜判定)"
-        },
-        {
-          "bot_key": "stockml_v3_hrp14",
-          "label": "新V3.4 13本因果HRP(無ヘッジ)",
-          "n_ret": 3,
-          "actual_pct": -0.53,
-          "p05": -2.22,
-          "p25": -0.84,
-          "p50": 0.11,
-          "p75": 1.05,
-          "p95": 2.52,
-          "status": "WARMUP",
-          "note": "蓄積中 (3/5営業日〜判定)"
+          "note": "蓄積中 (4/5営業日〜判定)"
         },
         {
           "bot_key": "stockml_v3_us_r04",
           "label": "新V3.4 米国株 R-04(L=3)",
-          "n_ret": 3,
+          "n_ret": 4,
           "actual_pct": -0.46,
           "p05": -3.51,
           "p25": -1.34,
@@ -11221,12 +11523,51 @@
           "p75": 1.67,
           "p95": 4.03,
           "status": "WARMUP",
-          "note": "蓄積中 (3/5営業日〜判定)"
+          "note": "蓄積中 (4/5営業日〜判定)"
+        },
+        {
+          "bot_key": "stockml_v3_all",
+          "label": "★新V3.4 統合マスター",
+          "n_ret": 4,
+          "actual_pct": -0.48,
+          "p05": -2.4,
+          "p25": -0.87,
+          "p50": 0.19,
+          "p75": 1.24,
+          "p95": 2.88,
+          "status": "WARMUP",
+          "note": "蓄積中 (4/5営業日〜判定)"
+        },
+        {
+          "bot_key": "stockml_v3_hrp14",
+          "label": "新V3.4 13本因果HRP(無ヘッジ)",
+          "n_ret": 4,
+          "actual_pct": -0.53,
+          "p05": -2.22,
+          "p25": -0.84,
+          "p50": 0.11,
+          "p75": 1.05,
+          "p95": 2.52,
+          "status": "WARMUP",
+          "note": "蓄積中 (4/5営業日〜判定)"
+        },
+        {
+          "bot_key": "stockml_v3_commod6",
+          "label": "★新V3.4 COMMOD6実物資産",
+          "n_ret": 2,
+          "actual_pct": -0.68,
+          "p05": -3.74,
+          "p25": -1.42,
+          "p50": 0.19,
+          "p75": 1.8,
+          "p95": 4.34,
+          "status": "WARMUP",
+          "note": "蓄積中 (2/5営業日〜判定)"
         },
         {
           "bot_key": "stockml_v3_jp5",
           "label": "新V3.4 日本株5本柱 (+権利落除)",
-          "n_ret": 3,
+          "n_ret": 4,
           "actual_pct": -2.07,
           "p05": -3.62,
           "p25": -1.36,
@@ -11234,7 +11575,7 @@
           "p75": 1.77,
           "p95": 4.24,
           "status": "WARMUP",
-          "note": "蓄積中 (3/5営業日〜判定)"
+          "note": "蓄積中 (4/5営業日〜判定)"
         }
       ],
       "ref_master_horizons": {
@@ -11262,19 +11603,19 @@
       }
     },
     "daily_health": {
-      "checked_at_jst": "2026-12-13 08:29 JST",
+      "checked_at_jst": "2026-12-13 22:09 JST",
       "market_date": "2026-12-11",
       "jp_data_date": "2026-12-11",
       "status": "OK",
-      "code_git_sha": "49fc1d6731",
-      "config_hash": "47d5d462f1",
+      "code_git_sha": "e01ae2f214",
+      "config_hash": "bb16d013fe",
       "us_lag_days": 2,
       "jp_lag_days": 2,
       "missing_us_count": 0,
       "missing_jp_count": 0,
       "missing_us": [],
       "missing_jp": [],
-      "active_bots_count": 19,
+      "active_bots_count": 20,
       "new_bots_ok": 7,
       "new_bots_expected": 7,
       "stooq_crosscheck": {
@@ -11364,11 +11705,11 @@
   },
   "execution_lab": {
     "version": "V2.0_Stage1_SRL_Markout",
-    "updated_at_jst": "2026-12-13 08:29 JST",
+    "updated_at_jst": "2026-12-13 22:09 JST",
     "safety_audit": {
       "status": "ALL_CLEAR",
-      "checked_tickers": 79,
-      "passed_tickers": 79,
+      "checked_tickers": 82,
+      "passed_tickers": 82,
       "blocked_count": 0,
       "blocked": [],
       "sanitized_count": 0,
@@ -11525,10 +11866,10 @@
             "label": "① 基準: 終値成行(固定DB)",
             "desc": "当日終値での理想約定ベースライン",
             "n_days": 4,
-            "ret_pct": -0.0,
-            "after_tax_ret_pct": -0.01,
+            "ret_pct": -3.45,
+            "after_tax_ret_pct": -3.46,
             "diff_vs_base_pct": 0.0,
-            "dd_pct": -0.21,
+            "dd_pct": -3.65,
             "avg_rs_bps": 0.0,
             "mo1d_bps": -50.8,
             "mo5d_bps": null,
@@ -11544,10 +11885,10 @@
             "label": "② ★翌朝Open成行(Stage1王者)",
             "desc": "大引けシグナルを翌営業日の実Openで100%即約定",
             "n_days": 4,
-            "ret_pct": -0.1,
-            "after_tax_ret_pct": -0.1,
+            "ret_pct": -3.55,
+            "after_tax_ret_pct": -3.55,
             "diff_vs_base_pct": -0.09,
-            "dd_pct": -0.25,
+            "dd_pct": -3.7,
             "avg_rs_bps": 26.5,
             "mo1d_bps": 57.4,
             "mo5d_bps": null,
@@ -11563,10 +11904,10 @@
             "label": "③ ★X1勝ち馬延長(MA20繰延)",
             "desc": "含み益+2%超&MA20上は売りDB3倍で課税繰延,割れ即売",
             "n_days": 4,
-            "ret_pct": -0.1,
-            "after_tax_ret_pct": -0.1,
+            "ret_pct": -3.55,
+            "after_tax_ret_pct": -3.55,
             "diff_vs_base_pct": -0.09,
-            "dd_pct": -0.25,
+            "dd_pct": -3.7,
             "avg_rs_bps": 26.5,
             "mo1d_bps": 57.4,
             "mo5d_bps": null,
@@ -11582,10 +11923,10 @@
             "label": "④ N4米急騰翌朝回避",
             "desc": "米国QQQ+2%超急騰の翌朝は高値追い新規買い回避",
             "n_days": 4,
-            "ret_pct": -0.1,
-            "after_tax_ret_pct": -0.1,
+            "ret_pct": -3.55,
+            "after_tax_ret_pct": -3.55,
             "diff_vs_base_pct": -0.09,
-            "dd_pct": -0.25,
+            "dd_pct": -3.7,
             "avg_rs_bps": 26.5,
             "mo1d_bps": 57.4,
             "mo5d_bps": null,
@@ -11603,7 +11944,7 @@
             "n_days": 4,
             "ret_pct": 0.1,
             "after_tax_ret_pct": 0.1,
-            "diff_vs_base_pct": 0.1,
+            "diff_vs_base_pct": 3.55,
             "dd_pct": -0.24,
             "avg_rs_bps": 26.7,
             "mo1d_bps": 64.9,
@@ -11620,10 +11961,10 @@
             "label": "⑥ 参考: 押し目指値(±0.3ATR)",
             "desc": "Barzykin逆選択コスト(Markout)のライブ対照監視",
             "n_days": 4,
-            "ret_pct": 0.07,
-            "after_tax_ret_pct": 0.05,
+            "ret_pct": -3.38,
+            "after_tax_ret_pct": -3.4,
             "diff_vs_base_pct": 0.06,
-            "dd_pct": -0.21,
+            "dd_pct": -3.65,
             "avg_rs_bps": 33.1,
             "mo1d_bps": 67.4,
             "mo5d_bps": null,

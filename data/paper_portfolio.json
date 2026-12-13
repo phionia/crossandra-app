@@ -5143,7 +5143,62 @@
           "reason": "初回ポートフォリオ構築"
         }
       ]
+    },
+    "fx_v35a_full": {
+      "bot_key": "fx_v35a_full",
+      "label": "★新FX Crossandra V3.5-A",
+      "tier": "PROD_NEW",
+      "started_at": "2026-12-11",
+      "last_date": "2026-12-11",
+      "last_weekly_rebal_week": "2026-W50",
+      "last_us3x_on": false,
+      "initial_capital": 3000000.0,
+      "cash_jpy": 3000000.0,
+      "realized_pnl_jpy": 0.0,
+      "realized_tokutei_jpy": 0.0,
+      "realized_crypto_jpy": 0.0,
+      "total_cost_jpy": 254.83397017866668,
+      "total_swap_jpy": 0.0,
+      "peak_equity_jpy": 3000000.0,
+      "bench_spy_init_jpy": 113946.6,
+      "last_exec_summary": "約定 1件 (初回ポートフォリオ構築)",
+      "governance_status": "NORMAL",
+      "positions": {
+        "USD/JPY": {
+          "qty": 0.65,
+          "avg_cost": 161.59921
+        }
+      },
+      "equity_curve": [
+        {
+          "date": "2026-12-11",
+          "equity": 2999745.0,
+          "equity_2x": 2999490.0,
+          "bench": 3000000.0,
+          "spy_jpy": 113946.6,
+          "dd_pct": -0.01
+        }
+      ],
+      "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-13 22:09 JST",
+          "date": "2026-12-11",
+          "bot_key": "fx_v35a_full",
+          "tier": "PROD_NEW",
+          "asset": "USD/JPY",
+          "side": "BUY",
+          "qty": 0.65,
+          "unit": "万通貨",
+          "target_price": 161.56,
+          "exec_price": 161.5992,
+          "slip_bps": 2.43,
+          "notional_jpy": 1050140.0,
+          "cost_jpy": 255.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "初回ポートフォリオ構築"
+        }
+      ]
     }
   },
-  "updated_at_jst": "2026-12-13 08:29 JST"
+  "updated_at_jst": "2026-12-13 22:09 JST"
 }
