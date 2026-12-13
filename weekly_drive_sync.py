@@ -48,13 +48,20 @@ def upload_to_gdrive_webhook(files_payload: list) -> bool:
         print("[INFO] GDRIVE_WEBHOOK_URL 未設定のため Google Drive アップロードはスキップしました (GitHub側CSVには保存済)。")
         return False
     secret = os.environ.get("GDRIVE_WEBHOOK_SECRET", "").strip()
-    body = {
-        "secret": secret,
-        "files": files_payload,
-    }
-    r = requests.post(webhook, json=body, timeout=30)
-    print(f"[Google Drive Sync] status={r.status_code} resp={r.text[:200]}")
-    return r.status_code == 200
+    ok_all = True
+    batch_size = 4
+    for i in range(0, len(files_payload), batch_size):
+        batch = files_payload[i:i + batch_size]
+        body = {"secret": secret, "files": batch}
+        try:
+            r = requests.post(webhook, json=body, timeout=60)
+            print(f"[Google Drive Sync batch {i // batch_size + 1}] files={len(batch)} status={r.status_code} resp={r.text[:160]}")
+            if r.status_code != 200:
+                ok_all = False
+        except Exception as e:
+            print(f"[WARN] Google Drive Sync batch {i // batch_size + 1} failed (non-fatal): {e}")
+            ok_all = False
+    return ok_all
 
 
 def run_weekly_sync():
