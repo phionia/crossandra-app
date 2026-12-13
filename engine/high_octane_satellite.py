@@ -1,5 +1,6 @@
 # ==============================================================================
-# StockML High-Octane Satellite Engine V3.3 (high_octane_satellite.py)
+# StockML High-Octane Satellite Engine V3.4 (high_octane_satellite.py)
+#   【V3.3 -> V3.4 Phase XXXI–XXXIX 勝者統合: LEV6-InvVol (+DIG 6大アセット 60dリスク調整モメンタム×逆ボラTop-2)】
 #   【V3.2 -> V3.3 Phase XXVII–XXVIII 勝者統合: N5c SPY夜間機関フロー ＋ M10 暗号QQQ高相関R-04連動ゲート】
 #     #1 二重レバレッジバグ根治: sub_lev * dd_mult の二重掛けを廃止し、全体グロス上限を厳格キャップ
 #        (BOOST_V2/NO_MARGIN <= 1.0x, TAX_OPT <= 1.5x, LADDER_10M <= 1.6x, DD_KELLY_2X <= 2.0x)
@@ -29,7 +30,8 @@ from scipy.spatial.distance import squareform
 warnings.filterwarnings("ignore")
 JST = timezone(timedelta(hours=9))
 
-LEV5 = ["TQQQ", "SOXL", "UPRO", "UGL", "TMF"]
+LEV6 = ["TQQQ", "SOXL", "UPRO", "DIG", "UGL", "TMF"]
+LEV5 = LEV6  # 後方互換エイリアス (Phase XXXIV+: エネルギー2倍 DIG 追加の6大アセット全天候)
 COMMOD6 = ["GLD", "SLV", "CPER", "DBA", "USO", "GDX"]
 JP30 = [
     "7203.T", "6758.T", "8035.T", "6857.T", "6920.T", "9984.T", "9983.T", "8306.T", "8316.T", "8411.T",
@@ -267,17 +269,25 @@ def get_high_octane_v3_targets(
     cads_gear = 1.15 if cads_now < -1.5 else (0.70 if cads_now > 4.0 else 1.00)
     eq_gear = min(1.0, w_r04_now * cads_gear)
 
-    # 2) LEV5 × R-04 × CADS (#1 3倍ETFは常に現物<=1.0x固定, #2 30万円未満はTop-1集中で端数最小化)
-    mom60 = m[LEV5].pct_change(60).iloc[-1]
-    ma100_ok = (m[LEV5].iloc[-1] > m[LEV5].rolling(100, min_periods=60).mean().iloc[-1])
-    sc_lev = mom60.where(ma100_ok & (mom60 > 0.0)).dropna()
+    # 2) LEV6-InvVol (Phase XXXIV+: 6大アセット 60dリスク調整モメンタム r60/vol60 上位2本を逆ボラ 1/vol20 配分)
+    #    ※ 株式レバ枠 (TQQQ/SOXL/UPRO/DIG) のみ eq_gear (R-04+N5c+CADS) 適用、UGL/TMF は非株式退避として無減衰
+    lev_cols = [t for t in LEV6 if t in m.columns and m[t].notna().any()]
+    lev_r = m[lev_cols].pct_change().replace([np.inf, -np.inf], 0.0).fillna(0.0)
+    mom60 = m[lev_cols].pct_change(60).iloc[-1]
+    vol60 = (lev_r.rolling(60, min_periods=20).std().iloc[-1] * np.sqrt(252.0)).clip(lower=0.08)
+    vol20 = (lev_r.rolling(20, min_periods=10).std().iloc[-1] * np.sqrt(252.0)).clip(lower=0.08)
+    ma100_ok = (m[lev_cols].iloc[-1] > m[lev_cols].rolling(100, min_periods=60).mean().iloc[-1])
+    sc_lev = (mom60 / vol60).where(ma100_ok & (mom60 > 0.0)).dropna()
     lev5_w: Dict[str, float] = {}
     if len(sc_lev):
         n_pick = 1 if (eff_mode == "BOOST_V2" and active_sat_cap < 300_000) else 2
         picks = list(sc_lev.nlargest(min(n_pick, len(sc_lev))).index)
+        inv_v = {tk: 1.0 / max(float(vol20.get(tk, 0.25)), 0.08) for tk in picks}
+        inv_sum = max(sum(inv_v.values()), 1e-8)
         lev3_cap = min(1.0, dd_mult)
         for tk in picks:
-            eff = (1.0 / len(picks)) * (eq_gear if tk in ("TQQQ", "SOXL", "UPRO") else 1.0) * lev3_cap
+            base_w = inv_v[tk] / inv_sum
+            eff = base_w * (eq_gear if tk in ("TQQQ", "SOXL", "UPRO", "DIG") else 1.0) * lev3_cap
             if eff >= 0.01:
                 lev5_w[tk] = round(eff, 4)
 
@@ -413,7 +423,7 @@ def get_high_octane_v3_targets(
 
     sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12] if Path(__file__).exists() else "unknown"
     payload = _sanitize_json({
-        "version": "HighOctane-V3.3-Hawkes-M10",
+        "version": "HighOctane-V3.4-LEV6-InvVol",
         "engine_sha256": sha,
         "timestamp_jst": now_jst,
         "requested_mode": mode,

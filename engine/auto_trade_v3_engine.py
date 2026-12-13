@@ -140,13 +140,13 @@ JP_V3_WEIGHTS: Dict[str, float] = {
 GLOBAL_TICKERS: List[str] = [
     "SPY", "QQQ", "^N225", "HYG", "LQD", "^VIX", "^VIX3M", "^IRX", "JPY=X",
     "AUDJPY=X", "GBPJPY=X", "MXNJPY=X",
-    "GLD", "SLV", "CPER", "DBA", "GDX", "DBC", "USO", "TLT", "IEF", "SHY",
+    "GLD", "SLV", "CPER", "DBA", "GDX", "DBC", "USO", "TLT", "IEF", "SHY", "TIP", "UUP", "FXE", "FXY",
     "EFA", "EEM", "EWJ", "EWH", "VNQ", "DVY", "BRK-B", "IWM",
     "XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "XLU",
 ]
 
 COMMOD6_TICKERS: List[str] = ["GLD", "SLV", "CPER", "DBA", "USO", "GDX"]
-BROAD_INDEX_ETFS = {"SPY", "QQQ", "UPRO", "TQQQ", "TIP", "UUP", "EFA", "EEM", "GLD", "SLV", "CPER", "DBA", "USO", "DBC", "GDX", "TLT", "IEF", "SHY", "HYG", "LQD", "VNQ", "DVY", "IWM", "XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "XLU"}
+BROAD_INDEX_ETFS = {"SPY", "QQQ", "UPRO", "TQQQ", "TIP", "UUP", "FXE", "FXY", "EFA", "EEM", "GLD", "SLV", "CPER", "DBA", "USO", "DBC", "GDX", "TLT", "IEF", "SHY", "HYG", "LQD", "VNQ", "DVY", "IWM", "XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "XLU"}
 
 
 # ------------------------------------------------------------------------------
@@ -1184,6 +1184,96 @@ def check_strategy_health_edet(
     }
 
 
+def compute_d4_fx_hedge(m: pd.DataFrame) -> Dict[str, Any]:
+    """Phase XXXI 勝者 D4: 低金利 (^IRX < 2.0%) ＆ 円高トレンド (UUP/FXY < SMA200) 5日持続時のみ動的為替ヘッジ発動。"""
+    if "^IRX" not in m.columns or len(m) < 205:
+        return {"active": False, "irx_pct": None, "ratio_below_ma200": False, "streak_days": 0}
+    irx_s = m["^IRX"].clip(0.0, 15.0).ffill()
+    if "UUP" in m.columns and "FXY" in m.columns and m["UUP"].notna().mean() > 0.80 and m["FXY"].notna().mean() > 0.80:
+        ratio = (m["UUP"] / m["FXY"].clip(lower=1e-6)).ffill()
+        src = "UUP/FXY"
+    elif "JPY=X" in m.columns:
+        ratio = m["JPY=X"].ffill()
+        src = "JPY=X_fallback"
+    else:
+        return {"active": False, "irx_pct": round(float(irx_s.iloc[-1]), 2), "ratio_below_ma200": False, "streak_days": 0}
+    ma200 = ratio.rolling(200, min_periods=120).mean()
+    cond = (ratio < ma200) & (irx_s < 2.0)
+    active_s = cond.rolling(5, min_periods=5).min().fillna(0.0)
+    streak = 0
+    for v in reversed(cond.tail(20).fillna(False).values):
+        if bool(v):
+            streak += 1
+        else:
+            break
+    return {
+        "active": bool(active_s.iloc[-1] > 0.0),
+        "source": src,
+        "irx_pct": round(float(irx_s.iloc[-1]), 2) if np.isfinite(irx_s.iloc[-1]) else None,
+        "ratio_below_ma200": bool((ratio.iloc[-1] < ma200.iloc[-1])) if np.isfinite(ma200.iloc[-1]) else False,
+        "streak_days": streak,
+    }
+
+
+def compute_a4_mot_governor(gl_px: pd.DataFrame, jp_px: pd.DataFrame) -> Dict[str, Any]:
+    """Phase XXXV 勝者 A4: 相関崩壊×高ボラガバナー (2大柱60d相関>0.55 & 20dボラ>28% 3日持続 -> 0.70x DB0.10, 残30% CTA退避)。"""
+    if "SPY" not in gl_px.columns or "JPY=X" not in gl_px.columns or len(gl_px) < 70:
+        return {"active": False, "mult": 1.0, "corr60": 0.0, "port_vol20_pct": 0.0}
+    fx = gl_px["JPY=X"].ffill(limit=3)
+    r_spy = (gl_px["SPY"] * fx).pct_change().fillna(0.0)
+    r_qqq = (gl_px["QQQ"] * fx).pct_change().fillna(0.0) if "QQQ" in gl_px.columns else r_spy
+    r_p1 = 0.60 * r_spy + 0.40 * r_qqq
+    if "^N225" in jp_px.columns and jp_px["^N225"].notna().sum() >= 60:
+        r_p2 = jp_px["^N225"].pct_change().reindex(gl_px.index).fillna(0.0)
+    elif "GLD" in gl_px.columns:
+        r_p2 = (gl_px["GLD"] * fx).pct_change().fillna(0.0)
+    else:
+        return {"active": False, "mult": 1.0, "corr60": 0.0, "port_vol20_pct": 0.0}
+    corr60 = r_p1.rolling(60, min_periods=30).corr(r_p2).fillna(0.0)
+    pvol20 = (0.50 * r_p1 + 0.50 * r_p2).rolling(20, min_periods=10).std() * np.sqrt(252.0)
+    cond3 = ((corr60 > 0.55) & (pvol20 > 0.28)).rolling(3, min_periods=3).min().fillna(0.0)
+    g_raw = pd.Series(np.where(cond3 > 0.0, 0.70, 1.00), index=gl_px.index)
+    g_db = _deadband(g_raw, band=0.10)
+    mult = float(g_db.iloc[-1])
+    c_now = float(corr60.iloc[-1]) if np.isfinite(corr60.iloc[-1]) else 0.0
+    v_now = float(pvol20.iloc[-1]) if np.isfinite(pvol20.iloc[-1]) else 0.0
+    return {
+        "active": bool(mult < 0.99),
+        "mult": round(mult, 2),
+        "corr60": round(c_now, 3),
+        "port_vol20_pct": round(v_now * 100.0, 1),
+    }
+
+
+def _scale_orders_with_cta(
+    orders: List[Dict[str, Any]],
+    mult: float,
+    sleeve_cap_jpy: float,
+    cta_w: Dict[str, float],
+) -> List[Dict[str, Any]]:
+    """A4 MOT外殻発動時(0.70x)に、対象注文を縮小し解放枠(0.30x)をCTA_NE6へ退避する。"""
+    if mult >= 0.999 or not orders:
+        return orders
+    w_map: Dict[str, float] = {}
+    for o in orders:
+        tk = str(o["ticker"])
+        w_map[tk] = w_map.get(tk, 0.0) + float(o.get("weight", 0.0)) * mult
+    freed = max(0.0, 1.0 - mult)
+    rec = 0.0
+    for tk, cv in cta_w.items():
+        add = freed * float(cv)
+        if add >= 0.005:
+            w_map[tk] = w_map.get(tk, 0.0) + add
+            rec += add
+    if max(0.0, freed - rec) >= 0.005:
+        w_map["JPY_CASH"] = w_map.get("JPY_CASH", 0.0) + max(0.0, freed - rec)
+    return [
+        {"ticker": tk, "weight": round(wv, 4), "target_jpy": round(sleeve_cap_jpy * wv)}
+        for tk, wv in sorted(w_map.items(), key=lambda kv: kv[1], reverse=True)
+        if wv >= 0.005
+    ]
+
+
 # ------------------------------------------------------------------------------
 # 5. 自動売買システム向け 統一エントリポイント ＆ 追記専用約定ロガー
 # ------------------------------------------------------------------------------
@@ -1201,6 +1291,8 @@ def get_v3_target_portfolio(
     use_jp_us_mild_brake: bool = False,
     enable_jp_event_filter: bool = True,
     enable_stooq_crosscheck: bool = True,
+    enable_d4_fx_hedge: bool = True,
+    enable_a4_mot_governor: bool = True,
     save_files: bool = True,
     # Crossandra 後方互換引数 (並列ボット評価用)
     cta_capital_jpy: Optional[float] = None,
@@ -1224,6 +1316,18 @@ def get_v3_target_portfolio(
         enable_event_filter=eff_event_filter,
         enable_jp_corr_brake=enable_jp_corr_brake,
     )
+    # Phase XXXI D4 (低金利＆円高限定動的為替ヘッジ) ＆ Phase XXXV A4 (MOT外殻相関崩壊ガバナー)
+    d4_state = compute_d4_fx_hedge(gl["price_history"]) if enable_d4_fx_hedge else {"active": False, "irx_pct": None, "ratio_below_ma200": False, "streak_days": 0}
+    a4_mot = compute_a4_mot_governor(gl["price_history"], jp["jp_price_history"]) if enable_a4_mot_governor else {"active": False, "mult": 1.0, "corr60": 0.0, "port_vol20_pct": 0.0}
+    cta_ne6_w_now = _compute_cta_ne6_vt12_weights(gl["price_history"])
+    us_orders_eff = _scale_orders_with_cta(gl["us_orders"], a4_mot["mult"], us_capital_jpy, cta_ne6_w_now) if a4_mot["active"] else gl["us_orders"]
+    us_r04_cta_eff = _scale_orders_with_cta(gl["us_r04_cta_orders"], a4_mot["mult"], us_capital_jpy, cta_ne6_w_now) if a4_mot["active"] else gl["us_r04_cta_orders"]
+    jp_net_w_eff = {k: round(v * a4_mot["mult"], 4) for k, v in jp["net_weights"].items()} if a4_mot["active"] else jp["net_weights"]
+    jp_orders_eff = [
+        {**o, "weight": round(float(o["weight"]) * a4_mot["mult"], 4), "target_jpy": round(float(o["target_jpy"]) * a4_mot["mult"])}
+        for o in jp["jp_orders"]
+    ] if a4_mot["active"] else jp["jp_orders"]
+
     # 改善案#14: Stooq 二重データ照合 (>3%乖離のみ data_issues に追加して安全停止)
     stooq_report: Dict[str, Any] = {}
     if enable_stooq_crosscheck:
@@ -1239,21 +1343,27 @@ def get_v3_target_portfolio(
     aladdin = run_mini_aladdin_risk_audit(gl, jp, total_capital_jpy=total_cap)
     halted = aladdin["pre_trade_guard"]["halt_orders"]
 
+    d4_hedge_order = (
+        {"pair": "USD/JPY", "side": "SELL", "notional_jpy": round(float(aladdin["net_usd_exposure_jpy"])), "reason": "D4_LOW_RATE_YEN_STRENGTH"}
+        if (not halted and d4_state.get("active") and float(aladdin.get("net_usd_exposure_jpy", 0.0)) >= 100_000.0)
+        else None
+    )
+
     # halt_orders=True の場合は executable_orders を空配列にして誤発注を物理ブロック (#1)
     active_orders = {
-        "us_orders": [] if halted else gl["us_orders"],
-        "us_r04_cta_orders": [] if halted else gl["us_r04_cta_orders"],
+        "us_orders": [] if halted else us_orders_eff,
+        "us_r04_cta_orders": [] if halted else us_r04_cta_eff,
         "cta_orders": [] if halted else gl["cta_orders"],
         "commod6_orders": [] if halted else gl["commod6_orders"],
         "hrp13_orders": [] if halted else gl["hrp13_orders"],
         "hrp14_orders": [] if halted else gl["hrp13_orders"],
-        "jp_orders": [] if halted else jp["jp_orders"],
-        "fx_hedge_order": None if halted else gl["fx_hedge_order"],
+        "jp_orders": [] if halted else jp_orders_eff,
+        "fx_hedge_order": None if halted else (d4_hedge_order or gl["fx_hedge_order"]),
     }
 
     engine_sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12] if Path(__file__).exists() else "unknown"
     payload: Dict[str, Any] = {
-        "version": "V3.6-MiniAladdin",
+        "version": "V3.7-MiniAladdin-D4-MOT",
         "engine_sha256": engine_sha,
         "timestamp_jst": now_jst,
         "halted": halted,
@@ -1287,7 +1397,9 @@ def get_v3_target_portfolio(
         **active_orders,
         "hrp14_usd_hedge_frac": gl["hrp13_usd_hedge_frac"],
         "exec_signals": gl.get("exec_signals", {}),
-        "jp_net_weights": {} if halted else jp["net_weights"],
+        "jp_net_weights": {} if halted else jp_net_w_eff,
+        "d4_fx_hedge_state": d4_state,
+        "a4_mot_governor": a4_mot,
         "jp_exdiv_excluded": jp["jp_event_excluded"],
         "us_missing_tickers": gl.get("us_missing_tickers", []),
         "jp_missing_tickers": jp.get("jp_missing_tickers", []),
