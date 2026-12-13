@@ -1,5 +1,5 @@
 {
-  "generated_at_jst": "2026-12-13 23:52 JST",
+  "generated_at_jst": "2026-12-13 23:54 JST",
   "market_date": "2026-12-11",
   "model_saved_at": "2026-12-13 23:46 JST",
   "model_meta": {
@@ -598,9 +598,14 @@
       "jpy_unit": 4874.3,
       "unit": "株"
     },
-    "MTUM": {
-      "usd": 63.92,
-      "jpy_unit": 10326.9,
+    "TMF": {
+      "usd": 29.97,
+      "jpy_unit": 4842.0,
+      "unit": "株"
+    },
+    "QUAL": {
+      "usd": 52.56,
+      "jpy_unit": 8491.6,
       "unit": "株"
     },
     "SOXL": {
@@ -608,9 +613,9 @@
       "jpy_unit": 5449.4,
       "unit": "株"
     },
-    "TMF": {
-      "usd": 29.97,
-      "jpy_unit": 4842.0,
+    "DIG": {
+      "usd": 57.42,
+      "jpy_unit": 9276.8,
       "unit": "株"
     },
     "UGL": {
@@ -618,9 +623,19 @@
       "jpy_unit": 5753.2,
       "unit": "株"
     },
-    "DIG": {
-      "usd": 57.42,
-      "jpy_unit": 9276.8,
+    "USMV": {
+      "usd": 100.19,
+      "jpy_unit": 16186.7,
+      "unit": "株"
+    },
+    "QQQ": {
+      "usd": 640.57,
+      "jpy_unit": 103490.5,
+      "unit": "株"
+    },
+    "MTUM": {
+      "usd": 63.92,
+      "jpy_unit": 10326.9,
       "unit": "株"
     },
     "QUAL": {
@@ -1136,7 +1151,7 @@
     },
     "fx_v35a": {
       "version": "V3.5-A",
-      "timestamp_jst": "2026-12-13 23:53 JST",
+      "timestamp_jst": "2026-12-13 23:55 JST",
       "data_date": "2026-12-13",
       "mode": "V3_FULL",
       "usdjpy_px": 161.55999755859375,
@@ -1177,7 +1192,7 @@
   "stockml_v3": {
     "version": "V3.7-MiniAladdin-D4-MOT",
     "engine_sha256": "26db067caf82",
-    "timestamp_jst": "2026-12-13 23:53:11 JST",
+    "timestamp_jst": "2026-12-13 23:55:14 JST",
     "halted": false,
     "real_asset_mode": "COMMOD6",
     "fx_hedge_enabled": false,
@@ -1785,7 +1800,7 @@
       "us_eq_group_ratio": 0.1298,
       "ann_vol_ewma": 0.0699,
       "var99_1d_fhs_pct": -0.0111,
-      "var99_1d_fhs_jpy": -127636,
+      "var99_1d_fhs_jpy": -127635,
       "cvar99_1d_fhs_jpy": -146408,
       "effective_bets_rc_entropy": 25.27,
       "net_usd_exposure_jpy": 5055555,
@@ -2119,7 +2134,7 @@
         "theme": "Semicon",
         "rel5_pct": -2.82,
         "burst_pct": 0.0,
-        "news_per_day": 15.1,
+        "news_per_day": -1.0,
         "is_burst": false
       },
       {
@@ -4473,7 +4488,7 @@
     },
     {
       "Date": "2026-12-11",
-      "Run_JST": "2026-12-13 23:52",
+      "Run_JST": "2026-12-13 23:54",
       "USDJPY": 161.56,
       "VIX": 23.25,
       "USDJPY_Z": 0.223,
@@ -11603,11 +11618,11 @@
       }
     },
     "daily_health": {
-      "checked_at_jst": "2026-12-13 23:53 JST",
+      "checked_at_jst": "2026-12-13 23:55 JST",
       "market_date": "2026-12-11",
       "jp_data_date": "2026-12-11",
       "status": "OK",
-      "code_git_sha": "231bc2ce2a",
+      "code_git_sha": "8be111d198",
       "config_hash": "bb16d013fe",
       "us_lag_days": 2,
       "jp_lag_days": 2,
@@ -11705,7 +11720,7 @@
   },
   "execution_lab": {
     "version": "V2.0_Stage1_SRL_Markout",
-    "updated_at_jst": "2026-12-13 23:53 JST",
+    "updated_at_jst": "2026-12-13 23:55 JST",
     "safety_audit": {
       "status": "ALL_CLEAR",
       "checked_tickers": 82,
