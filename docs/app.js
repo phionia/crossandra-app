@@ -3173,7 +3173,7 @@ boot().catch((err) => {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const d = await res.json();
     const ps = d.paper_state || {};
-    const cap = Number(d.capital_jpy || 1000000);
+    const cap = Number(ps.initial_capital_jpy || d.capital_jpy || 1000000);
     const eq = Number(ps.equity_jpy || cap);
     const retPct = ((eq / cap) - 1) * 100;
     const retColor = retPct >= 0 ? "accent-green" : "accent-red";

@@ -382,10 +382,11 @@ def paper_auto_trade(payload: dict, out_dir: str, initial_capital: float) -> dic
     """
     os.makedirs(out_dir, exist_ok=True)
     st_path = os.path.join(out_dir, "w1_paper_state.json")
-    state = {"equity_jpy": initial_capital, "positions": {}, "last_px": {}}
+    state = {"initial_capital_jpy": initial_capital, "equity_jpy": initial_capital, "positions": {}, "last_px": {}}
     if os.path.exists(st_path):
         with open(st_path, "r", encoding="utf-8") as f:
             state = json.load(f)
+    base_cap = float(state.get("initial_capital_jpy", state.get("equity_jpy", initial_capital)))
 
     cost_bps = {"USD/JPY": 0.35, "Gold": 1.2, "ETH": 2.0, "BTC": 2.0}
     targets, prices = {}, {}
@@ -425,7 +426,7 @@ def paper_auto_trade(payload: dict, out_dir: str, initial_capital: float) -> dic
             new_pos[k] = tgt_s
     equity -= cost
 
-    state = {"equity_jpy": equity, "positions": new_pos, "last_px": prices,
+    state = {"initial_capital_jpy": base_cap, "equity_jpy": equity, "positions": new_pos, "last_px": prices,
              "updated_utc": payload["generated_utc"]}
     with open(st_path, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=2)
