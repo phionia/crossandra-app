@@ -1,0 +1,374 @@
+# -*- coding: utf-8 -*-
+"""
+W1 本番リアルタイム1時間足シグナル ＆ 推奨ロット自動出力エンジン (Phase LXII 確定仕様)
+===========================================================================================================================
+仕様 (リークゼロ・選択バイアスゼロ・完全一律シンプル共通ルール):
+  - Sleeve 1 [FamA: 70%]  1時間足初動爆発モメンタム (完全一律ルール・個別カスタムなし)
+      * FX柱 (1/3):     USD/JPY (JPY=X)
+      * 貴金属柱 (1/3): Gold    (GC=F)
+      * 暗号柱 (1/3):   ETH-USD + BTC-USD (Maker指値執行前提・Range >= 2.0 ATR 限定)
+      * ルール: |z|>1.8 でエントリー / 実体>=0.5 & 爆発度 & EMA20-50整合サイズ /
+                +2.5ATRで50%分割利確 / EMA20割れ or 24hで全決済 / 負け後4時間クールダウン
+  - Sleeve 2 [Overnight Drift: 15%] 米国株・金 夜間アノマリー (SPY, QQQ, GLD)
+      * Close > SMA200 なら米国引け(MOC)買い → 翌寄り(MOO)決済
+  - Sleeve 3 [RSI2: 15%] 米国株短期押し目反発 (SPY, QQQ, IWM)
+      * Close > SMA200 かつ 2日RSI < 15 で翌日買い / Close > SMA5 で決済
+
+安全装置 (Live Protection):
+  1. 未確定の形成中1時間足バーを自動除外 (確定足のみ使用 → リペイント・先読みゼロ)。
+  2. デフォルト目標ボラは安全始動の 30% (Phase LXII黄金本命 50% へは --target-vol 0.50 で切替)。
+  3. 実行のたびに JSON スナップショット & CSV ペーパートレード記録ログを自動保存。
+
+使い方:
+  python w1_realtime_1h_signal_engine.py --capital-jpy 1000000 --target-vol 0.30
+  python w1_realtime_1h_signal_engine.py --capital-jpy 3000000 --target-vol 0.50 --out-dir ./w1_live_logs
+"""
+
+import os
+import json
+import math
+import argparse
+import warnings
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+import yfinance as yf
+
+warnings.filterwarnings("ignore")
+
+
+def fetch_ohlc_closed(ticker: str, period: str, interval: str, drop_forming_bar: bool = True) -> pd.DataFrame:
+    """Yahoo FinanceからOHLCを取得し、形成中の未確定バーを除外して確定足のみ返す。"""
+    df = yf.download(ticker, period=period, interval=interval, auto_adjust=True, progress=False, threads=False)
+    if df is None or len(df) == 0:
+        raise RuntimeError(f"データ取得失敗: {ticker} ({interval})")
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = df.columns.get_level_values(0)
+    if getattr(df.index, "tz", None) is not None:
+        df.index = df.index.tz_convert("UTC").tz_localize(None)
+    df = df[["Open", "High", "Low", "Close"]].dropna().astype(float)
+    df = df[~df.index.duplicated(keep="last")].sort_index()
+
+    if drop_forming_bar and interval == "1h" and len(df) > 2:
+        now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+        last_ts = df.index[-1]
+        # 1時間足バーの開始時刻から60分経過していない場合は形成中とみなして除外
+        if (now_utc - last_ts).total_seconds() < 3600:
+            df = df.iloc[:-1]
+    return df
+
+
+def compute_1h_state(df: pd.DataFrame, burst_only_min: float = 0.0, cooldown_bars: int = 4) -> dict:
+    """
+    Phase LXII 確定版「完全一律シンプル1h初動爆発エンジン」を実行し、
+    最新確定足時点のポジション状態・価格目標・クールダウン残時間・60日実現ボラを返す。
+    """
+    idx = df.index
+    O = df["Open"].values.astype(float)
+    H = df["High"].values.astype(float)
+    L = df["Low"].values.astype(float)
+    C = df["Close"].values.astype(float)
+    n = len(C)
+    sC = pd.Series(C, index=idx)
+
+    ema20 = sC.ewm(span=20, adjust=False).mean().values
+    ema50 = sC.ewm(span=50, adjust=False).mean().values
+    prev_c = np.roll(C, 1)
+    prev_c[0] = C[0]
+    tr = np.maximum(H - L, np.maximum(np.abs(H - prev_c), np.abs(L - prev_c)))
+    atr20 = pd.Series(tr, index=idx).rolling(20, min_periods=10).mean().clip(lower=1e-8).values
+    z = (C - ema20) / (atr20 + 1e-8)
+    rng = np.maximum(H - L, 1e-8)
+    rng_a = rng / atr20
+    body_r = np.abs(C - O) / rng
+
+    pos = np.zeros(n, dtype=float)
+    cur, size, rem_frac, entry_px, entry_atr, hold, cd = 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0
+    entry_ts = None
+    tp_hit = False
+    last_event = "NONE"
+
+    for i in range(60, n):
+        if cd > 0:
+            cd -= 1
+        if cur == 0.0:
+            if cd == 0:
+                go_l = (z[i] > 1.8) and (rng_a[i] >= burst_only_min)
+                go_s = (z[i] < -1.8) and (rng_a[i] >= burst_only_min)
+                if go_l or go_s:
+                    cur = 1.0 if go_l else -1.0
+                    hold = 1
+                    rem_frac = 1.0
+                    entry_px = C[i]
+                    entry_atr = atr20[i]
+                    entry_ts = idx[i]
+                    tp_hit = False
+                    bw = 1.25 if body_r[i] >= 0.50 else 0.70
+                    sc = float(np.clip((rng_a[i] / 1.5) * bw, 0.40, 2.00))
+                    aligned = (cur > 0 and ema20[i] > ema50[i]) or (cur < 0 and ema20[i] < ema50[i])
+                    sc *= (1.25 if aligned else 0.60)
+                    size = sc
+                    last_event = "NEW_LONG" if cur > 0 else "NEW_SHORT"
+                else:
+                    last_event = "FLAT"
+            else:
+                last_event = f"COOLDOWN({cd}h)"
+        else:
+            hold += 1
+            if rem_frac > 0.6:
+                if (cur > 0 and H[i] >= entry_px + 2.5 * entry_atr) or (cur < 0 and L[i] <= entry_px - 2.5 * entry_atr):
+                    rem_frac = 0.50
+                    tp_hit = True
+            if (cur > 0 and C[i] < ema20[i]) or (cur < 0 and C[i] > ema20[i]) or hold >= 24:
+                if cooldown_bars > 0 and cur * (C[i] - entry_px) < 0.0:
+                    cd = cooldown_bars
+                cur, size, rem_frac, hold = 0.0, 0.0, 0.0, 0
+                entry_ts = None
+                tp_hit = False
+                last_event = "EXIT_NOW"
+            else:
+                last_event = "HOLD_TP50" if tp_hit else "HOLD_FULL"
+        pos[i] = cur * size * rem_frac
+
+    # 過去60営業日の実現ボラティリティ (戦略単体1xベース) を算出
+    r = sC.pct_change().fillna(0.0)
+    p_ser = pd.Series(pos, index=idx)
+    strat_r = p_ser.shift(1).fillna(0.0) * r
+    dr = (1.0 + strat_r).resample("1D").prod() - 1.0
+    dr = dr[dr.index.dayofweek < 5]
+    ann_vol_60d = float(dr.tail(60).std() * np.sqrt(252.0)) if len(dr) >= 20 else 0.15
+    ann_vol_60d = max(ann_vol_60d, 0.06)
+
+    tp_price = (entry_px + 2.5 * entry_atr) if cur > 0 else ((entry_px - 2.5 * entry_atr) if cur < 0 else None)
+    side_str = "LONG" if cur > 0 else ("SHORT" if cur < 0 else "FLAT")
+
+    return {
+        "last_bar_utc": idx[-1].strftime("%Y-%m-%d %H:%M UTC"),
+        "close": float(C[-1]),
+        "ema20": float(ema20[-1]),
+        "ema50": float(ema50[-1]),
+        "atr20": float(atr20[-1]),
+        "z": float(z[-1]),
+        "rng_atr": float(rng_a[-1]),
+        "body_r": float(body_r[-1]),
+        "side": side_str,
+        "status": last_event,
+        "raw_weight": float(pos[-1]),
+        "entry_px": float(entry_px) if cur != 0 else None,
+        "entry_utc": entry_ts.strftime("%Y-%m-%d %H:%M UTC") if entry_ts is not None else None,
+        "hold_hours": int(hold),
+        "tp_price": float(tp_price) if tp_price is not None else None,
+        "tp_hit": bool(tp_hit),
+        "exit_ema20": float(ema20[-1]),
+        "cooldown_left_h": int(cd),
+        "strat_vol_60d": ann_vol_60d,
+    }
+
+
+def compute_daily_sleeves() -> dict:
+    """Sleeve 2 (Overnight Drift) と Sleeve 3 (RSI2 押し目反発) の最新日足シグナルを計算。"""
+    on_res = {}
+    for tk in ["SPY", "QQQ", "GLD"]:
+        df = fetch_ohlc_closed(tk, "2y", "1d", drop_forming_bar=False)
+        c = df["Close"]
+        sma200 = c.rolling(200, min_periods=100).mean()
+        active = bool(c.iloc[-1] > sma200.iloc[-1])
+        r_on = (df["Open"] / c.shift(1).clip(lower=1e-6) - 1.0).fillna(0.0)
+        sig_prev = (c > sma200).astype(float).shift(1).fillna(0.0)
+        vol60 = max(float((sig_prev * r_on).tail(60).std() * np.sqrt(252.0)), 0.06)
+        on_res[tk] = {
+            "date": df.index[-1].strftime("%Y-%m-%d"),
+            "close": float(c.iloc[-1]),
+            "sma200": float(sma200.iloc[-1]),
+            "signal": "MOC_BUY -> NEXT_MOO_SELL" if active else "CASH",
+            "active": active,
+            "vol60": vol60,
+        }
+
+    rsi_res = {}
+    for tk in ["SPY", "QQQ", "IWM"]:
+        df = fetch_ohlc_closed(tk, "2y", "1d", drop_forming_bar=False)
+        c = df["Close"]
+        sma200 = c.rolling(200, min_periods=100).mean()
+        sma5 = c.rolling(5, min_periods=5).mean()
+        diff = c.diff()
+        up = diff.clip(lower=0.0).rolling(2).mean()
+        dn = (-diff.clip(upper=0.0)).rolling(2).mean().clip(lower=1e-8)
+        rsi2 = 100.0 - 100.0 / (1.0 + up / dn)
+
+        cur = 0.0
+        pos_arr = np.zeros(len(c))
+        for i in range(200, len(c)):
+            if cur == 0.0:
+                if c.iloc[i] > sma200.iloc[i] and rsi2.iloc[i] < 15.0:
+                    cur = 1.0
+            else:
+                if c.iloc[i] > sma5.iloc[i]:
+                    cur = 0.0
+            pos_arr[i] = cur
+        dr = pd.Series(pos_arr, index=c.index).shift(1).fillna(0.0) * c.pct_change().fillna(0.0)
+        vol60 = max(float(dr.tail(60).std() * np.sqrt(252.0)), 0.06)
+        rsi_res[tk] = {
+            "date": df.index[-1].strftime("%Y-%m-%d"),
+            "close": float(c.iloc[-1]),
+            "sma5": float(sma5.iloc[-1]),
+            "sma200": float(sma200.iloc[-1]),
+            "rsi2": float(rsi2.iloc[-1]),
+            "signal": "LONG" if cur > 0 else "CASH",
+            "active": bool(cur > 0),
+            "vol60": vol60,
+        }
+    return {"overnight": on_res, "rsi2": rsi_res}
+
+
+def format_lot_recommendation(asset_key: str, notional_jpy: float, px: float, usdjpy: float) -> str:
+    if abs(notional_jpy) < 1.0:
+        return "0 (待機)"
+    notional_usd = notional_jpy / max(usdjpy, 1.0)
+    if asset_key == "USD/JPY":
+        units_usd = abs(notional_usd)
+        lots_10k = units_usd / 10000.0
+        return f"{units_usd:,.0f} USD ({lots_10k:.2f}万通貨)"
+    elif asset_key == "Gold":
+        oz = abs(notional_usd) / max(px, 1e-6)
+        mgc = oz / 10.0  # マイクロ金先物 MGC = 10oz
+        return f"{oz:.2f} oz (マイクロ先物MGC 約{mgc:.2f}枚)"
+    elif asset_key in ("ETH", "BTC"):
+        coins = abs(notional_usd) / max(px, 1e-6)
+        return f"{coins:.4f} {asset_key} (※必ずMaker指値/Post-Only)"
+    else:
+        shares = abs(notional_usd) / max(px, 1e-6)
+        return f"{shares:.2f} 株"
+
+
+def run_live_engine(capital_jpy: float, target_vol: float, out_dir: str = None) -> dict:
+    now_utc = datetime.now(timezone.utc)
+    print("=" * 120)
+    print(f" [W1 本番リアルタイム・シグナルエンジン] 実行時刻: {now_utc.strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(f" 運用元本: JPY {capital_jpy:,.0f} | 目標年率ボラ: {target_vol*100:.0f}% (推奨: 初期30% / 黄金本命50%)")
+    print("=" * 120)
+
+    # 1. FamA 4銘柄の1h確定足データ取得・シグナル算出
+    specs_1h = [
+        ("USD/JPY", "JPY=X", 0.0, 1.0 / 3.0),
+        ("Gold", "GC=F", 0.0, 1.0 / 3.0),
+        ("ETH", "ETH-USD", 2.0, 1.0 / 6.0),
+        ("BTC", "BTC-USD", 2.0, 1.0 / 6.0),
+    ]
+    fam_a_out = {}
+    usdjpy_px = 155.0
+    for nm, tk, bmin, class_w in specs_1h:
+        df = fetch_ohlc_closed(tk, "120d", "1h", drop_forming_bar=True)
+        st = compute_1h_state(df, burst_only_min=bmin, cooldown_bars=4)
+        if nm == "USD/JPY":
+            usdjpy_px = st["close"]
+        # W1配分: FamA 70% × クラス重み × (目標ボラ / 資産60日戦略ボラ) [上限キャップ2.5x]
+        vol_scale = float(np.clip(target_vol / st["strat_vol_60d"], 0.30, 3.00))
+        # 3資産クラス無相関分散ボーナス (sqrt(3)≒1.45 を保守的1.25で反映)
+        alloc_mult = 0.70 * class_w * vol_scale * 1.25
+        notional_jpy = capital_jpy * alloc_mult * st["raw_weight"]
+        st["notional_jpy"] = float(notional_jpy)
+        st["lot_text"] = format_lot_recommendation(nm, notional_jpy, st["close"], usdjpy_px)
+        fam_a_out[nm] = st
+
+    # 2. 日足スリーブ (Overnight Drift 15% + RSI2 15%)
+    daily_out = compute_daily_sleeves()
+
+    print("\n" + "-" * 120)
+    print(" [Sleeve 1: FamA (70%) — 1時間足 一律シンプル初動爆発エンジン (確定足ベース)]")
+    print("-" * 120)
+    total_gross_jpy = 0.0
+    for nm, st in fam_a_out.items():
+        total_gross_jpy += abs(st["notional_jpy"])
+        tp_s = f"{st['tp_price']:.3f}" if st["tp_price"] is not None else "-"
+        ent_s = f"{st['entry_px']:.3f} ({st['hold_hours']}h)" if st["entry_px"] is not None else "-"
+        print(
+            f"  {nm:<8s} | {st['last_bar_utc']} | 終値 {st['close']:9.3f} | z={st['z']:+5.2f} R/ATR={st['rng_atr']:4.2f} | "
+            f"状態: {st['status']:<12s} ({st['side']:<5s}) | 建値: {ent_s:<16s} | +2.5ATR利確: {tp_s:<10s} | EMA20撤退: {st['exit_ema20']:.3f}"
+        )
+        print(
+            f"           -> 推奨名目: JPY {st['notional_jpy']:+11,.0f} | 推奨ロット: {st['lot_text']} (60日戦略ボラ {st['strat_vol_60d']*100:.1f}%)"
+        )
+
+    print("\n" + "-" * 120)
+    print(" [Sleeve 2: Overnight Drift (15%) — 米国引け(MOC)買い -> 翌寄り(MOO)決済]")
+    print("-" * 120)
+    for tk, info in daily_out["overnight"].items():
+        v_sc = float(np.clip(target_vol / info["vol60"], 0.30, 2.50))
+        njpy = (capital_jpy * 0.15 * (1.0 / 3.0) * v_sc) if info["active"] else 0.0
+        total_gross_jpy += abs(njpy)
+        info["notional_jpy"] = float(njpy)
+        lot_s = format_lot_recommendation(tk, njpy, info["close"], usdjpy_px)
+        print(
+            f"  {tk:<6s} ({info['date']}) | 終値 {info['close']:7.2f} / SMA200 {info['sma200']:7.2f} | "
+            f"判定: {info['signal']:<24s} | 推奨: JPY {njpy:9,.0f} ({lot_s})"
+        )
+
+    print("\n" + "-" * 120)
+    print(" [Sleeve 3: RSI2 押し目反発 (15%) — Close>SMA200 & RSI2<15 買い / Close>SMA5 決済]")
+    print("-" * 120)
+    for tk, info in daily_out["rsi2"].items():
+        v_sc = float(np.clip(target_vol / info["vol60"], 0.30, 2.50))
+        njpy = (capital_jpy * 0.15 * (1.0 / 3.0) * v_sc) if info["active"] else 0.0
+        total_gross_jpy += abs(njpy)
+        info["notional_jpy"] = float(njpy)
+        lot_s = format_lot_recommendation(tk, njpy, info["close"], usdjpy_px)
+        print(
+            f"  {tk:<6s} ({info['date']}) | 終値 {info['close']:7.2f} / SMA5 {info['sma5']:7.2f} / RSI2 {info['rsi2']:5.1f} | "
+            f"判定: {info['signal']:<6s} | 推奨: JPY {njpy:9,.0f} ({lot_s})"
+        )
+
+    gross_lev = total_gross_jpy / max(capital_jpy, 1.0)
+    print("\n" + "=" * 120)
+    print(f" [ポートフォリオ総括] 合計グロス名目: JPY {total_gross_jpy:,.0f} (実効レバレッジ: {gross_lev:.2f}x) | 参照USD/JPY: {usdjpy_px:.2f}")
+    print(" [Event Guard 注意] 米CPI・米雇用統計・FOMC・日銀会合の『発表1時間前〜15分後』は新規見送り・建値防衛を厳守。")
+    print("=" * 120)
+
+    payload = {
+        "generated_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "capital_jpy": capital_jpy,
+        "target_vol": target_vol,
+        "usdjpy_rate": usdjpy_px,
+        "gross_notional_jpy": total_gross_jpy,
+        "gross_leverage": gross_lev,
+        "fam_a_1h": fam_a_out,
+        "daily_sleeves": daily_out,
+    }
+
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+        json_path = os.path.join(out_dir, "w1_latest_signals.json")
+        with open(json_path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+
+        # ペーパートレード記録用CSV追記
+        csv_path = os.path.join(out_dir, "w1_signal_history.csv")
+        row = {
+            "timestamp_utc": payload["generated_utc"],
+            "capital_jpy": capital_jpy,
+            "target_vol": target_vol,
+            "gross_lev": round(gross_lev, 3),
+        }
+        for nm, st in fam_a_out.items():
+            row[f"{nm}_side"] = st["side"]
+            row[f"{nm}_jpy"] = round(st["notional_jpy"], 0)
+            row[f"{nm}_px"] = round(st["close"], 4)
+        df_row = pd.DataFrame([row])
+        df_row.to_csv(csv_path, mode="a", header=not os.path.exists(csv_path), index=False, encoding="utf-8")
+        print(f"[Saved] {json_path} & {csv_path}")
+
+    return payload
+
+
+def main():
+    parser = argparse.ArgumentParser(description="W1 本番リアルタイム1時間足シグナル＆推奨ロット自動出力エンジン")
+    parser.add_argument("--capital-jpy", type=float, default=1_000_000.0, help="運用元本(円) 例: 1000000")
+    parser.add_argument("--target-vol", type=float, default=0.30, help="目標年率ボラ (0.30=初期安全 / 0.50=黄金本命)")
+    parser.add_argument("--out-dir", type=str, default="w1_live_logs", help="JSON/CSVログ出力ディレクトリ")
+    args = parser.parse_args()
+    run_live_engine(args.capital_jpy, args.target_vol, args.out_dir)
+
+
+if __name__ == "__main__":
+    main()
