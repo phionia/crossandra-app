@@ -4697,7 +4697,8 @@
           "equity": 2996697.0,
           "bench": 3000000.0,
           "dd_pct": -0.11,
-          "equity_2x": 2993394.0
+          "equity_2x": 2993394.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
@@ -5194,7 +5195,8 @@
           "equity": 3495186.0,
           "bench": 3500000.0,
           "dd_pct": -0.14,
-          "equity_2x": 3490372.0
+          "equity_2x": 3490372.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
@@ -5312,8 +5314,8 @@
       "ret_pct": -0.68,
       "ret_strict_2x_pct": -0.75,
       "dd_pct": -0.68,
-      "bench_ret_pct": -2.4,
-      "alpha_vs_spy_pct": 1.72,
+      "bench_ret_pct": 0.25,
+      "alpha_vs_spy_pct": -0.93,
       "realized_pnl_jpy": 0.0,
       "unrealized_pnl_jpy": -12185.0,
       "total_cost_jpy": 1058.0,
@@ -5365,7 +5367,7 @@
           "date": "2026-12-10",
           "equity": 1496141.0,
           "equity_2x": 1495083.0,
-          "bench": 1460475.0,
+          "bench": 1500000.0,
           "spy_jpy": 113667.3,
           "dd_pct": -0.26
         },
@@ -5373,7 +5375,7 @@
           "date": "2026-12-11",
           "equity": 1489823.0,
           "equity_2x": 1488764.0,
-          "bench": 1464064.0,
+          "bench": 1503686.0,
           "spy_jpy": 113946.6,
           "dd_pct": -0.68
         }
@@ -5504,7 +5506,8 @@
           "equity": 3498826.0,
           "bench": 3500000.0,
           "dd_pct": -0.03,
-          "equity_2x": 3497653.0
+          "equity_2x": 3497653.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
@@ -5757,7 +5760,8 @@
           "equity": 2997546.0,
           "bench": 3000000.0,
           "dd_pct": -0.08,
-          "equity_2x": 2995091.0
+          "equity_2x": 2995091.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
@@ -6259,7 +6263,8 @@
           "equity": 1497511.0,
           "bench": 1500000.0,
           "dd_pct": -0.17,
-          "equity_2x": 1495021.0
+          "equity_2x": 1495021.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
@@ -6497,7 +6502,8 @@
           "equity": 1998531.0,
           "bench": 2000000.0,
           "dd_pct": -0.07,
-          "equity_2x": 1997063.0
+          "equity_2x": 1997063.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
@@ -6833,8 +6839,8 @@
       "ret_pct": -0.17,
       "ret_strict_2x_pct": -0.35,
       "dd_pct": -0.18,
-      "bench_ret_pct": -1.71,
-      "alpha_vs_spy_pct": 1.55,
+      "bench_ret_pct": 0.25,
+      "alpha_vs_spy_pct": -0.42,
       "realized_pnl_jpy": -1691.0,
       "unrealized_pnl_jpy": 1114.0,
       "total_cost_jpy": 1796.0,
@@ -6895,7 +6901,7 @@
           "date": "2026-12-10",
           "equity": 999708.0,
           "equity_2x": 998784.0,
-          "bench": 980448.0,
+          "bench": 1000000.0,
           "spy_jpy": 113667.3,
           "dd_pct": -0.04
         },
@@ -6903,7 +6909,7 @@
           "date": "2026-12-11",
           "equity": 998308.0,
           "equity_2x": 996512.0,
-          "bench": 982857.0,
+          "bench": 1002457.0,
           "spy_jpy": 113946.6,
           "dd_pct": -0.18
         }
@@ -7126,8 +7132,8 @@
       "ret_pct": 0.16,
       "ret_strict_2x_pct": 0.06,
       "dd_pct": 0.0,
-      "bench_ret_pct": -1.71,
-      "alpha_vs_spy_pct": 1.88,
+      "bench_ret_pct": 0.25,
+      "alpha_vs_spy_pct": -0.09,
       "realized_pnl_jpy": 0.0,
       "unrealized_pnl_jpy": 2583.0,
       "total_cost_jpy": 1501.0,
@@ -7197,7 +7203,7 @@
           "date": "2026-12-10",
           "equity": 1500573.0,
           "equity_2x": 1499072.0,
-          "bench": 1470673.0,
+          "bench": 1500000.0,
           "spy_jpy": 113667.3,
           "dd_pct": -0.0
         },
@@ -7205,7 +7211,7 @@
           "date": "2026-12-11",
           "equity": 1502443.0,
           "equity_2x": 1500942.0,
-          "bench": 1474286.0,
+          "bench": 1503686.0,
           "spy_jpy": 113946.6,
           "dd_pct": 0.0
         }
@@ -7432,26 +7438,30 @@
           "date": "2026-12-04",
           "equity": 2996092.0,
           "bench": 3000000.0,
-          "dd_pct": -0.13
+          "dd_pct": -0.13,
+          "spy_jpy": 117173.6
         },
         {
           "date": "2026-12-06",
           "equity": 2988769.0,
           "bench": 2994836.0,
-          "dd_pct": -0.37
+          "dd_pct": -0.37,
+          "spy_jpy": 116971.91
         },
         {
           "date": "2026-12-07",
           "equity": 2995447.0,
           "bench": 3000000.0,
-          "dd_pct": -0.15
+          "dd_pct": -0.15,
+          "spy_jpy": 117173.6
         },
         {
           "date": "2026-12-08",
           "equity": 2972127.0,
           "bench": 2981110.0,
           "dd_pct": -0.93,
-          "equity_2x": 2963294.0
+          "equity_2x": 2963294.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
@@ -7855,26 +7865,30 @@
           "date": "2026-12-04",
           "equity": 1998583.0,
           "bench": 2000000.0,
-          "dd_pct": -0.07
+          "dd_pct": -0.07,
+          "spy_jpy": 117173.6
         },
         {
           "date": "2026-12-06",
           "equity": 1996549.0,
           "bench": 1996557.0,
-          "dd_pct": -0.17
+          "dd_pct": -0.17,
+          "spy_jpy": 116971.91
         },
         {
           "date": "2026-12-07",
           "equity": 1998680.0,
           "bench": 2000000.0,
-          "dd_pct": -0.07
+          "dd_pct": -0.07,
+          "spy_jpy": 117173.6
         },
         {
           "date": "2026-12-08",
           "equity": 1993328.0,
           "bench": 1987407.0,
           "dd_pct": -0.33,
-          "equity_2x": 1991156.0
+          "equity_2x": 1991156.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
@@ -8213,8 +8227,8 @@
       "ret_pct": 0.52,
       "ret_strict_2x_pct": 0.49,
       "dd_pct": -0.02,
-      "bench_ret_pct": -2.49,
-      "alpha_vs_spy_pct": 3.01,
+      "bench_ret_pct": -2.75,
+      "alpha_vs_spy_pct": 3.27,
       "realized_pnl_jpy": 455.0,
       "unrealized_pnl_jpy": 4514.0,
       "total_cost_jpy": 258.0,
@@ -8247,22 +8261,24 @@
         {
           "date": "2026-12-07",
           "equity": 1002003.0,
-          "bench": 1002748.0,
+          "bench": 1000000.0,
           "dd_pct": 0.0,
-          "equity_2x": 999604.0
+          "equity_2x": 999604.0,
+          "spy_jpy": 117173.6
         },
         {
           "date": "2026-12-08",
           "equity": 1000970.0,
-          "bench": 996434.0,
+          "bench": 993703.0,
           "dd_pct": -0.1,
-          "equity_2x": 1000630.0
+          "equity_2x": 1000630.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
           "equity": 1002341.0,
           "equity_2x": 1002113.0,
-          "bench": 999215.0,
+          "bench": 996477.0,
           "spy_jpy": 116760.8,
           "dd_pct": -0.05
         },
@@ -8270,7 +8286,7 @@
           "date": "2026-12-10",
           "equity": 1005447.0,
           "equity_2x": 1005219.0,
-          "bench": 972742.0,
+          "bench": 970076.0,
           "spy_jpy": 113667.3,
           "dd_pct": 0.0
         },
@@ -8278,7 +8294,7 @@
           "date": "2026-12-11",
           "equity": 1005206.0,
           "equity_2x": 1004948.0,
-          "bench": 975132.0,
+          "bench": 972460.0,
           "spy_jpy": 113946.6,
           "dd_pct": -0.02
         }
@@ -8376,8 +8392,8 @@
       "ret_pct": 0.55,
       "ret_strict_2x_pct": 0.48,
       "dd_pct": -0.26,
-      "bench_ret_pct": -2.49,
-      "alpha_vs_spy_pct": 3.04,
+      "bench_ret_pct": -2.75,
+      "alpha_vs_spy_pct": 3.3,
       "realized_pnl_jpy": 0.0,
       "unrealized_pnl_jpy": 10324.0,
       "total_cost_jpy": 2194.0,
@@ -8428,22 +8444,24 @@
         {
           "date": "2026-12-07",
           "equity": 3010657.0,
-          "bench": 3008244.0,
+          "bench": 3000000.0,
           "dd_pct": 0.0,
-          "equity_2x": 2995611.0
+          "equity_2x": 2995611.0,
+          "spy_jpy": 117173.6
         },
         {
           "date": "2026-12-08",
           "equity": 3000523.0,
-          "bench": 2989302.0,
+          "bench": 2981110.0,
           "dd_pct": -0.34,
-          "equity_2x": 2997763.0
+          "equity_2x": 2997763.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
           "equity": 3019663.0,
           "equity_2x": 3017469.0,
-          "bench": 2997646.0,
+          "bench": 2989431.0,
           "spy_jpy": 116760.8,
           "dd_pct": 0.0
         },
@@ -8451,7 +8469,7 @@
           "date": "2026-12-10",
           "equity": 3012533.0,
           "equity_2x": 3010339.0,
-          "bench": 2918225.0,
+          "bench": 2910228.0,
           "spy_jpy": 113667.3,
           "dd_pct": -0.39
         },
@@ -8459,7 +8477,7 @@
           "date": "2026-12-11",
           "equity": 3016564.0,
           "equity_2x": 3014370.0,
-          "bench": 2925396.0,
+          "bench": 2917379.0,
           "spy_jpy": 113946.6,
           "dd_pct": -0.26
         }
@@ -8581,26 +8599,30 @@
           "date": "2026-12-04",
           "equity": 99833.0,
           "bench": 100000.0,
-          "dd_pct": -0.17
+          "dd_pct": -0.17,
+          "spy_jpy": 117173.6
         },
         {
           "date": "2026-12-06",
           "equity": 99661.0,
           "bench": 99828.0,
-          "dd_pct": -0.34
+          "dd_pct": -0.34,
+          "spy_jpy": 116971.91
         },
         {
           "date": "2026-12-07",
           "equity": 99833.0,
           "bench": 100000.0,
-          "dd_pct": -0.17
+          "dd_pct": -0.17,
+          "spy_jpy": 117173.6
         },
         {
           "date": "2026-12-08",
           "equity": 99714.0,
           "bench": 99370.0,
           "dd_pct": -0.29,
-          "equity_2x": 99557.0
+          "equity_2x": 99557.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
@@ -8672,8 +8694,8 @@
       "ret_pct": 0.67,
       "ret_strict_2x_pct": 0.52,
       "dd_pct": 0.0,
-      "bench_ret_pct": -2.49,
-      "alpha_vs_spy_pct": 3.16,
+      "bench_ret_pct": -2.75,
+      "alpha_vs_spy_pct": 3.42,
       "realized_pnl_jpy": 0.0,
       "unrealized_pnl_jpy": 64.0,
       "total_cost_jpy": 150.0,
@@ -8697,22 +8719,24 @@
         {
           "date": "2026-12-07",
           "equity": 100102.0,
-          "bench": 100275.0,
+          "bench": 100000.0,
           "dd_pct": 0.0,
-          "equity_2x": 99701.0
+          "equity_2x": 99701.0,
+          "spy_jpy": 117173.6
         },
         {
           "date": "2026-12-08",
           "equity": 99992.0,
-          "bench": 99643.0,
+          "bench": 99370.0,
           "dd_pct": -0.11,
-          "equity_2x": 99853.0
+          "equity_2x": 99853.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
           "equity": 100243.0,
           "equity_2x": 100093.0,
-          "bench": 99922.0,
+          "bench": 99648.0,
           "spy_jpy": 116760.8,
           "dd_pct": 0.0
         },
@@ -8720,7 +8744,7 @@
           "date": "2026-12-10",
           "equity": 100555.0,
           "equity_2x": 100406.0,
-          "bench": 97274.0,
+          "bench": 97008.0,
           "spy_jpy": 113667.3,
           "dd_pct": 0.0
         },
@@ -8728,7 +8752,7 @@
           "date": "2026-12-11",
           "equity": 100671.0,
           "equity_2x": 100522.0,
-          "bench": 97513.0,
+          "bench": 97246.0,
           "spy_jpy": 113946.6,
           "dd_pct": 0.0
         }
@@ -8779,8 +8803,8 @@
       "ret_pct": 0.67,
       "ret_strict_2x_pct": 0.52,
       "dd_pct": 0.0,
-      "bench_ret_pct": -2.49,
-      "alpha_vs_spy_pct": 3.16,
+      "bench_ret_pct": -2.75,
+      "alpha_vs_spy_pct": 3.42,
       "realized_pnl_jpy": 0.0,
       "unrealized_pnl_jpy": 64.0,
       "total_cost_jpy": 150.0,
@@ -8804,22 +8828,24 @@
         {
           "date": "2026-12-07",
           "equity": 100102.0,
-          "bench": 100275.0,
+          "bench": 100000.0,
           "dd_pct": 0.0,
-          "equity_2x": 99701.0
+          "equity_2x": 99701.0,
+          "spy_jpy": 117173.6
         },
         {
           "date": "2026-12-08",
           "equity": 99992.0,
-          "bench": 99643.0,
+          "bench": 99370.0,
           "dd_pct": -0.11,
-          "equity_2x": 99853.0
+          "equity_2x": 99853.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
           "equity": 100243.0,
           "equity_2x": 100093.0,
-          "bench": 99922.0,
+          "bench": 99648.0,
           "spy_jpy": 116760.8,
           "dd_pct": 0.0
         },
@@ -8827,7 +8853,7 @@
           "date": "2026-12-10",
           "equity": 100555.0,
           "equity_2x": 100406.0,
-          "bench": 97274.0,
+          "bench": 97008.0,
           "spy_jpy": 113667.3,
           "dd_pct": 0.0
         },
@@ -8835,7 +8861,7 @@
           "date": "2026-12-11",
           "equity": 100671.0,
           "equity_2x": 100522.0,
-          "bench": 97513.0,
+          "bench": 97246.0,
           "spy_jpy": 113946.6,
           "dd_pct": 0.0
         }
@@ -9074,26 +9100,30 @@
           "date": "2026-12-04",
           "equity": 2997726.0,
           "bench": 3000000.0,
-          "dd_pct": -0.08
+          "dd_pct": -0.08,
+          "spy_jpy": 117173.6
         },
         {
           "date": "2026-12-06",
           "equity": 2997726.0,
           "bench": 2994836.0,
-          "dd_pct": -0.08
+          "dd_pct": -0.08,
+          "spy_jpy": 116971.91
         },
         {
           "date": "2026-12-07",
           "equity": 3001886.0,
-          "bench": 2960492.0,
-          "dd_pct": 0.0
+          "bench": 3000000.0,
+          "dd_pct": 0.0,
+          "spy_jpy": 117173.6
         },
         {
           "date": "2026-12-08",
           "equity": 2996803.0,
           "bench": 2981110.0,
           "dd_pct": -0.17,
-          "equity_2x": 2997669.0
+          "equity_2x": 2997669.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
@@ -9544,8 +9574,8 @@
       "ret_pct": -0.35,
       "ret_strict_2x_pct": -0.38,
       "dd_pct": -0.37,
-      "bench_ret_pct": -1.7,
-      "alpha_vs_spy_pct": 1.36,
+      "bench_ret_pct": -2.14,
+      "alpha_vs_spy_pct": 1.79,
       "realized_pnl_jpy": 1475.0,
       "unrealized_pnl_jpy": -11875.0,
       "total_cost_jpy": 995.0,
@@ -9650,15 +9680,16 @@
         {
           "date": "2026-12-08",
           "equity": 2996608.0,
-          "bench": 3013307.0,
+          "bench": 3000000.0,
           "dd_pct": -0.11,
-          "equity_2x": 2999191.0
+          "equity_2x": 2999191.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
           "equity": 2997890.0,
           "equity_2x": 2997311.0,
-          "bench": 3021718.0,
+          "bench": 3008374.0,
           "spy_jpy": 116760.8,
           "dd_pct": -0.07
         },
@@ -9666,7 +9697,7 @@
           "date": "2026-12-10",
           "equity": 3000152.0,
           "equity_2x": 2999334.0,
-          "bench": 2941660.0,
+          "bench": 2928669.0,
           "spy_jpy": 113667.3,
           "dd_pct": -0.02
         },
@@ -9674,7 +9705,7 @@
           "date": "2026-12-11",
           "equity": 2989600.0,
           "equity_2x": 2988605.0,
-          "bench": 2948888.0,
+          "bench": 2935865.0,
           "spy_jpy": 113946.6,
           "dd_pct": -0.37
         }
@@ -9977,8 +10008,8 @@
       "ret_pct": 0.09,
       "ret_strict_2x_pct": 0.07,
       "dd_pct": -0.08,
-      "bench_ret_pct": -1.7,
-      "alpha_vs_spy_pct": 1.79,
+      "bench_ret_pct": -2.14,
+      "alpha_vs_spy_pct": 2.23,
       "realized_pnl_jpy": 812.0,
       "unrealized_pnl_jpy": 0.0,
       "total_cost_jpy": 204.0,
@@ -9992,15 +10023,16 @@
         {
           "date": "2026-12-08",
           "equity": 999961.0,
-          "bench": 1004436.0,
+          "bench": 1000000.0,
           "dd_pct": -0.0,
-          "equity_2x": 999808.0
+          "equity_2x": 999808.0,
+          "spy_jpy": 116435.8
         },
         {
           "date": "2026-12-09",
           "equity": 1000727.0,
           "equity_2x": 1000631.0,
-          "bench": 1007239.0,
+          "bench": 1002791.0,
           "spy_jpy": 116760.8,
           "dd_pct": -0.02
         },
@@ -10008,7 +10040,7 @@
           "date": "2026-12-10",
           "equity": 1001722.0,
           "equity_2x": 1001592.0,
-          "bench": 980553.0,
+          "bench": 976223.0,
           "spy_jpy": 113667.3,
           "dd_pct": 0.0
         },
@@ -10016,7 +10048,7 @@
           "date": "2026-12-11",
           "equity": 1000889.0,
           "equity_2x": 1000685.0,
-          "bench": 982963.0,
+          "bench": 978622.0,
           "spy_jpy": 113946.6,
           "dd_pct": -0.08
         }
@@ -10131,11 +10163,11 @@
         "cost_drag_1x_pct": 0.17,
         "cost_drag_2x_pct": 0.34,
         "vol_ann_pct": 2.4,
-        "sharpe": 44.17,
+        "sharpe": null,
         "t_stat": 4.82,
         "p_value": 0.0,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 11.52,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
         "win_rate_pct": 100.0,
         "profit_factor": 9.99,
         "max_dd_pct": -0.27
@@ -10154,11 +10186,11 @@
         "cost_drag_1x_pct": 0.15,
         "cost_drag_2x_pct": 0.3,
         "vol_ann_pct": 1.6,
-        "sharpe": 17.82,
+        "sharpe": null,
         "t_stat": 2.25,
         "p_value": 0.012,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 8.93,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
         "win_rate_pct": 75.0,
         "profit_factor": 152.37,
         "max_dd_pct": -0.25
@@ -10177,60 +10209,14 @@
         "cost_drag_1x_pct": 0.15,
         "cost_drag_2x_pct": 0.3,
         "vol_ann_pct": 1.6,
-        "sharpe": 17.82,
+        "sharpe": null,
         "t_stat": 2.25,
         "p_value": 0.012,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 8.93,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
         "win_rate_pct": 75.0,
         "profit_factor": 152.37,
         "max_dd_pct": -0.25
-      },
-      {
-        "bot_key": "v3_fx_full",
-        "label": "FX V3.0 フル単体",
-        "generation": "LEGACY",
-        "tier_label": "FX単体",
-        "n_days": 5,
-        "n_ret": 4,
-        "stat_ready": false,
-        "ret_pct": 0.52,
-        "ret_ideal_pct": 0.55,
-        "ret_2x_pct": 0.49,
-        "cost_drag_1x_pct": 0.03,
-        "cost_drag_2x_pct": 0.06,
-        "vol_ann_pct": 1.6,
-        "sharpe": 13.18,
-        "t_stat": 1.66,
-        "p_value": 0.048,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 8.55,
-        "win_rate_pct": 75.0,
-        "profit_factor": 9.59,
-        "max_dd_pct": -0.24
-      },
-      {
-        "bot_key": "v3_fx_meta",
-        "label": "FX V3.0×メタML",
-        "generation": "LEGACY",
-        "tier_label": "シャドウML",
-        "n_days": 4,
-        "n_ret": 3,
-        "stat_ready": false,
-        "ret_pct": 0.09,
-        "ret_ideal_pct": 0.11,
-        "ret_2x_pct": 0.07,
-        "cost_drag_1x_pct": 0.02,
-        "cost_drag_2x_pct": 0.04,
-        "vol_ann_pct": 1.1,
-        "sharpe": 7.88,
-        "t_stat": 0.86,
-        "p_value": 0.195,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 6.42,
-        "win_rate_pct": 66.7,
-        "profit_factor": 5.31,
-        "max_dd_pct": -0.08
       },
       {
         "bot_key": "stockml_v3_us_r04_cta",
@@ -10246,14 +10232,60 @@
         "cost_drag_1x_pct": 0.14,
         "cost_drag_2x_pct": 0.28,
         "vol_ann_pct": 5.4,
-        "sharpe": 4.2,
+        "sharpe": null,
         "t_stat": 0.46,
         "p_value": 0.323,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 10.76,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
         "win_rate_pct": 66.7,
         "profit_factor": 1.92,
         "max_dd_pct": -0.43
+      },
+      {
+        "bot_key": "v2_hrp",
+        "label": "旧Crossandra V2 (HRP)",
+        "generation": "LEGACY",
+        "tier_label": "旧王者",
+        "n_days": 5,
+        "n_ret": 4,
+        "stat_ready": false,
+        "ret_pct": 0.55,
+        "ret_ideal_pct": 0.63,
+        "ret_2x_pct": 0.48,
+        "cost_drag_1x_pct": 0.08,
+        "cost_drag_2x_pct": 0.15,
+        "vol_ann_pct": 8.4,
+        "sharpe": null,
+        "t_stat": -0.02,
+        "p_value": 0.507,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
+        "win_rate_pct": 75.0,
+        "profit_factor": 0.98,
+        "max_dd_pct": -0.9
+      },
+      {
+        "bot_key": "v3_fx_full",
+        "label": "FX V3.0 フル単体",
+        "generation": "LEGACY",
+        "tier_label": "FX単体",
+        "n_days": 5,
+        "n_ret": 4,
+        "stat_ready": false,
+        "ret_pct": 0.52,
+        "ret_ideal_pct": 0.55,
+        "ret_2x_pct": 0.49,
+        "cost_drag_1x_pct": 0.03,
+        "cost_drag_2x_pct": 0.06,
+        "vol_ann_pct": 1.6,
+        "sharpe": null,
+        "t_stat": 1.66,
+        "p_value": 0.048,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
+        "win_rate_pct": 75.0,
+        "profit_factor": 9.59,
+        "max_dd_pct": -0.24
       },
       {
         "bot_key": "boost_blend",
@@ -10269,11 +10301,11 @@
         "cost_drag_1x_pct": 0.16,
         "cost_drag_2x_pct": 0.33,
         "vol_ann_pct": 2.3,
-        "sharpe": 3.95,
+        "sharpe": null,
         "t_stat": 0.61,
         "p_value": 0.271,
-        "dsr_pct": 2.1,
-        "ir_vs_spy": 7.29,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
         "win_rate_pct": 50.0,
         "profit_factor": 1.95,
         "max_dd_pct": -0.39
@@ -10292,14 +10324,37 @@
         "cost_drag_1x_pct": 0.1,
         "cost_drag_2x_pct": 0.2,
         "vol_ann_pct": 0.0,
-        "sharpe": 0.0,
+        "sharpe": null,
         "t_stat": 0.0,
         "p_value": 0.5,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 0.0,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
         "win_rate_pct": 0.0,
         "profit_factor": 1.0,
         "max_dd_pct": -0.18
+      },
+      {
+        "bot_key": "v3_fx_meta",
+        "label": "FX V3.0×メタML",
+        "generation": "LEGACY",
+        "tier_label": "シャドウML",
+        "n_days": 4,
+        "n_ret": 3,
+        "stat_ready": false,
+        "ret_pct": 0.09,
+        "ret_ideal_pct": 0.11,
+        "ret_2x_pct": 0.07,
+        "cost_drag_1x_pct": 0.02,
+        "cost_drag_2x_pct": 0.04,
+        "vol_ann_pct": 1.1,
+        "sharpe": null,
+        "t_stat": 0.86,
+        "p_value": 0.195,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
+        "win_rate_pct": 66.7,
+        "profit_factor": 5.31,
+        "max_dd_pct": -0.08
       },
       {
         "bot_key": "sat_v31_ladder",
@@ -10315,60 +10370,60 @@
         "cost_drag_1x_pct": 0.18,
         "cost_drag_2x_pct": 0.36,
         "vol_ann_pct": 0.0,
-        "sharpe": 0.0,
+        "sharpe": null,
         "t_stat": 0.0,
         "p_value": 0.5,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 0.0,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
         "win_rate_pct": 0.0,
         "profit_factor": 1.0,
         "max_dd_pct": -0.29
       },
       {
-        "bot_key": "stockml_v3_commod6",
-        "label": "★新V3.4 COMMOD6実物資産",
-        "generation": "NEW",
-        "tier_label": "新実物勝者",
-        "n_days": 2,
-        "n_ret": 1,
+        "bot_key": "jp_short_meta",
+        "label": "日本株短期×メタML",
+        "generation": "LEGACY",
+        "tier_label": "シャドウML",
+        "n_days": 4,
+        "n_ret": 3,
         "stat_ready": false,
-        "ret_pct": -0.68,
-        "ret_ideal_pct": -0.61,
-        "ret_2x_pct": -0.75,
-        "cost_drag_1x_pct": 0.07,
-        "cost_drag_2x_pct": 0.14,
-        "vol_ann_pct": 0.0,
-        "sharpe": 0.0,
-        "t_stat": 0.0,
-        "p_value": 0.5,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 0.0,
-        "win_rate_pct": 0.0,
-        "profit_factor": 1.0,
-        "max_dd_pct": -0.38
+        "ret_pct": -0.35,
+        "ret_ideal_pct": -0.31,
+        "ret_2x_pct": -0.38,
+        "cost_drag_1x_pct": 0.04,
+        "cost_drag_2x_pct": 0.07,
+        "vol_ann_pct": 3.5,
+        "sharpe": null,
+        "t_stat": -0.88,
+        "p_value": 0.81,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
+        "win_rate_pct": 33.3,
+        "profit_factor": 0.18,
+        "max_dd_pct": -0.37
       },
       {
-        "bot_key": "v2_hrp",
-        "label": "旧Crossandra V2 (HRP)",
-        "generation": "LEGACY",
-        "tier_label": "旧王者",
-        "n_days": 5,
-        "n_ret": 4,
+        "bot_key": "stockml_v3_us_r04",
+        "label": "新V3.4 米国株 R-04(L=3)",
+        "generation": "NEW",
+        "tier_label": "新US比較",
+        "n_days": 4,
+        "n_ret": 3,
         "stat_ready": false,
-        "ret_pct": 0.55,
-        "ret_ideal_pct": 0.63,
-        "ret_2x_pct": 0.48,
-        "cost_drag_1x_pct": 0.08,
-        "cost_drag_2x_pct": 0.15,
-        "vol_ann_pct": 8.4,
-        "sharpe": -0.13,
-        "t_stat": -0.02,
-        "p_value": 0.507,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 11.34,
-        "win_rate_pct": 75.0,
-        "profit_factor": 0.98,
-        "max_dd_pct": -0.9
+        "ret_pct": -0.46,
+        "ret_ideal_pct": -0.43,
+        "ret_2x_pct": -0.49,
+        "cost_drag_1x_pct": 0.03,
+        "cost_drag_2x_pct": 0.06,
+        "vol_ann_pct": 5.6,
+        "sharpe": null,
+        "t_stat": -0.87,
+        "p_value": 0.807,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
+        "win_rate_pct": 66.7,
+        "profit_factor": 0.09,
+        "max_dd_pct": -0.59
       },
       {
         "bot_key": "stockml_v3_all",
@@ -10384,11 +10439,11 @@
         "cost_drag_1x_pct": 0.14,
         "cost_drag_2x_pct": 0.28,
         "vol_ann_pct": 9.5,
-        "sharpe": -4.37,
+        "sharpe": null,
         "t_stat": -0.48,
         "p_value": 0.683,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 9.77,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
         "win_rate_pct": 66.7,
         "profit_factor": 0.42,
         "max_dd_pct": -0.89
@@ -10407,60 +10462,37 @@
         "cost_drag_1x_pct": 0.1,
         "cost_drag_2x_pct": 0.19,
         "vol_ann_pct": 4.1,
-        "sharpe": -5.95,
+        "sharpe": null,
         "t_stat": -0.65,
         "p_value": 0.742,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 8.29,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
         "win_rate_pct": 66.7,
         "profit_factor": 0.26,
         "max_dd_pct": -0.42
       },
       {
-        "bot_key": "v3_grand_master",
-        "label": "V3.0 グランドマスター",
-        "generation": "LEGACY",
-        "tier_label": "本番1軍",
-        "n_days": 7,
-        "n_ret": 6,
+        "bot_key": "stockml_v3_commod6",
+        "label": "★新V3.4 COMMOD6実物資産",
+        "generation": "NEW",
+        "tier_label": "新実物勝者",
+        "n_days": 2,
+        "n_ret": 1,
         "stat_ready": false,
-        "ret_pct": -1.27,
-        "ret_ideal_pct": -1.13,
-        "ret_2x_pct": -1.41,
-        "cost_drag_1x_pct": 0.14,
-        "cost_drag_2x_pct": 0.28,
-        "vol_ann_pct": 10.6,
-        "sharpe": -6.33,
-        "t_stat": -0.98,
-        "p_value": 0.836,
-        "dsr_pct": 0.0,
-        "ir_vs_spy": 6.93,
-        "win_rate_pct": 33.3,
-        "profit_factor": 0.32,
-        "max_dd_pct": -1.72
-      },
-      {
-        "bot_key": "jp_short_term",
-        "label": "日本株 短期スイング",
-        "generation": "LEGACY",
-        "tier_label": "シャドウ",
-        "n_days": 7,
-        "n_ret": 6,
-        "stat_ready": false,
-        "ret_pct": -2.36,
-        "ret_ideal_pct": -2.19,
-        "ret_2x_pct": -2.53,
-        "cost_drag_1x_pct": 0.17,
-        "cost_drag_2x_pct": 0.34,
-        "vol_ann_pct": 13.4,
-        "sharpe": -7.15,
-        "t_stat": -1.1,
-        "p_value": 0.865,
-        "dsr_pct": 0.0,
-        "ir_vs_spy": 3.78,
-        "win_rate_pct": 33.3,
-        "profit_factor": 0.06,
-        "max_dd_pct": -2.42
+        "ret_pct": -0.68,
+        "ret_ideal_pct": -0.61,
+        "ret_2x_pct": -0.75,
+        "cost_drag_1x_pct": 0.07,
+        "cost_drag_2x_pct": 0.14,
+        "vol_ann_pct": 0.0,
+        "sharpe": null,
+        "t_stat": 0.0,
+        "p_value": 0.5,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
+        "win_rate_pct": 0.0,
+        "profit_factor": 1.0,
+        "max_dd_pct": -0.38
       },
       {
         "bot_key": "v3_hrp14_small",
@@ -10476,60 +10508,37 @@
         "cost_drag_1x_pct": 0.08,
         "cost_drag_2x_pct": 0.16,
         "vol_ann_pct": 3.7,
-        "sharpe": -7.63,
+        "sharpe": null,
         "t_stat": -1.18,
         "p_value": 0.88,
-        "dsr_pct": 0.0,
-        "ir_vs_spy": 6.67,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
         "win_rate_pct": 33.3,
         "profit_factor": 0.2,
         "max_dd_pct": -0.73
       },
       {
-        "bot_key": "stockml_v3_us_r04",
-        "label": "新V3.4 米国株 R-04(L=3)",
-        "generation": "NEW",
-        "tier_label": "新US比較",
-        "n_days": 4,
-        "n_ret": 3,
-        "stat_ready": false,
-        "ret_pct": -0.46,
-        "ret_ideal_pct": -0.43,
-        "ret_2x_pct": -0.49,
-        "cost_drag_1x_pct": 0.03,
-        "cost_drag_2x_pct": 0.06,
-        "vol_ann_pct": 5.6,
-        "sharpe": -7.95,
-        "t_stat": -0.87,
-        "p_value": 0.807,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 7.95,
-        "win_rate_pct": 66.7,
-        "profit_factor": 0.09,
-        "max_dd_pct": -0.59
-      },
-      {
-        "bot_key": "jp_short_meta",
-        "label": "日本株短期×メタML",
+        "bot_key": "v3_grand_master",
+        "label": "V3.0 グランドマスター",
         "generation": "LEGACY",
-        "tier_label": "シャドウML",
-        "n_days": 4,
-        "n_ret": 3,
+        "tier_label": "本番1軍",
+        "n_days": 7,
+        "n_ret": 6,
         "stat_ready": false,
-        "ret_pct": -0.35,
-        "ret_ideal_pct": -0.31,
-        "ret_2x_pct": -0.38,
-        "cost_drag_1x_pct": 0.04,
-        "cost_drag_2x_pct": 0.07,
-        "vol_ann_pct": 3.5,
-        "sharpe": -8.06,
-        "t_stat": -0.88,
-        "p_value": 0.81,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 5.71,
+        "ret_pct": -1.27,
+        "ret_ideal_pct": -1.13,
+        "ret_2x_pct": -1.41,
+        "cost_drag_1x_pct": 0.14,
+        "cost_drag_2x_pct": 0.28,
+        "vol_ann_pct": 10.6,
+        "sharpe": null,
+        "t_stat": -0.98,
+        "p_value": 0.836,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
         "win_rate_pct": 33.3,
-        "profit_factor": 0.18,
-        "max_dd_pct": -0.37
+        "profit_factor": 0.32,
+        "max_dd_pct": -1.72
       },
       {
         "bot_key": "stockml_v3_jp5",
@@ -10545,14 +10554,37 @@
         "cost_drag_1x_pct": 0.12,
         "cost_drag_2x_pct": 0.25,
         "vol_ann_pct": 19.7,
-        "sharpe": -8.47,
+        "sharpe": null,
         "t_stat": -0.92,
         "p_value": 0.822,
-        "dsr_pct": 50.0,
-        "ir_vs_spy": 6.67,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
         "win_rate_pct": 33.3,
         "profit_factor": 0.06,
         "max_dd_pct": -2.23
+      },
+      {
+        "bot_key": "jp_short_term",
+        "label": "日本株 短期スイング",
+        "generation": "LEGACY",
+        "tier_label": "シャドウ",
+        "n_days": 7,
+        "n_ret": 6,
+        "stat_ready": false,
+        "ret_pct": -2.36,
+        "ret_ideal_pct": -2.19,
+        "ret_2x_pct": -2.53,
+        "cost_drag_1x_pct": 0.17,
+        "cost_drag_2x_pct": 0.34,
+        "vol_ann_pct": 13.4,
+        "sharpe": null,
+        "t_stat": -1.1,
+        "p_value": 0.865,
+        "dsr_pct": null,
+        "ir_vs_spy": null,
+        "win_rate_pct": 33.3,
+        "profit_factor": 0.06,
+        "max_dd_pct": -2.42
       }
     ],
     "corr_matrix": {

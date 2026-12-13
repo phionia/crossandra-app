@@ -83,44 +83,54 @@ def _audit_model_statistics(payload: Dict) -> Tuple[List[Dict], Dict]:
         eq = pd.to_numeric(g["equity_jpy"], errors="coerce").dropna()
         bn = pd.to_numeric(g["bench_spy_jpy"], errors="coerce").reindex(eq.index).ffill()
         n_obs = len(eq)
-        r = eq.pct_change().dropna()
-        rb = bn.pct_change().dropna()
+        meta = bots_meta.get(bk, {})
+        init_cap = float(meta.get("initial_capital") or (eq.iloc[0] if n_obs >= 1 else 1.0))
+        # ★ initial_capital を起点(Day -1)として含め、初日リターン欠落による符号反転を防止
+        eq_full = pd.concat([pd.Series([init_cap]), eq.reset_index(drop=True)], ignore_index=True)
+        bn_full = pd.concat([pd.Series([init_cap]), bn.reset_index(drop=True)], ignore_index=True)
+        r = eq_full.pct_change().dropna()
+        rb = bn_full.pct_change().dropna()
         n_ret = len(r)
 
         if n_ret >= 2:
-            ret_series_map[bk] = pd.Series(r.values, index=g.loc[r.index, "date"].values)
+            r_dates = g.loc[eq.index, "date"].values
+            ret_series_map[bk] = pd.Series(r.values[:len(r_dates)], index=r_dates[:len(r)])
 
-        meta = bots_meta.get(bk, {})
         label = meta.get("label", bk)
         tier_lbl = meta.get("tier_label", str(g["tier"].iloc[-1]) if "tier" in g.columns else "")
-        ret_tot = float(meta.get("ret_pct", (eq.iloc[-1] / max(eq.iloc[0], 1.0) - 1.0) * 100.0)) if n_obs >= 1 else 0.0
+        ret_tot = float(meta.get("ret_pct", (eq.iloc[-1] / max(init_cap, 1.0) - 1.0) * 100.0)) if n_obs >= 1 else 0.0
         ret_ideal = float(meta.get("ret_ideal_pct", ret_tot))
         ret_2x = float(meta.get("ret_strict_2x_pct", ret_tot))
         cost_drag_1x = round(ret_ideal - ret_tot, 2)
         cost_drag_2x = round(ret_ideal - ret_2x, 2)
 
-        if n_ret >= 3:
+        stat_ready = n_ret >= 20
+        if stat_ready:
             mean_d = float(r.mean())
             std_d = float(r.std(ddof=1))
             vol_ann = std_d * math.sqrt(252.0) * 100.0
             sr_ann = (mean_d / max(std_d, 1e-8)) * math.sqrt(252.0) if std_d > 1e-8 else 0.0
             t_stat = (mean_d / max(std_d, 1e-8)) * math.sqrt(n_ret) if std_d > 1e-8 else 0.0
             p_val = float(1.0 - norm.cdf(t_stat))
-            sk = float(r.skew()) if n_ret >= 5 and np.isfinite(r.skew()) else 0.0
-            ku = float(r.kurt() + 3.0) if n_ret >= 5 and np.isfinite(r.kurt()) else 3.0
+            sk = float(r.skew()) if np.isfinite(r.skew()) else 0.0
+            ku = float(r.kurt() + 3.0) if np.isfinite(r.kurt()) else 3.0
             dsr_pct = _deflated_sharpe_prob(sr_ann, n_ret, sk, ku, N_TRIALS_LEDGER) * 100.0
 
             ex = r - rb.reindex(r.index).fillna(0.0)
-            ir_ann = (float(ex.mean()) / max(float(ex.std(ddof=1)), 1e-8)) * math.sqrt(252.0) if float(ex.std(ddof=1)) > 1e-8 else 0.0
+            ex_sd = float(ex.std(ddof=1))
+            ir_ann = (float(ex.mean()) / max(ex_sd, 1e-8)) * math.sqrt(252.0) if ex_sd > 1e-8 else 0.0
             win_rate = float((r > 0).mean() * 100.0)
             gains = float(r[r > 0].sum())
             losses = abs(float(r[r < 0].sum()))
             pf = round(gains / max(losses, 1e-8), 2) if losses > 1e-8 else (9.99 if gains > 0 else 1.0)
         else:
-            vol_ann = sr_ann = t_stat = ir_ann = 0.0
+            vol_ann = float(r.std(ddof=1) * math.sqrt(252.0) * 100.0) if n_ret >= 2 else 0.0
+            sr_ann = None
+            t_stat = 0.0
             p_val = 0.5
-            dsr_pct = 50.0
-            win_rate = 0.0
+            dsr_pct = None
+            ir_ann = None
+            win_rate = float((r > 0).mean() * 100.0) if n_ret >= 1 else 0.0
             pf = 1.0
 
         stats_rows.append({
@@ -130,24 +140,27 @@ def _audit_model_statistics(payload: Dict) -> Tuple[List[Dict], Dict]:
             "tier_label": tier_lbl,
             "n_days": n_obs,
             "n_ret": n_ret,
-            "stat_ready": n_ret >= 20,
+            "stat_ready": stat_ready,
             "ret_pct": round(ret_tot, 2),
             "ret_ideal_pct": round(ret_ideal, 2),
             "ret_2x_pct": round(ret_2x, 2),
             "cost_drag_1x_pct": cost_drag_1x,
             "cost_drag_2x_pct": cost_drag_2x,
             "vol_ann_pct": round(vol_ann, 1),
-            "sharpe": round(sr_ann, 2),
+            "sharpe": round(sr_ann, 2) if sr_ann is not None else None,
             "t_stat": round(t_stat, 2),
             "p_value": round(p_val, 3),
-            "dsr_pct": round(dsr_pct, 1),
-            "ir_vs_spy": round(ir_ann, 2),
+            "dsr_pct": round(dsr_pct, 1) if dsr_pct is not None else None,
+            "ir_vs_spy": round(ir_ann, 2) if ir_ann is not None else None,
             "win_rate_pct": round(win_rate, 1),
             "profit_factor": pf,
             "max_dd_pct": round(float(pd.to_numeric(g["dd_pct"], errors="coerce").min()), 2) if "dd_pct" in g.columns else 0.0,
         })
 
-    stats_rows.sort(key=lambda x: (x["sharpe"], x["ret_pct"]), reverse=True)
+    stats_rows.sort(
+        key=lambda x: (1 if x["stat_ready"] else 0, x["sharpe"] if x["sharpe"] is not None else -999.0, x["ret_pct"]),
+        reverse=True,
+    )
 
     # 8モデル間 ライブ実測相関マトリクス
     corr_out = {"assets": [], "labels": [], "matrix": [], "n_days": 0}
@@ -360,10 +373,14 @@ def _write_markdown_report(audit: Dict, payload: Dict) -> None:
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for r in audit["model_stats"]:
+        sr_s = f"{r['sharpe']:+.2f}" if r.get("sharpe") is not None else "--"
+        t_s = f"{r['t_stat']:+.2f}" if r.get("stat_ready") else "--"
+        dsr_s = f"{r['dsr_pct']:.1f}%" if r.get("dsr_pct") is not None else "--"
+        ir_s = f"{r['ir_vs_spy']:+.2f}" if r.get("ir_vs_spy") is not None else "--"
         lines.append(
             f"| {r['label']} | {r['tier_label']} | {r['n_days']} | {r['ret_pct']:+.2f}% | {r['ret_ideal_pct']:+.2f}% | "
-            f"{r['ret_2x_pct']:+.2f}% | -{r['cost_drag_1x_pct']:.2f}% | {r['sharpe']:+.2f} | {r['t_stat']:+.2f} | "
-            f"{r['dsr_pct']:.1f}% | {r['ir_vs_spy']:+.2f} | {r['max_dd_pct']:.2f}% |"
+            f"{r['ret_2x_pct']:+.2f}% | -{r['cost_drag_1x_pct']:.2f}% | {sr_s} | {t_s} | "
+            f"{dsr_s} | {ir_s} | {r['max_dd_pct']:.2f}% |"
         )
 
     aa = audit["armor_audit"]

@@ -1079,7 +1079,20 @@ def run_daily_pipeline():
 
         alloc_sat_taxopt = {tk: round(float(w), 4) for tk, w in (tax_res.get("sat_alloc_weights") or {}).items() if tk in prices}
     except Exception as e:
-        print(f"[WARN] Satellite V3.1 bots skipped: {e}")
+        print(f"[WARN] Satellite V3.3 bots skipped: {e}")
+
+    # ★ 新FX Crossandra V3.5-A (21特徴 + Flight-to-Fundamentals + Q10ブレーキ / 旧v3_fx_fullは凍結維持)
+    alloc_fx_v35a = {}
+    fx_v35a_web = {}
+    try:
+        from engine.crossandra_v3 import run_crossandra_v3_signal
+        fx35_res = run_crossandra_v3_signal(capital_jpy=3_000_000.0, mode="V3_FULL", save_log=False)
+        pos_35 = round(float(fx35_res.get("usdjpy_net_pos", 0.0)), 4)
+        if abs(pos_35) > 1e-4:
+            alloc_fx_v35a["USD/JPY"] = pos_35
+        fx_v35a_web = fx35_res
+    except Exception as e:
+        print(f"[WARN] Crossandra V3.5-A FX bot skipped: {e}")
 
     payload = {
         "generated_at_jst": now_jst.strftime("%Y-%m-%d %H:%M JST"),
@@ -1119,8 +1132,9 @@ def run_daily_pipeline():
             "stockml_v3_jp5":        {"name": "✨[新V3.4] 日本株5本柱 (+SE11/MF8/権利落ち除外)", "alloc": alloc_sm_jp5, "mode": "JP_SHORT", "generation": "NEW"},
             "stockml_v3_cta":        {"name": "✨[新V3.4] CTA_NE6_VT12", "alloc": alloc_sm_cta, "mode": "V3_NEW", "generation": "NEW"},
             "stockml_v3_hrp14":      {"name": "✨[新V3.4] 13本因果HRP (全体VT10%・無ヘッジ統一)", "alloc": alloc_sm_hrp14, "mode": "V3_NEW", "generation": "NEW"},
-            "sat_v31_ladder":        {"name": "🚀[サテライト] LADDER_10M (1.6xラチェット・100万〜)", "alloc": alloc_sat_ladder, "mode": "V3_NEW", "generation": "NEW"},
-            "sat_v31_taxopt":        {"name": "🚀[サテライト] TAX_OPT (分離課税20.315%のみ・1.3x)", "alloc": alloc_sat_taxopt, "mode": "V3_NEW", "generation": "NEW"},
+            "sat_v31_ladder":        {"name": "🚀[サテライトV3.3] LADDER_10M (1.6xラチェット・Hawkes+M10)", "alloc": alloc_sat_ladder, "mode": "V3_NEW", "generation": "NEW"},
+            "sat_v31_taxopt":        {"name": "🚀[サテライトV3.3] TAX_OPT (分離課税20.315%のみ・1.3x)", "alloc": alloc_sat_taxopt, "mode": "V3_NEW", "generation": "NEW"},
+            "fx_v35a_full":          {"name": "✨[新FX V3.5-A] Crossandra V3.5-A (21特徴+Q10+Carry+月末+COT)", "alloc": alloc_fx_v35a, "mode": "V3_NEW", "generation": "NEW"},
             "v3_grand_master": {"name": "📦[旧] Crossandra V3.0 グランドマスター (4軸装甲+MOT)", "alloc": alloc_v3_gm, "mode": "V3", "generation": "LEGACY"},
             "v3_hrp14_small":  {"name": "★V3.0 第3エンジン: 厳選14本因果HRP (ETF合算)", "alloc": alloc_v3_hrp14, "mode": "V3"},
             "jp_short_term":   {"name": "★日本株 短期スイング×6大テーマ (翌朝09:00発注票)", "alloc": alloc_jp_short, "mode": "JP_SHORT"},
@@ -1145,6 +1159,7 @@ def run_daily_pipeline():
                 "v3_full_jpy": round(v3_fx_full_jpy, 3),
                 "v21_eur": round(v21_eur_pos, 3),
             },
+            "fx_v35a": fx_v35a_web,
             "governance": {
                 "freeze_start": "2026-12-06",
                 "freeze_end": "2027-06-06",

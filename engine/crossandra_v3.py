@@ -48,8 +48,11 @@ JST = timezone(timedelta(hours=9))
 # ---------------------------------------------------------
 def _resolve_fx_root() -> Path:
     colab_drive = Path("/content/drive/MyDrive")
+    repo_root = Path(__file__).resolve().parent.parent
     if colab_drive.exists():
         root = colab_drive / "Crossandra_FX_Lab"
+    elif (repo_root / "data").exists():
+        root = repo_root / "data" / "fx_v35a"
     else:
         root = Path("./Crossandra_FX_Lab")
     for sub in ("datasets", "runs", "masters", "models"):

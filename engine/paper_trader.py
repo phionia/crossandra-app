@@ -185,6 +185,22 @@ BOT_SPECS = {
         "ma200_switch_only": False,
         "allow_margin_up_to": 1.50,
     },
+    "fx_v35a_full": {
+        "label": "★新FX Crossandra V3.5-A",
+        "generation": "NEW",
+        "tier": "PROD_NEW",
+        "tier_label": "新FX本番",
+        "calendar": "US",
+        "cadence_label": "21特徴(Flight-to-Fundamentals+Q10)70%+G10Carry30%+月末25%+COT20% 日次",
+        "initial_capital": 3_000_000.0,
+        "etf_deadband": 0.03,
+        "fx_deadband": 0.02,
+        "crypto_deadband": 0.06,
+        "apply_hrp_fx_hedge": False,
+        "apply_new_hrp_fx_hedge": False,
+        "daily_stock_exec": False,
+        "ma200_switch_only": False,
+    },
     # ==================== 📦 旧モデル (継続記録・比較検証用・一切停止しない) ====================
     "v3_grand_master": {
         "label": "V3.0 グランドマスター",
@@ -804,11 +820,14 @@ def run_paper_trading_step(payload: Dict) -> Dict:
         ret_ideal_pct = ((eq_ideal / init_cap) - 1.0) * 100.0
         ret_strict_2x_pct = ((eq_strict_2x / init_cap) - 1.0) * 100.0
 
+        curve = acct.get("equity_curve", [])
+        # ★ 開始日当日(Day 0)に同一market_dateで複数回実行された場合も、
+        #   bench_spy_init_jpy を当日の確定 spy_jpy_now に同期し初日ベンチマークズレを根絶
+        if acct.get("started_at") == bot_mkt_date and (len(curve) == 0 or (len(curve) == 1 and curve[0].get("date") == bot_mkt_date)):
+            acct["bench_spy_init_jpy"] = round(spy_jpy_now, 2)
         bench_init = float(acct.get("bench_spy_init_jpy", spy_jpy_now))
         bench_eq = init_cap * (spy_jpy_now / max(bench_init, 1e-6))
         bench_ret_pct = ((bench_eq / init_cap) - 1.0) * 100.0
-
-        curve = acct.get("equity_curve", [])
         pt = {
             "date": bot_mkt_date,
             "equity": round(eq_now, 0),

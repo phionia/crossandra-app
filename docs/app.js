@@ -2099,8 +2099,13 @@ function renderResearchAudit() {
         </thead>
         <tbody>
           ${showStats.map((m) => {
-            const readyTag = m.stat_ready ? "" : " <span class='card-meta'>(蓄積中)</span>";
-            const dsrCls = m.stat_ready ? (m.dsr_pct >= 95 ? "accent-green" : (m.dsr_pct < 50 ? "accent-red" : "accent-amber")) : "";
+            const ready = Boolean(m.stat_ready) && m.sharpe != null;
+            const readyTag = ready ? "" : " <span class='card-meta'>(蓄積中)</span>";
+            const srText = ready ? `${m.sharpe >= 0 ? "+" : ""}${Number(m.sharpe).toFixed(2)}` : `<span class='card-meta'>--</span>`;
+            const srCls = ready ? (m.sharpe >= 0 ? "accent-green" : "accent-red") : "";
+            const dsrText = ready && m.dsr_pct != null ? `${Number(m.dsr_pct).toFixed(1)}%` : `<span class='card-meta'>--</span>`;
+            const dsrCls = ready && m.dsr_pct != null ? (m.dsr_pct >= 95 ? "accent-green" : (m.dsr_pct < 50 ? "accent-red" : "accent-amber")) : "";
+            const irText = ready && m.ir_vs_spy != null ? `${m.ir_vs_spy >= 0 ? "+" : ""}${Number(m.ir_vs_spy).toFixed(2)}` : `<span class='card-meta'>--</span>`;
             return `
               <tr>
                 <td><strong>${m.label}</strong>${readyTag}</td>
@@ -2109,9 +2114,9 @@ function renderResearchAudit() {
                 <td>${m.ret_ideal_pct >= 0 ? "+" : ""}${m.ret_ideal_pct.toFixed(2)}%</td>
                 <td class="${m.ret_2x_pct >= 0 ? "accent-green" : "accent-red"}">${m.ret_2x_pct >= 0 ? "+" : ""}${m.ret_2x_pct.toFixed(2)}%</td>
                 <td class="accent-amber">-${m.cost_drag_1x_pct.toFixed(2)}%</td>
-                <td class="${m.sharpe >= 0 ? "accent-green" : "accent-red"}">${m.sharpe >= 0 ? "+" : ""}${m.sharpe.toFixed(2)}</td>
-                <td class="${dsrCls}">${m.dsr_pct.toFixed(1)}%</td>
-                <td>${m.ir_vs_spy >= 0 ? "+" : ""}${m.ir_vs_spy.toFixed(2)}</td>
+                <td class="${srCls}">${srText}</td>
+                <td class="${dsrCls}">${dsrText}</td>
+                <td>${irText}</td>
                 <td class="accent-red">${m.max_dd_pct.toFixed(2)}%</td>
               </tr>
             `;
