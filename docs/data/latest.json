@@ -1159,7 +1159,7 @@
       "v21_pos": 0.5061752064816143,
       "tail_brake": 0.4361200637194088,
       "month_end_sig": 0.0,
-      "cot_z": NaN,
+      "cot_z": null,
       "cot_sig": 0.0,
       "usdjpy_net_pos": 0.35432264453712997,
       "usdjpy_notional_jpy": 1062967.93361139,

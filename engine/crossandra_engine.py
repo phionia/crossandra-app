@@ -1240,7 +1240,20 @@ def run_daily_pipeline():
         print(f"[WARN] Execution lab skipped: {e}")
         payload["execution_lab"] = {}
 
+    def _sanitize_json(obj):
+        if isinstance(obj, dict):
+            return {k: _sanitize_json(v) for k, v in obj.items()}
+        if isinstance(obj, list):
+            return [_sanitize_json(v) for v in obj]
+        if isinstance(obj, tuple):
+            return [_sanitize_json(v) for v in obj]
+        if isinstance(obj, (float, np.floating)):
+            fv = float(obj)
+            return None if (math.isnan(fv) or math.isinf(fv)) else fv
+        return obj
+
+    payload = _sanitize_json(payload)
     with open(WEB_DATA_PATH, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
+        json.dump(payload, f, ensure_ascii=False, indent=2, allow_nan=False)
     print(f"[Web Data Updated] {WEB_DATA_PATH}")
     return payload, cfg
