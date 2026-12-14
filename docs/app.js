@@ -3206,7 +3206,18 @@ boot().catch((err) => {
         const c30 = Number(p30.initial_capital_jpy || d30.capital_jpy || 100000);
         const e30 = Number(p30.equity_jpy || c30);
         const rt30 = ((e30 / c30) - 1) * 100;
-        rows.push(`<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.12);opacity:0.9;">🛡️ 併走記録 (目標ボラ30%): 資産 ¥${Math.round(e30).toLocaleString()} (${rt30 >= 0 ? "+" : ""}${rt30.toFixed(2)}%) | レバ ${Number(d30.gross_leverage || 0).toFixed(2)}x</div>`);
+        rows.push(`<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.12);opacity:0.9;">🛡️ 併走記録 (W1.1 目標ボラ30%): 資産 ¥${Math.round(e30).toLocaleString()} (${rt30 >= 0 ? "+" : ""}${rt30.toFixed(2)}%) | レバ ${Number(d30.gross_leverage || 0).toFixed(2)}x</div>`);
+      }
+    } catch (_) {}
+    try {
+      const rsh = await fetch(`./data/w1_shadow_pure.json?t=${Date.now()}`, { cache: "no-store" });
+      if (rsh.ok) {
+        const dsh = await rsh.json();
+        const psh = dsh.paper_state || {};
+        const csh = Number(psh.initial_capital_jpy || dsh.capital_jpy || 100000);
+        const esh = Number(psh.equity_jpy || csh);
+        const rtsh = ((esh / csh) - 1) * 100;
+        rows.push(`<div style="margin-top:3px;opacity:0.8;">🔬 シャドウ比較 (旧純粋W1.0 50%): 資産 ¥${Math.round(esh).toLocaleString()} (${rtsh >= 0 ? "+" : ""}${rtsh.toFixed(2)}%) | レバ ${Number(dsh.gross_leverage || 0).toFixed(2)}x</div>`);
       }
     } catch (_) {}
     const listHtml = rows.join("");

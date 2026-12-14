@@ -40,7 +40,7 @@ warnings.filterwarnings("ignore")
 
 
 def fetch_ohlc_closed(ticker: str, period: str, interval: str, drop_forming_bar: bool = True) -> pd.DataFrame:
-    """Yahoo FinanceからOHLCを取得し、形成中の未確定バーを除外して確定足のみ返す。"""
+    """Yahoo FinanceからOHLCVを取得し、形成中の未確定バーを除外して確定足のみ返す。"""
     df = yf.download(ticker, period=period, interval=interval, auto_adjust=True, progress=False, threads=False)
     if df is None or len(df) == 0:
         raise RuntimeError(f"データ取得失敗: {ticker} ({interval})")
@@ -48,28 +48,34 @@ def fetch_ohlc_closed(ticker: str, period: str, interval: str, drop_forming_bar:
         df.columns = df.columns.get_level_values(0)
     if getattr(df.index, "tz", None) is not None:
         df.index = df.index.tz_convert("UTC").tz_localize(None)
-    df = df[["Open", "High", "Low", "Close"]].dropna().astype(float)
+    cols = ["Open", "High", "Low", "Close"]
+    if "Volume" in df.columns:
+        cols.append("Volume")
+    df = df[cols].dropna().astype(float)
+    if "Volume" not in df.columns:
+        df["Volume"] = 0.0
     df = df[~df.index.duplicated(keep="last")].sort_index()
 
     if drop_forming_bar and interval == "1h" and len(df) > 2:
         now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
         last_ts = df.index[-1]
-        # 1時間足バーの開始時刻から60分経過していない場合は形成中とみなして除外
         if (now_utc - last_ts).total_seconds() < 3600:
             df = df.iloc[:-1]
     return df
 
 
-def compute_1h_state(df: pd.DataFrame, burst_only_min: float = 0.0, cooldown_bars: int = 4) -> dict:
+def compute_1h_state(df: pd.DataFrame, burst_only_min: float = 0.0, cooldown_bars: int = 4,
+                     use_w11_physics: bool = True) -> dict:
     """
-    Phase LXII 確定版「完全一律シンプル1h初動爆発エンジン」を実行し、
-    最新確定足時点のポジション状態・価格目標・クールダウン残時間・60日実現ボラを返す。
+    Phase LXIV 昇格確定版 W1.1 (案C: ホークス余震強度 λ_i ＋ 離散レヴィ面積 A_XV 搭載)。
+    use_w11_physics=False で旧純粋 W1.0 (シャドウ比較用) を完全再現。
     """
     idx = df.index
     O = df["Open"].values.astype(float)
     H = df["High"].values.astype(float)
     L = df["Low"].values.astype(float)
     C = df["Close"].values.astype(float)
+    V = df["Volume"].values.astype(float) if "Volume" in df.columns else np.zeros(len(C))
     n = len(C)
     sC = pd.Series(C, index=idx)
 
@@ -83,6 +89,43 @@ def compute_1h_state(df: pd.DataFrame, burst_only_min: float = 0.0, cooldown_bar
     rng = np.maximum(H - L, 1e-8)
     rng_a = rng / atr20
     body_r = np.abs(C - O) / rng
+
+    # W1.1 物理特徴量 (Rogers-Satchell + BV20 -> ホークス強度 λ_i ＆ 離散レヴィ面積 A_XV / 完全因果)
+    eps = 1e-10
+    rs_var = np.maximum(
+        np.log(np.maximum(H, eps) / np.maximum(C, eps)) * np.log(np.maximum(H, eps) / np.maximum(O, eps))
+        + np.log(np.maximum(L, eps) / np.maximum(C, eps)) * np.log(np.maximum(L, eps) / np.maximum(O, eps)),
+        0.0,
+    )
+    rs_sig = np.sqrt(rs_var)
+    log_r = np.log(np.maximum(C, eps) / np.maximum(prev_c, eps))
+    log_r[0] = 0.0
+    abs_r = np.abs(log_r)
+    bp_prod = pd.Series(abs_r, index=idx).shift(1) * pd.Series(abs_r, index=idx).shift(2)
+    bv20 = (math.pi / 2.0) * bp_prod.rolling(19, min_periods=10).mean().clip(lower=1e-12)
+    bv_fallback = pd.Series(rs_sig, index=idx).expanding(min_periods=1).median().clip(lower=1e-6)
+    bv_sig = np.sqrt(bv20).fillna(bv_fallback).values
+    jump_j = np.clip(rs_sig / (bv_sig + 1e-8), 0.0, 8.0)
+
+    lam = np.zeros(n, dtype=float)
+    mu0, alpha, beta = 0.10, 0.15, 0.25
+    decay = math.exp(-beta)
+    cur_l = mu0
+    for i in range(1, n):
+        cur_l = mu0 + decay * (cur_l - mu0) + alpha * (1.0 if jump_j[i - 1] > 1.8 else 0.0)
+        lam[i] = cur_l
+
+    has_vol = float(np.mean(V[:min(50, n)] > 0)) > 0.5
+    v_series = np.log(np.maximum(V, 0.0) + 1.0) if has_vol else np.log(np.maximum(rng_a, 0.05))
+    dx = np.diff(np.log(np.maximum(C, eps)), prepend=np.log(max(C[0], eps)))
+    dv = np.diff(v_series, prepend=v_series[0])
+    dx_prev = np.roll(dx, 1)
+    dv_prev = np.roll(dv, 1)
+    dx_prev[0], dv_prev[0] = 0.0, 0.0
+    levy_inc = 0.5 * (dx * dv_prev - dv * dx_prev)
+    s_levy = pd.Series(levy_inc, index=idx).rolling(16, min_periods=8).sum().fillna(0.0)
+    levy_sd = s_levy.rolling(100, min_periods=20).std().clip(lower=1e-8)
+    levy_z = (s_levy / levy_sd).clip(-4.0, 4.0).fillna(0.0).values
 
     pos = np.zeros(n, dtype=float)
     cur, size, rem_frac, entry_px, entry_atr, hold, cd = 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0
@@ -109,6 +152,15 @@ def compute_1h_state(df: pd.DataFrame, burst_only_min: float = 0.0, cooldown_bar
                     sc = float(np.clip((rng_a[i] / 1.5) * bw, 0.40, 2.00))
                     aligned = (cur > 0 and ema20[i] > ema50[i]) or (cur < 0 and ema20[i] < ema50[i])
                     sc *= (1.25 if aligned else 0.60)
+                    if use_w11_physics:
+                        if 0.15 <= lam[i] <= 0.45:
+                            sc *= 1.15
+                        elif lam[i] > 0.65:
+                            sc *= 0.75
+                        if cur * levy_z[i] > 0.5:
+                            sc *= 1.15
+                        elif cur * levy_z[i] < -0.5:
+                            sc *= 0.80
                     size = sc
                     last_event = "NEW_LONG" if cur > 0 else "NEW_SHORT"
                 else:
@@ -164,6 +216,8 @@ def compute_1h_state(df: pd.DataFrame, burst_only_min: float = 0.0, cooldown_bar
         "exit_ema20": float(ema20[-1]),
         "cooldown_left_h": int(cd),
         "strat_vol_60d": ann_vol_60d,
+        "hawkes_lam": float(lam[-1]),
+        "levy_z": float(levy_z[-1]),
     }
 
 
@@ -243,10 +297,11 @@ def format_lot_recommendation(asset_key: str, notional_jpy: float, px: float, us
         return f"{shares:.2f} 株"
 
 
-def run_live_engine(capital_jpy: float, target_vol: float, out_dir: str = None) -> dict:
+def run_live_engine(capital_jpy: float, target_vol: float, out_dir: str = None, use_w11_physics: bool = True) -> dict:
     now_utc = datetime.now(timezone.utc)
+    eng_ver = "W1.1 (Hawkes+Levy)" if use_w11_physics else "W1.0 (Shadow Pure)"
     print("=" * 120)
-    print(f" [W1 本番リアルタイム・シグナルエンジン] 実行時刻: {now_utc.strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(f" [{eng_ver} 本番リアルタイム・シグナルエンジン] 実行時刻: {now_utc.strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print(f" 運用元本: JPY {capital_jpy:,.0f} | 目標年率ボラ: {target_vol*100:.0f}% (推奨: 初期30% / 黄金本命50%)")
     print("=" * 120)
 
@@ -261,7 +316,7 @@ def run_live_engine(capital_jpy: float, target_vol: float, out_dir: str = None) 
     usdjpy_px = 155.0
     for nm, tk, bmin, class_w in specs_1h:
         df = fetch_ohlc_closed(tk, "120d", "1h", drop_forming_bar=True)
-        st = compute_1h_state(df, burst_only_min=bmin, cooldown_bars=4)
+        st = compute_1h_state(df, burst_only_min=bmin, cooldown_bars=4, use_w11_physics=use_w11_physics)
         if nm == "USD/JPY":
             usdjpy_px = st["close"]
         # W1配分: FamA 70% × クラス重み × (目標ボラ / 資産60日戦略ボラ) [上限キャップ2.5x]
@@ -327,6 +382,7 @@ def run_live_engine(capital_jpy: float, target_vol: float, out_dir: str = None) 
     print("=" * 120)
 
     payload = {
+        "engine_version": eng_ver,
         "generated_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "capital_jpy": capital_jpy,
         "target_vol": target_vol,
@@ -452,8 +508,9 @@ def main():
     parser.add_argument("--web-json", type=str, default="", help="Webアプリ表示用の統合JSON出力先 (例: docs/data/w1_live.json)")
     parser.add_argument("--paper", action="store_true", help="自動ペーパー売買(状態保存・損益記録)を実行")
     parser.add_argument("--notify", action="store_true", help="DISCORD_WEBHOOK_URL があれば通知")
+    parser.add_argument("--no-physics", action="store_true", help="旧純粋W1.0(ホークス+レヴィOFF)シャドウ比較モード")
     args = parser.parse_args()
-    payload = run_live_engine(args.capital_jpy, args.target_vol, args.out_dir)
+    payload = run_live_engine(args.capital_jpy, args.target_vol, args.out_dir, use_w11_physics=(not args.no_physics))
 
     res = None
     if args.paper:
@@ -464,6 +521,7 @@ def main():
         st_path = os.path.join(args.out_dir, "w1_paper_state.json")
         paper_state = json.load(open(st_path, encoding="utf-8")) if os.path.exists(st_path) else {}
         web_payload = {
+            "engine_version": payload["engine_version"],
             "generated_utc": payload["generated_utc"],
             "capital_jpy": payload["capital_jpy"],
             "target_vol": payload["target_vol"],
