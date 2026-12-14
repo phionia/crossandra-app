@@ -76,9 +76,9 @@ def run_weekly_sync():
     fxr = v3.get("fx_v3_rules", {})
     mac = payload.get("macro", {})
 
-    w_outer = float(arm.get("w_mot", 1.0))
-    w_us_final = float(arm.get("w_us_final", 1.0))
-    w_er_n225 = float(arm.get("w_er_n225", 1.0))
+    w_outer = float(arm.get("w_mot") if arm.get("w_mot") is not None else 1.0)
+    w_us_final = float(arm.get("w_us_final") if arm.get("w_us_final") is not None else 1.0)
+    w_er_n225 = float(arm.get("w_er_n225") if arm.get("w_er_n225") is not None else 1.0)
     w_p1_eff = round(0.35 * w_us_final * w_outer, 4)
     w_p2_eff = round(0.30 * w_us_final * w_outer, 4)
     w_p3_eff = round(0.15 * w_er_n225 * w_outer, 4)

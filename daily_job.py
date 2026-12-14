@@ -10,6 +10,19 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from engine.crossandra_engine import run_daily_pipeline, classify_trade_action
 
 
+def _num(val, default=0.0):
+    return default if val is None else float(val)
+
+
+def _fmt(val, spec, na="--"):
+    if val is None:
+        return na
+    try:
+        return format(float(val), spec)
+    except (TypeError, ValueError):
+        return na
+
+
 def build_notification_message(payload, cfg):
     strat_key = cfg.get("active_strategy", "v2_hrp")
     if strat_key not in payload["strategies"]:
@@ -76,13 +89,21 @@ def build_notification_message(payload, cfg):
         lines.append(f"✓ 放置OK: {', '.join(hold_names)}")
 
     lines.append("━━━━━━━━━━━━━━━━━━")
-    lines.append(f"📌 QQQ vs MA200: {m['qqq_dist_pct']:+.1f}% ({'ON' if m['us3x_on'] else '避難'}) | BTC 4H撤退: ${btc_tr['stop_3_5d']:,.0f} ({btc_tr['dist_stop']:+.1f}%)")
+    lines.append(f"📌 QQQ vs MA200: {_fmt(m.get('qqq_dist_pct'), '+.1f')}% ({'ON' if m.get('us3x_on') else '避難'}) | BTC 4H撤退: ${_fmt(btc_tr.get('stop_3_5d'), ',.0f')} ({_fmt(btc_tr.get('dist_stop'), '+.1f')}%)")
     v3 = payload.get("v3")
     if v3:
-        arm = v3["armors"]
-        fxp = v3["fx_v3_positions"]
-        lines.append(f"🛡️ V3.0 4軸装甲: {arm['w_us_final']:.2f} (SPD:{arm['w_spd']:.2f} / Koop:{arm['w_koop']:.2f} / H_VR:{arm['w_hurst_vr']:.2f} / NFCI:{arm['w_nfci']:.2f}) | MOT:{arm['w_mot']:.2f}")
-        lines.append(f"💱 FX V3.0 USD/JPY: {fxp['v3_full_jpy']:+.2f} (V2.1:{fxp['v21_jpy']:+.2f} / Carry:{v3['fx_v3_rules']['g10_carry_sig']:.1f} / COT:{v3['fx_v3_rules']['cot_z']:+.1f})")
+        arm = v3.get("armors") or {}
+        fxp = v3.get("fx_v3_positions") or {}
+        fxr = v3.get("fx_v3_rules") or {}
+        lines.append(
+            f"🛡️ V3.0 4軸装甲: {_fmt(arm.get('w_us_final'), '.2f')} "
+            f"(SPD:{_fmt(arm.get('w_spd'), '.2f')} / Koop:{_fmt(arm.get('w_koop'), '.2f')} / "
+            f"H_VR:{_fmt(arm.get('w_hurst_vr'), '.2f')} / NFCI:{_fmt(arm.get('w_nfci'), '.2f')}) | MOT:{_fmt(arm.get('w_mot'), '.2f')}"
+        )
+        lines.append(
+            f"💱 FX V3.0 USD/JPY: {_fmt(fxp.get('v3_full_jpy'), '+.2f')} "
+            f"(V2.1:{_fmt(fxp.get('v21_jpy'), '+.2f')} / Carry:{_fmt(fxr.get('g10_carry_sig'), '.1f')} / COT:{_fmt(fxr.get('cot_z'), '+.1f')})"
+        )
     pbs = payload.get("paper_bots", {})
     ra = payload.get("research_audit", {}) or {}
     hc = ra.get("daily_health", {}) or {}
@@ -101,7 +122,7 @@ def build_notification_message(payload, cfg):
             urgent_reasons.append(f"ヘルス異常: {' / '.join(hc.get('issues', [])[:2])}")
     if al and pi:
         lines.append(
-            f"🛡️ **Mini-Aladdin**: GCI `{pi.get('GCI_crisis_0_100', '--')}`({pi.get('GCI_regime', '--')}) | 1d 99%FHS-VaR `{al.get('var99_1d_fhs_jpy', 0):+,}円` | 加重N_eff `{al.get('effective_bets_rc_entropy', '--')}`"
+            f"🛡️ **Mini-Aladdin**: GCI `{pi.get('GCI_crisis_0_100', '--')}`({pi.get('GCI_regime', '--')}) | 1d 99%FHS-VaR `{_fmt(al.get('var99_1d_fhs_jpy', 0), '+,.0f')}円` | 加重N_eff `{al.get('effective_bets_rc_entropy', '--')}`"
         )
     if ec:
         ec_st = ec.get("status", "WARMUP")
@@ -116,7 +137,7 @@ def build_notification_message(payload, cfg):
         new_keys = ("stockml_v3_all", "stockml_v3_us_r04_cta", "stockml_v3_commod6", "stockml_v3_jp5", "stockml_v3_hrp14")
         sample_common = next((pbs[k] for k in new_keys if k in pbs and pbs[k].get("common_start_date")), None)
         if sample_common:
-            c_hdr = f"共通期間 {sample_common['common_start_date']}〜{sample_common['common_end_date']} · 基準SPY {sample_common['common_bench_ret_pct']:+.2f}%"
+            c_hdr = f"共通期間 {sample_common['common_start_date']}〜{sample_common['common_end_date']} · 基準SPY {_fmt(sample_common.get('common_bench_ret_pct'), '+.2f')}%"
         else:
             c_hdr = f"全{len(pbs)}モデル稼働中"
         lines.append(f"🤖 **新V3.4-Hybrid 自動売買モニタ** ({c_hdr} | 本日計 {tot_tr}件約定)")
@@ -125,10 +146,10 @@ def build_notification_message(payload, cfg):
                 x = pbs[bk]
                 if x.get("common_ret_pct") is not None:
                     lines.append(
-                        f"  ・{x['label']}: {x['common_ret_pct']:+.2f}% (対SPY {x['common_alpha_vs_spy_pct']:+.2f}% / 通算 {x['ret_pct']:+.2f}% / 約定{x['trades_today']}件)"
+                        f"  ・{x['label']}: {_fmt(x.get('common_ret_pct'), '+.2f')}% (対SPY {_fmt(x.get('common_alpha_vs_spy_pct'), '+.2f')}% / 通算 {_fmt(x.get('ret_pct'), '+.2f')}% / 約定{x.get('trades_today', 0)}件)"
                     )
                 else:
-                    lines.append(f"  ・{x['label']}: {x['ret_pct']:+.2f}% (DD {x['dd_pct']:.1f}% / 約定{x['trades_today']}件)")
+                    lines.append(f"  ・{x['label']}: {_fmt(x.get('ret_pct'), '+.2f')}% (DD {_fmt(x.get('dd_pct'), '.1f')}% / 約定{x.get('trades_today', 0)}件)")
     td = payload.get("tdnet")
     if td and td.get("new_hits"):
         top_td = [h for h in td["new_hits"] if h["score"] >= 30][:4]
