@@ -3198,6 +3198,26 @@ boot().catch((err) => {
     const onActive = Object.entries((d.daily_sleeves || {}).overnight || {}).filter(([, v]) => v.active).map(([k]) => `${k}(¥${Math.round(posMap["OVERNIGHT_" + k] || 0).toLocaleString()})`);
     const rsiActive = Object.entries((d.daily_sleeves || {}).rsi2 || {}).filter(([, v]) => v.active).map(([k]) => `${k}(¥${Math.round(posMap["RSI2_" + k] || 0).toLocaleString()})`);
     rows.push(`<div style="margin-top:6px;opacity:0.85;">🌙 Overnight(15%): ${onActive.length ? onActive.join(", ") : "CASH"} &nbsp;|&nbsp; 📉 RSI2(15%): ${rsiActive.length ? rsiActive.join(", ") : "CASH"}</div>`);
+
+    const fxMac = (d.daily_sleeves || {}).fx_macro || {};
+    if (Object.keys(fxMac).length) {
+      const fxRows = Object.entries(fxMac).map(([k, v]) => {
+        const held = Number(posMap["FX_MACRO_" + k] || 0);
+        const badge = v.side === "LONG" ? "🟢L" : (v.side === "SHORT" ? "🔴S" : "⚪C");
+        return `${k.replace("_", " ")} ${badge}(¥${Math.round(held).toLocaleString()} @${Number(v.close).toFixed(2)})`;
+      });
+      rows.push(`<div style="margin-top:4px;opacity:0.9;">🌍 FXマクロ(5%): ${fxRows.join(" &nbsp;|&nbsp; ")}</div>`);
+    }
+
+    const fxScr = (d.daily_sleeves || {}).fx_screening || {};
+    if (Object.keys(fxScr).length) {
+      const scrItems = Object.entries(fxScr).map(([nm, s]) => {
+        const arrow = s.trend === "UP" ? "↗" : "↘";
+        const zCol = Math.abs(s.z) >= 1.8 ? "color:#fbbf24;font-weight:700;" : "opacity:0.8;";
+        return `<span style="${zCol}">${nm} ${arrow} z:${Number(s.z).toFixed(2)}</span>`;
+      });
+      rows.push(`<div style="margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.12);font-size:11px;line-height:1.5;">🔍 他通貨1h監視(参考): ${scrItems.join(" &nbsp;/&nbsp; ")}</div>`);
+    }
     try {
       const r30 = await fetch(`./data/w1_live_v30.json?t=${Date.now()}`, { cache: "no-store" });
       if (r30.ok) {

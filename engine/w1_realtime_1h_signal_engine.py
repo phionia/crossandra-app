@@ -274,7 +274,113 @@ def compute_daily_sleeves() -> dict:
             "active": bool(cur > 0),
             "vol60": vol60,
         }
-    return {"overnight": on_res, "rsi2": rsi_res}
+    return {"overnight": on_res, "rsi2": rsi_res, "fx_macro": compute_fx_macro_and_screening(on_res), "fx_screening": compute_fx_screening_1h()}
+
+
+def compute_fx_macro_and_screening(on_res: dict) -> dict:
+    """Phase 90-91 10Y+OOS合格2本: GBP/JPY(SPY 20d D+1追従) & AUD/JPY(日足タートル20d/10d)。"""
+    res = {}
+    # 1. GBP/JPY <- SPY 20d 厳格D+1追従
+    try:
+        df_gj = fetch_ohlc_closed("GBPJPY=X", "1y", "1d", drop_forming_bar=False)
+        df_spy = fetch_ohlc_closed("SPY", "1y", "1d", drop_forming_bar=False)
+        spy_s = df_spy["Close"].shift(1).reindex(df_gj.index).ffill()
+        sig_s = np.sign(spy_s.pct_change(20).fillna(0.0))
+        cur_sig = float(sig_s.iloc[-1]) if len(sig_s) else 0.0
+        dr = sig_s.shift(1).fillna(0.0) * df_gj["Close"].pct_change().fillna(0.0)
+        vol60 = max(float(dr.tail(60).std() * np.sqrt(252.0)), 0.06)
+        res["GBPJPY_SPY"] = {
+            "date": df_gj.index[-1].strftime("%Y-%m-%d"),
+            "close": float(df_gj["Close"].iloc[-1]),
+            "spy_ret20": float(spy_s.pct_change(20).iloc[-1]) if pd.notna(spy_s.pct_change(20).iloc[-1]) else 0.0,
+            "side": "LONG" if cur_sig > 0 else ("SHORT" if cur_sig < 0 else "CASH"),
+            "dir": cur_sig,
+            "active": abs(cur_sig) > 0.5,
+            "vol60": vol60,
+        }
+    except Exception as e:
+        print(f"[Warn] GBPJPY_SPY取得失敗: {e}")
+
+    # 2. AUD/JPY 日足タートル (20d高安値ブレイク + 10d / 2ATR20手仕舞い)
+    try:
+        df_aj = fetch_ohlc_closed("AUDJPY=X", "1y", "1d", drop_forming_bar=False)
+        H, L, C = df_aj["High"].values, df_aj["Low"].values, df_aj["Close"].values
+        sH, sL = pd.Series(H, index=df_aj.index), pd.Series(L, index=df_aj.index)
+        hi20 = sH.rolling(20).max().shift(1).values
+        lo20 = sL.rolling(20).min().shift(1).values
+        hi10 = sH.rolling(10).max().shift(1).values
+        lo10 = sL.rolling(10).min().shift(1).values
+        prev_c = np.roll(C, 1)
+        prev_c[0] = C[0]
+        tr = np.maximum(H - L, np.maximum(np.abs(H - prev_c), np.abs(L - prev_c)))
+        atr20 = pd.Series(tr, index=df_aj.index).rolling(20, min_periods=10).mean().values
+        pos_arr = np.zeros(len(C))
+        cur, epx, eatr = 0.0, 0.0, 0.0
+        for i in range(25, len(C)):
+            if cur == 0.0:
+                if C[i] > hi20[i]:
+                    cur, epx, eatr = 1.0, C[i], atr20[i]
+                elif C[i] < lo20[i]:
+                    cur, epx, eatr = -1.0, C[i], atr20[i]
+            else:
+                if cur > 0 and (C[i] < lo10[i] or C[i] <= epx - 2.0 * eatr):
+                    cur = 0.0
+                elif cur < 0 and (C[i] > hi10[i] or C[i] >= epx + 2.0 * eatr):
+                    cur = 0.0
+            pos_arr[i] = cur
+        dr = pd.Series(pos_arr, index=df_aj.index).shift(1).fillna(0.0) * df_aj["Close"].pct_change().fillna(0.0)
+        vol60 = max(float(dr.tail(60).std() * np.sqrt(252.0)), 0.06)
+        res["AUDJPY_TURTLE"] = {
+            "date": df_aj.index[-1].strftime("%Y-%m-%d"),
+            "close": float(C[-1]),
+            "hi20": float(hi20[-1]) if pd.notna(hi20[-1]) else float(C[-1]),
+            "lo20": float(lo20[-1]) if pd.notna(lo20[-1]) else float(C[-1]),
+            "side": "LONG" if cur > 0 else ("SHORT" if cur < 0 else "CASH"),
+            "dir": float(cur),
+            "active": abs(cur) > 0.5,
+            "vol60": vol60,
+        }
+    except Exception as e:
+        print(f"[Warn] AUDJPY_TURTLE取得失敗: {e}")
+
+    return res
+
+
+def compute_fx_screening_1h() -> dict:
+    """他通貨 1h スクリーニング参考監視 (売買対象外 / 状態モニタ専用)。"""
+    screen = {}
+    watch = [
+        ("EUR/USD", "EURUSD=X"),
+        ("GBP/USD", "GBPUSD=X"),
+        ("AUD/USD", "AUDUSD=X"),
+        ("USD/CHF", "CHF=X"),
+        ("USD/CAD", "CAD=X"),
+        ("EUR/JPY", "EURJPY=X"),
+        ("GBP/JPY", "GBPJPY=X"),
+        ("AUD/JPY", "AUDJPY=X"),
+    ]
+    for nm, tk in watch:
+        try:
+            df = fetch_ohlc_closed(tk, "30d", "1h", drop_forming_bar=True)
+            c = df["Close"]
+            h, l = df["High"], df["Low"]
+            ema20 = c.ewm(span=20, adjust=False).mean()
+            ema50 = c.ewm(span=50, adjust=False).mean()
+            tr = np.maximum(h - l, np.maximum((h - c.shift(1)).abs(), (l - c.shift(1)).abs()))
+            atr20 = tr.rolling(20, min_periods=10).mean().clip(lower=1e-8)
+            z = float(((c - ema20) / atr20).iloc[-1])
+            rng_a = float(((h - l) / atr20).iloc[-1])
+            trend = "UP" if float(ema20.iloc[-1]) > float(ema50.iloc[-1]) else "DOWN"
+            screen[nm] = {
+                "last_bar_utc": df.index[-1].strftime("%Y-%m-%d %H:%M UTC"),
+                "close": float(c.iloc[-1]),
+                "z": round(z, 2) if math.isfinite(z) else 0.0,
+                "rng_atr": round(rng_a, 2) if math.isfinite(rng_a) else 0.0,
+                "trend": trend,
+            }
+        except Exception as e:
+            print(f"[Warn] スクリーニング取得失敗 {nm}: {e}")
+    return screen
 
 
 def format_lot_recommendation(asset_key: str, notional_jpy: float, px: float, usdjpy: float) -> str:
@@ -292,6 +398,11 @@ def format_lot_recommendation(asset_key: str, notional_jpy: float, px: float, us
     elif asset_key in ("ETH", "BTC"):
         coins = abs(notional_usd) / max(px, 1e-6)
         return f"{coins:.4f} {asset_key} (※必ずMaker指値/Post-Only)"
+    elif asset_key in ("GBP/JPY", "AUD/JPY"):
+        base_ccy = asset_key.split("/")[0]
+        units = abs(notional_jpy) / max(px, 1e-6)
+        lots_10k = units / 10000.0
+        return f"{units:,.0f} {base_ccy} ({lots_10k:.2f}万通貨)"
     else:
         shares = abs(notional_usd) / max(px, 1e-6)
         return f"{shares:.2f} 株"
@@ -375,6 +486,30 @@ def run_live_engine(capital_jpy: float, target_vol: float, out_dir: str = None, 
             f"判定: {info['signal']:<6s} | 推奨: JPY {njpy:9,.0f} ({lot_s})"
         )
 
+    print("\n" + "-" * 120)
+    print(" [Sleeve 4: FX Macro (5%: B3配分) — GBP/JPY(SPY20d追従) 2.5% + AUD/JPY(日足タートル) 2.5%]")
+    print("-" * 120)
+    for fk, info in daily_out.get("fx_macro", {}).items():
+        v_sc = float(np.clip(target_vol / info["vol60"], 0.30, 2.50))
+        njpy = (capital_jpy * 0.025 * v_sc * info["dir"]) if info["active"] else 0.0
+        total_gross_jpy += abs(njpy)
+        info["notional_jpy"] = float(njpy)
+        pair_lbl = "GBP/JPY" if "GBPJPY" in fk else "AUD/JPY"
+        lot_s = format_lot_recommendation(pair_lbl, njpy, info["close"], usdjpy_px)
+        print(
+            f"  {fk:<14s} ({info['date']}) | 終値 {info['close']:7.2f} | 判定: {info['side']:<5s} | "
+            f"推奨: JPY {njpy:+9,.0f} ({lot_s})"
+        )
+
+    print("\n" + "-" * 120)
+    print(" [FX Watchlist (参考スクリーニングのみ / 売買対象外)]")
+    print("-" * 120)
+    for nm, sc_info in daily_out.get("fx_screening", {}).items():
+        print(
+            f"  {nm:<8s} | {sc_info['last_bar_utc']} | 終値 {sc_info['close']:9.4f} | "
+            f"z={sc_info['z']:+5.2f} | R/ATR={sc_info['rng_atr']:4.2f} | {sc_info['trend']}"
+        )
+
     gross_lev = total_gross_jpy / max(capital_jpy, 1.0)
     print("\n" + "=" * 120)
     print(f" [ポートフォリオ総括] 合計グロス名目: JPY {total_gross_jpy:,.0f} (実効レバレッジ: {gross_lev:.2f}x) | 参照USD/JPY: {usdjpy_px:.2f}")
@@ -444,13 +579,14 @@ def paper_auto_trade(payload: dict, out_dir: str, initial_capital: float) -> dic
             state = json.load(f)
     base_cap = float(state.get("initial_capital_jpy", state.get("equity_jpy", initial_capital)))
 
-    cost_bps = {"USD/JPY": 0.35, "Gold": 1.2, "ETH": 2.0, "BTC": 2.0}
+    cost_bps = {"USD/JPY": 0.35, "Gold": 1.2, "ETH": 2.0, "BTC": 2.0,
+                "FX_MACRO_GBPJPY_SPY": 0.50, "FX_MACRO_AUDJPY_TURTLE": 0.50}
     targets, prices = {}, {}
     for nm, s in payload["fam_a_1h"].items():
         targets[nm] = s["notional_jpy"]
         prices[nm] = s["close"]
-    for grp in ("overnight", "rsi2"):
-        for tk, s in payload["daily_sleeves"][grp].items():
+    for grp in ("overnight", "rsi2", "fx_macro"):
+        for tk, s in payload["daily_sleeves"].get(grp, {}).items():
             key = f"{grp.upper()}_{tk}"
             targets[key] = s.get("notional_jpy", 0.0)
             prices[key] = s["close"]
