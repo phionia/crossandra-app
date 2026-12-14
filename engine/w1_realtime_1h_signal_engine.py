@@ -64,8 +64,179 @@ def fetch_ohlc_closed(ticker: str, period: str, interval: str, drop_forming_bar:
     return df
 
 
+def compute_color_density_16(df: pd.DataFrame, burst_min: float = 0.0) -> dict:
+    """Phase C / CI 確定仕様: 色密度16次元状態ベクトル & W1ブレイク候補抽出 (ゼロリーク)。"""
+    idx = df.index
+    O, H, L, C, V = (df[k].values.astype(float) for k in ("Open", "High", "Low", "Close", "Volume"))
+    n = len(C)
+    sC = pd.Series(C, index=idx)
+    ema20 = sC.ewm(span=20, adjust=False).mean().values
+    ema50 = sC.ewm(span=50, adjust=False).mean().values
+    prev_c = np.roll(C, 1)
+    prev_c[0] = C[0]
+    tr = np.maximum(H - L, np.maximum(np.abs(H - prev_c), np.abs(L - prev_c)))
+    s_tr = pd.Series(tr, index=idx)
+    atr6 = s_tr.rolling(6, min_periods=3).mean().clip(lower=1e-8).values
+    atr20 = s_tr.rolling(20, min_periods=10).mean().clip(lower=1e-8).values
+    atr60 = s_tr.rolling(60, min_periods=20).mean().clip(lower=1e-8).values
+    sqz_pre = pd.Series(atr6 / (atr60 + 1e-10), index=idx).shift(1).fillna(1.0).values
+
+    s_r = sC.pct_change().fillna(0.0)
+    up_sv = (s_r.clip(lower=0.0) ** 2).rolling(24, min_periods=10).mean()
+    dn_sv = (s_r.clip(upper=0.0) ** 2).rolling(24, min_periods=10).mean()
+    sv_ratio = np.log((up_sv + 1e-12) / (dn_sv + 1e-12)).clip(-2.0, 2.0).fillna(0.0).values
+
+    z = (C - ema20) / (atr20 + 1e-8)
+    rng = np.maximum(H - L, 1e-8)
+    rng_a = rng / atr20
+    upper_wick = (H - np.maximum(O, C)) / rng
+    lower_wick = (np.minimum(O, C) - L) / rng
+
+    color_sign = np.where(C > O, 1.0, np.where(C < O, -1.0, 0.0))
+    signed_body = (C - O) / rng
+    s_sb = pd.Series(signed_body, index=idx)
+    s_rng = pd.Series(rng, index=idx)
+    s_co = pd.Series(C - O, index=idx)
+    body_dens_8 = (s_co.rolling(8, min_periods=3).sum() / s_rng.rolling(8, min_periods=3).sum().clip(lower=1e-8)).clip(-1.0, 1.0).fillna(0.0).values
+    body_dens_24 = (s_co.rolling(24, min_periods=6).sum() / s_rng.rolling(24, min_periods=6).sum().clip(lower=1e-8)).clip(-1.0, 1.0).fillna(0.0).values
+    same_prev = pd.Series((color_sign == np.roll(color_sign, 1)).astype(float), index=idx)
+    color_sticky_12 = (same_prev.rolling(12, min_periods=4).mean().fillna(0.5).values - 0.5) * 2.0
+    color_ema3 = s_sb.ewm(span=3, adjust=False).mean().values
+    color_ema12 = s_sb.ewm(span=12, adjust=False).mean().values
+
+    streak = np.zeros(n, dtype=float)
+    for i in range(n):
+        if i == 0 or color_sign[i] == 0.0:
+            streak[i] = color_sign[i]
+        elif color_sign[i] == color_sign[i - 1]:
+            streak[i] = streak[i - 1] + color_sign[i]
+        else:
+            streak[i] = color_sign[i]
+    streak_norm = np.clip(streak / 6.0, -1.0, 1.0)
+
+    eps = 1e-10
+    rs_sig = np.sqrt(np.maximum(
+        np.log(np.maximum(H, eps) / np.maximum(C, eps)) * np.log(np.maximum(H, eps) / np.maximum(O, eps)) +
+        np.log(np.maximum(L, eps) / np.maximum(C, eps)) * np.log(np.maximum(L, eps) / np.maximum(O, eps)),
+        0.0,
+    ))
+    log_r = np.log(np.maximum(C, eps) / np.maximum(prev_c, eps))
+    log_r[0] = 0.0
+    bp = pd.Series(np.abs(log_r), index=idx).shift(1) * pd.Series(np.abs(log_r), index=idx).shift(2)
+    bv20 = (math.pi / 2.0) * bp.rolling(19, min_periods=10).mean().clip(lower=1e-12)
+    bv_sig = np.sqrt(bv20).fillna(pd.Series(rs_sig, index=idx).expanding(1).median().clip(lower=1e-6)).values
+    jump_j = np.clip(rs_sig / (bv_sig + 1e-8), 0.0, 8.0)
+
+    lam = np.zeros(n, dtype=float)
+    mu0, alpha, beta = 0.10, 0.15, 0.25
+    decay = math.exp(-beta)
+    cur_l = mu0
+    for i in range(1, n):
+        cur_l = mu0 + decay * (cur_l - mu0) + alpha * (1.0 if jump_j[i - 1] > 1.8 else 0.0)
+        lam[i] = cur_l
+
+    has_vol = float(np.mean(V[:min(50, n)] > 0)) > 0.5
+    v_ser = np.log(np.maximum(V, 0.0) + 1.0) if has_vol else np.log(np.maximum(rng_a, 0.05))
+    dx = np.diff(np.log(np.maximum(C, eps)), prepend=np.log(max(C[0], eps)))
+    dv = np.diff(v_ser, prepend=v_ser[0])
+    dx_p, dv_p = np.roll(dx, 1), np.roll(dv, 1)
+    dx_p[0], dv_p[0] = 0.0, 0.0
+    s_levy = pd.Series(0.5 * (dx * dv_p - dv * dx_p), index=idx).rolling(16, min_periods=8).sum().fillna(0.0)
+    levy_z = (s_levy / s_levy.rolling(100, min_periods=20).std().clip(lower=1e-8)).clip(-4.0, 4.0).fillna(0.0).values
+
+    state_16 = np.nan_to_num(np.stack([
+        color_sign, signed_body, streak_norm, body_dens_8, body_dens_24,
+        color_sticky_12, color_ema3, color_ema12,
+        np.clip(z, -5.0, 5.0), np.clip(rng_a, 0.0, 5.0),
+        np.clip((ema20 - ema50) / (atr20 + 1e-8), -5.0, 5.0),
+        lam, levy_z, sv_ratio, np.clip(sqz_pre, 0.2, 3.0), upper_wick - lower_wick,
+    ], axis=1), nan=0.0).astype(np.float32)
+
+    atr_pct = np.clip(atr20 / np.maximum(C, 1e-8), 1e-5, None)
+    y_norm = np.clip(((sC.shift(-8) / sC - 1.0).values) / atr_pct, -4.0, 4.0)
+    go_l = (z > 1.8) & (rng_a >= burst_min)
+    go_s = (z < -1.8) & (rng_a >= burst_min)
+    return {"idx": idx, "state_16": state_16, "y_norm": y_norm, "go_l": go_l, "go_s": go_s}
+
+
+def compute_color_logit_pwin_map(dfs_1h: dict, specs_1h: list) -> dict:
+    """全4資産横断で48h Purged Embargo付き色密度Logit (C=0.05) を学習し、各銘柄のp_win時系列を返す。"""
+    try:
+        from sklearn.linear_model import LogisticRegression
+        from sklearn.preprocessing import StandardScaler
+    except Exception as e:
+        print(f"[Warn] sklearn未導入のため色密度Logitスキップ: {e}")
+        return {}
+
+    ev_st, ev_y, ev_ts, ev_ast = [], [], [], []
+    latest_st, latest_ts, latest_ast = [], [], []
+    for nm, _, bmin, _ in specs_1h:
+        d = compute_color_density_16(dfs_1h[nm], bmin)
+        st, idx, y_n, go_l, go_s = d["state_16"], d["idx"], d["y_norm"], d["go_l"], d["go_s"]
+        for i in np.where(go_l | go_s)[0]:
+            if i < 100:
+                continue
+            d_dir = 1.0 if go_l[i] else -1.0
+            s_i = st[i].copy()
+            s_i[:9] *= d_dir
+            ev_st.append(s_i)
+            ev_y.append(d_dir * y_n[i])
+            ev_ts.append(idx[i])
+            ev_ast.append(nm)
+        # 最新確定バー (ポジション有無に関わらず監視用にスコア算出)
+        d_last = 1.0 if go_l[-1] else (-1.0 if go_s[-1] else 1.0)
+        s_last = st[-1].copy()
+        s_last[:9] *= d_last
+        latest_st.append(s_last)
+        latest_ts.append(idx[-1])
+        latest_ast.append(nm)
+
+    if len(ev_st) < 120:
+        return {}
+    ev_st = np.array(ev_st, dtype=np.float32)
+    ev_y = np.array(ev_y, dtype=np.float32)
+    ev_ts = pd.DatetimeIndex(ev_ts)
+    ev_ast = np.array(ev_ast)
+
+    pwin = np.full(len(ev_ts), 0.5, dtype=float)
+    start_wf = ev_ts.min() + pd.Timedelta(days=90)
+    cuts = pd.date_range(start=start_wf, end=ev_ts.max(), freq="21D")
+    last_mdl, last_sc = None, None
+    for k, c_start in enumerate(cuts):
+        c_end = cuts[k + 1] if k + 1 < len(cuts) else ev_ts.max() + pd.Timedelta(hours=1)
+        embargo = c_start - pd.Timedelta(hours=48)
+        tr_m = (ev_ts < embargo) & (~np.isnan(ev_y))
+        te_m = (ev_ts >= c_start) & (ev_ts < c_end)
+        if tr_m.sum() < 100 or te_m.sum() == 0:
+            continue
+        sc = StandardScaler()
+        mdl = LogisticRegression(C=0.05, max_iter=300)
+        mdl.fit(sc.fit_transform(ev_st[tr_m]), (ev_y[tr_m] > 0).astype(int))
+        pwin[te_m] = mdl.predict_proba(sc.transform(ev_st[te_m]))[:, 1]
+        last_mdl, last_sc = mdl, sc
+
+    # 最新バー用に直近48h以前全データでフィット
+    max_ts = max(latest_ts)
+    tr_final = (ev_ts < max_ts - pd.Timedelta(hours=48)) & (~np.isnan(ev_y))
+    if tr_final.sum() >= 100:
+        last_sc = StandardScaler()
+        last_mdl = LogisticRegression(C=0.05, max_iter=300)
+        last_mdl.fit(last_sc.fit_transform(ev_st[tr_final]), (ev_y[tr_final] > 0).astype(int))
+
+    out = {}
+    for idx_a, (nm, _, _, _) in enumerate(specs_1h):
+        m = (ev_ast == nm)
+        s = pd.Series(pwin[m], index=ev_ts[m])
+        s = s[~s.index.duplicated(keep="last")]
+        if last_mdl is not None:
+            pw_now = float(last_mdl.predict_proba(last_sc.transform(latest_st[idx_a:idx_a + 1]))[0, 1])
+            s.loc[latest_ts[idx_a]] = pw_now
+        out[nm] = s.sort_index()
+    return out
+
+
 def compute_1h_state(df: pd.DataFrame, burst_only_min: float = 0.0, cooldown_bars: int = 4,
-                     use_w11_physics: bool = True) -> dict:
+                     use_w11_physics: bool = True, pwin_ser: pd.Series = None) -> dict:
     """
     Phase LXIV 昇格確定版 W1.1 (案C: ホークス余震強度 λ_i ＋ 離散レヴィ面積 A_XV 搭載)。
     use_w11_physics=False で旧純粋 W1.0 (シャドウ比較用) を完全再現。
@@ -133,6 +304,8 @@ def compute_1h_state(df: pd.DataFrame, burst_only_min: float = 0.0, cooldown_bar
     tp_hit = False
     last_event = "NONE"
 
+    pw_arr = pwin_ser.reindex(idx).fillna(0.5).values if pwin_ser is not None else np.full(n, 0.5)
+
     for i in range(60, n):
         if cd > 0:
             cd -= 1
@@ -161,6 +334,9 @@ def compute_1h_state(df: pd.DataFrame, burst_only_min: float = 0.0, cooldown_bar
                             sc *= 1.15
                         elif cur * levy_z[i] < -0.5:
                             sc *= 0.80
+                        pw_i = float(pw_arr[i])
+                        ml_m = 1.25 if pw_i >= 0.55 else (0.65 if pw_i < 0.46 else 1.00)
+                        sc *= ml_m
                     size = sc
                     last_event = "NEW_LONG" if cur > 0 else "NEW_SHORT"
                 else:
@@ -218,6 +394,8 @@ def compute_1h_state(df: pd.DataFrame, burst_only_min: float = 0.0, cooldown_bar
         "strat_vol_60d": ann_vol_60d,
         "hawkes_lam": float(lam[-1]),
         "levy_z": float(levy_z[-1]),
+        "color_logit_pwin": round(float(pw_arr[-1]), 4),
+        "color_logit_mult": 1.25 if pw_arr[-1] >= 0.55 else (0.65 if pw_arr[-1] < 0.46 else 1.00),
     }
 
 
@@ -423,11 +601,15 @@ def run_live_engine(capital_jpy: float, target_vol: float, out_dir: str = None, 
         ("ETH", "ETH-USD", 2.0, 1.0 / 6.0),
         ("BTC", "BTC-USD", 2.0, 1.0 / 6.0),
     ]
+    dfs_1h = {nm: fetch_ohlc_closed(tk, "730d", "1h", drop_forming_bar=True) for nm, tk, _, _ in specs_1h}
+    pwin_map = compute_color_logit_pwin_map(dfs_1h, specs_1h) if use_w11_physics else {}
+
     fam_a_out = {}
     usdjpy_px = 155.0
     for nm, tk, bmin, class_w in specs_1h:
-        df = fetch_ohlc_closed(tk, "120d", "1h", drop_forming_bar=True)
-        st = compute_1h_state(df, burst_only_min=bmin, cooldown_bars=4, use_w11_physics=use_w11_physics)
+        df = dfs_1h[nm]
+        st = compute_1h_state(df, burst_only_min=bmin, cooldown_bars=4, use_w11_physics=use_w11_physics,
+                              pwin_ser=pwin_map.get(nm))
         if nm == "USD/JPY":
             usdjpy_px = st["close"]
         # W1配分: FamA 70% × クラス重み × (目標ボラ / 資産60日戦略ボラ) [上限キャップ2.5x]

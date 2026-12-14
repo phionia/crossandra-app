@@ -3191,8 +3191,9 @@ boot().catch((err) => {
       const held = Number(posMap[nm] || 0);
       const badge = s.side === "LONG" ? "🟢LONG" : (s.side === "SHORT" ? "🔴SHORT" : "⚪FLAT");
       const tp = s.tp_price != null ? ` / TP:${Number(s.tp_price).toFixed(2)}` : "";
+      const mlTag = s.color_logit_pwin != null ? ` | 🎨色密度:${(Number(s.color_logit_pwin)*100).toFixed(0)}%(x${Number(s.color_logit_mult||1).toFixed(2)})` : "";
       rows.push(`<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
-        <strong>${nm}</strong> ${badge} (${s.status}) | 保有: ¥${Math.round(held).toLocaleString()} | 終値:${Number(s.close).toFixed(2)} (EMA20:${Number(s.exit_ema20).toFixed(2)}${tp})
+        <strong>${nm}</strong> ${badge} (${s.status}) | 保有: ¥${Math.round(held).toLocaleString()} | 終値:${Number(s.close).toFixed(2)} (EMA20:${Number(s.exit_ema20).toFixed(2)}${tp})${mlTag}
       </div>`);
     }
     const onActive = Object.entries((d.daily_sleeves || {}).overnight || {}).filter(([, v]) => v.active).map(([k]) => `${k}(¥${Math.round(posMap["OVERNIGHT_" + k] || 0).toLocaleString()})`);

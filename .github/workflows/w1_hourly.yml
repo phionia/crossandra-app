@@ -35,7 +35,7 @@ jobs:
           cache: 'pip'
 
       - name: Install dependencies
-        run: pip install numpy pandas yfinance
+        run: pip install numpy pandas yfinance scikit-learn
 
       - name: Run W1.1 engine (50% main + 30% safe + W1.0 pure shadow parallel)
         env:
