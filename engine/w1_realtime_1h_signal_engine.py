@@ -64,16 +64,17 @@ def fetch_ohlc_closed(ticker: str, period: str, interval: str, drop_forming_bar:
     return df
 
 
-def compute_color_density_16(df: pd.DataFrame, burst_min: float = 0.0) -> dict:
-    """Phase C / CI 確定仕様: 色密度16次元状態ベクトル & W1ブレイク候補抽出 (ゼロリーク)。"""
+def compute_color_density_20(df: pd.DataFrame, burst_min: float = 0.0) -> dict:
+    """Phase CIV / CVII 確定仕様: 色密度16+水平線4=20次元状態ベクトル & W2 72h壁 & W1ブレイク候補抽出 (ゼロリーク)。"""
     idx = df.index
     O, H, L, C, V = (df[k].values.astype(float) for k in ("Open", "High", "Low", "Close", "Volume"))
     n = len(C)
     sC = pd.Series(C, index=idx)
     ema20 = sC.ewm(span=20, adjust=False).mean().values
     ema50 = sC.ewm(span=50, adjust=False).mean().values
-    prev_c = np.roll(C, 1)
+    prev_c = np.empty(n, dtype=float)
     prev_c[0] = C[0]
+    prev_c[1:] = C[:-1]
     tr = np.maximum(H - L, np.maximum(np.abs(H - prev_c), np.abs(L - prev_c)))
     s_tr = pd.Series(tr, index=idx)
     atr6 = s_tr.rolling(6, min_periods=3).mean().clip(lower=1e-8).values
@@ -93,13 +94,16 @@ def compute_color_density_16(df: pd.DataFrame, burst_min: float = 0.0) -> dict:
     lower_wick = (np.minimum(O, C) - L) / rng
 
     color_sign = np.where(C > O, 1.0, np.where(C < O, -1.0, 0.0))
+    prev_cs = np.empty(n, dtype=float)
+    prev_cs[0] = 0.0
+    prev_cs[1:] = color_sign[:-1]
     signed_body = (C - O) / rng
     s_sb = pd.Series(signed_body, index=idx)
     s_rng = pd.Series(rng, index=idx)
     s_co = pd.Series(C - O, index=idx)
     body_dens_8 = (s_co.rolling(8, min_periods=3).sum() / s_rng.rolling(8, min_periods=3).sum().clip(lower=1e-8)).clip(-1.0, 1.0).fillna(0.0).values
     body_dens_24 = (s_co.rolling(24, min_periods=6).sum() / s_rng.rolling(24, min_periods=6).sum().clip(lower=1e-8)).clip(-1.0, 1.0).fillna(0.0).values
-    same_prev = pd.Series((color_sign == np.roll(color_sign, 1)).astype(float), index=idx)
+    same_prev = pd.Series((color_sign == prev_cs).astype(float), index=idx)
     color_sticky_12 = (same_prev.rolling(12, min_periods=4).mean().fillna(0.5).values - 0.5) * 2.0
     color_ema3 = s_sb.ewm(span=3, adjust=False).mean().values
     color_ema12 = s_sb.ewm(span=12, adjust=False).mean().values
@@ -144,41 +148,81 @@ def compute_color_density_16(df: pd.DataFrame, burst_min: float = 0.0) -> dict:
     s_levy = pd.Series(0.5 * (dx * dv_p - dv * dx_p), index=idx).rolling(16, min_periods=8).sum().fillna(0.0)
     levy_z = (s_levy / s_levy.rolling(100, min_periods=20).std().clip(lower=1e-8)).clip(-4.0, 4.0).fillna(0.0).values
 
-    state_16 = np.nan_to_num(np.stack([
+    # 水平線ジオメトリ4次元 (H6b) + 72hリジェクション壁 (W2)
+    esc24 = np.zeros(n, dtype=float)
+    coil24 = np.zeros(n, dtype=float)
+    flips24 = np.zeros(n, dtype=float)
+    poc_dist = np.zeros(n, dtype=float)
+    w72_hi = np.zeros(n, dtype=bool)
+    w72_lo = np.zeros(n, dtype=bool)
+    for i in range(75, n):
+        lw24, hw24 = L[i - 24:i], H[i - 24:i]
+        esc24[i] = float(np.sum((lw24 <= C[i]) & (C[i] <= hw24)))
+        ref24 = ema20[i - 1]
+        coil24[i] = float(np.sum((lw24 <= ref24) & (ref24 <= hw24)))
+        sgn = np.sign(C[i - 24:i] - ref24)
+        flips24[i] = float(np.sum(sgn[1:] * sgn[:-1] < 0))
+        lw48, hw48 = L[i - 48:i], H[i - 48:i]
+        lo48, hi48 = float(np.min(lw48)), float(np.max(hw48))
+        if hi48 > lo48 + 1e-10:
+            edges = np.linspace(lo48, hi48, 11)
+            mids = 0.5 * (edges[:-1] + edges[1:])
+            hits = np.sum((lw48[:, None] <= mids[None, :]) & (mids[None, :] <= hw48[:, None]), axis=0)
+            poc_dist[i] = (C[i] - mids[int(np.argmax(hits))]) / (atr20[i] + 1e-8)
+
+        a = atr20[i]
+        wh72 = float(np.max(H[i - 72:i - 2]))
+        wl72 = float(np.min(L[i - 72:i - 2]))
+        if int(np.sum((H[i - 72:i - 1] >= wh72 - 0.4 * a) & (C[i - 72:i - 1] <= wh72))) >= 2 and C[i] > wh72 and C[i - 1] <= wh72:
+            w72_hi[i] = True
+        if int(np.sum((L[i - 72:i - 1] <= wl72 + 0.4 * a) & (C[i - 72:i - 1] >= wl72))) >= 2 and C[i] < wl72 and C[i - 1] >= wl72:
+            w72_lo[i] = True
+
+    state_20 = np.nan_to_num(np.stack([
         color_sign, signed_body, streak_norm, body_dens_8, body_dens_24,
         color_sticky_12, color_ema3, color_ema12,
         np.clip(z, -5.0, 5.0), np.clip(rng_a, 0.0, 5.0),
         np.clip((ema20 - ema50) / (atr20 + 1e-8), -5.0, 5.0),
         lam, levy_z, sv_ratio, np.clip(sqz_pre, 0.2, 3.0), upper_wick - lower_wick,
+        coil24 / 24.0, esc24 / 24.0, flips24 / 12.0, np.clip(poc_dist, -5.0, 5.0),
     ], axis=1), nan=0.0).astype(np.float32)
 
     atr_pct = np.clip(atr20 / np.maximum(C, 1e-8), 1e-5, None)
     y_norm = np.clip(((sC.shift(-8) / sC - 1.0).values) / atr_pct, -4.0, 4.0)
     go_l = (z > 1.8) & (rng_a >= burst_min)
     go_s = (z < -1.8) & (rng_a >= burst_min)
-    return {"idx": idx, "state_16": state_16, "y_norm": y_norm, "go_l": go_l, "go_s": go_s}
+    return {
+        "idx": idx, "state_20": state_20, "y_norm": y_norm,
+        "go_l": go_l, "go_s": go_s, "w72_hi": w72_hi, "w72_lo": w72_lo,
+    }
 
 
-def compute_color_logit_pwin_map(dfs_1h: dict, specs_1h: list) -> dict:
-    """全4資産横断で48h Purged Embargo付き色密度Logit (C=0.05) を学習し、各銘柄のp_win時系列を返す。"""
+def compute_color_logit_pwin_map(dfs_1h: dict, specs_1h: list) -> tuple:
+    """全4資産横断で48h Purged Embargo付き20次元Logit (H6b: 色密度16+水平線4) を学習し、(pwin_map, wall_map) を返す。"""
     try:
         from sklearn.linear_model import LogisticRegression
         from sklearn.preprocessing import StandardScaler
     except Exception as e:
-        print(f"[Warn] sklearn未導入のため色密度Logitスキップ: {e}")
-        return {}
+        print(f"[Warn] sklearn未導入のため20次元Logitスキップ: {e}")
+        return {}, {}
 
     ev_st, ev_y, ev_ts, ev_ast = [], [], [], []
     latest_st, latest_ts, latest_ast = [], [], []
+    wall_map = {}
     for nm, _, bmin, _ in specs_1h:
-        d = compute_color_density_16(dfs_1h[nm], bmin)
-        st, idx, y_n, go_l, go_s = d["state_16"], d["idx"], d["y_norm"], d["go_l"], d["go_s"]
+        d = compute_color_density_20(dfs_1h[nm], bmin)
+        wall_map[nm] = (
+            pd.Series(d["w72_hi"], index=d["idx"]),
+            pd.Series(d["w72_lo"], index=d["idx"]),
+        )
+        st, idx, y_n, go_l, go_s = d["state_20"], d["idx"], d["y_norm"], d["go_l"], d["go_s"]
         for i in np.where(go_l | go_s)[0]:
             if i < 100:
                 continue
             d_dir = 1.0 if go_l[i] else -1.0
             s_i = st[i].copy()
             s_i[:9] *= d_dir
+            s_i[19] *= d_dir
             ev_st.append(s_i)
             ev_y.append(d_dir * y_n[i])
             ev_ts.append(idx[i])
@@ -187,12 +231,13 @@ def compute_color_logit_pwin_map(dfs_1h: dict, specs_1h: list) -> dict:
         d_last = 1.0 if go_l[-1] else (-1.0 if go_s[-1] else 1.0)
         s_last = st[-1].copy()
         s_last[:9] *= d_last
+        s_last[19] *= d_last
         latest_st.append(s_last)
         latest_ts.append(idx[-1])
         latest_ast.append(nm)
 
     if len(ev_st) < 120:
-        return {}
+        return {}, wall_map
     ev_st = np.array(ev_st, dtype=np.float32)
     ev_y = np.array(ev_y, dtype=np.float32)
     ev_ts = pd.DatetimeIndex(ev_ts)
@@ -232,11 +277,12 @@ def compute_color_logit_pwin_map(dfs_1h: dict, specs_1h: list) -> dict:
             pw_now = float(last_mdl.predict_proba(last_sc.transform(latest_st[idx_a:idx_a + 1]))[0, 1])
             s.loc[latest_ts[idx_a]] = pw_now
         out[nm] = s.sort_index()
-    return out
+    return out, wall_map
 
 
 def compute_1h_state(df: pd.DataFrame, burst_only_min: float = 0.0, cooldown_bars: int = 4,
-                     use_w11_physics: bool = True, pwin_ser: pd.Series = None) -> dict:
+                     use_w11_physics: bool = True, pwin_ser: pd.Series = None,
+                     w72_pair: tuple = None, no_rollover_utc21: bool = False) -> dict:
     """
     Phase LXIV 昇格確定版 W1.1 (案C: ホークス余震強度 λ_i ＋ 離散レヴィ面積 A_XV 搭載)。
     use_w11_physics=False で旧純粋 W1.0 (シャドウ比較用) を完全再現。
@@ -305,12 +351,21 @@ def compute_1h_state(df: pd.DataFrame, burst_only_min: float = 0.0, cooldown_bar
     last_event = "NONE"
 
     pw_arr = pwin_ser.reindex(idx).fillna(0.5).values if pwin_ser is not None else np.full(n, 0.5)
+    if w72_pair is not None:
+        w72_hi_arr = w72_pair[0].reindex(idx).fillna(False).values
+        w72_lo_arr = w72_pair[1].reindex(idx).fillna(False).values
+    else:
+        w72_hi_arr = np.zeros(n, dtype=bool)
+        w72_lo_arr = np.zeros(n, dtype=bool)
+    hrs_arr = idx.hour.values
 
     for i in range(60, n):
         if cd > 0:
             cd -= 1
         if cur == 0.0:
-            if cd == 0:
+            if no_rollover_utc21 and hrs_arr[i] >= 21:
+                last_event = "ROLLOVER_SKIP"
+            elif cd == 0:
                 go_l = (z[i] > 1.8) and (rng_a[i] >= burst_only_min)
                 go_s = (z[i] < -1.8) and (rng_a[i] >= burst_only_min)
                 if go_l or go_s:
@@ -337,6 +392,8 @@ def compute_1h_state(df: pd.DataFrame, burst_only_min: float = 0.0, cooldown_bar
                         pw_i = float(pw_arr[i])
                         ml_m = 1.25 if pw_i >= 0.55 else (0.65 if pw_i < 0.46 else 1.00)
                         sc *= ml_m
+                        if (cur > 0 and w72_hi_arr[i]) or (cur < 0 and w72_lo_arr[i]):
+                            sc *= 1.35
                     size = sc
                     last_event = "NEW_LONG" if cur > 0 else "NEW_SHORT"
                 else:
@@ -452,7 +509,63 @@ def compute_daily_sleeves() -> dict:
             "active": bool(cur > 0),
             "vol60": vol60,
         }
-    return {"overnight": on_res, "rsi2": rsi_res, "fx_macro": compute_fx_macro_and_screening(on_res), "fx_screening": compute_fx_screening_1h()}
+    return {
+        "overnight": on_res,
+        "rsi2": rsi_res,
+        "fx_macro": compute_fx_macro_and_screening(on_res),
+        "crypto_c1b": compute_crypto_c1b_daily(),
+        "fx_screening": compute_fx_screening_1h(),
+    }
+
+
+def compute_crypto_c1b_daily() -> dict:
+    """Phase CXII/CXVIII: 7銘柄Crypto ドル中立クロスセクション相対強弱 (7/14/30d, EWM span=3)。"""
+    watch = [
+        ("BTC", "BTC-USD"), ("ETH", "ETH-USD"), ("BNB", "BNB-USD"),
+        ("LTC", "LTC-USD"), ("XRP", "XRP-USD"), ("ADA", "ADA-USD"), ("SOL", "SOL-USD"),
+    ]
+    closes, vols = {}, {}
+    for nm, tk in watch:
+        try:
+            df = fetch_ohlc_closed(tk, "90d", "1d", drop_forming_bar=False)
+            if len(df) >= 40:
+                closes[nm] = df["Close"]
+        except Exception as e:
+            print(f"[Warn] C1b取得失敗 {nm}: {e}")
+    if len(closes) < 4:
+        return {}
+
+    c_df = pd.DataFrame(closes).dropna()
+    if len(c_df) < 40:
+        return {}
+    r_df = c_df.pct_change()
+    vol_df = (r_df.rolling(20, min_periods=10).std() * math.sqrt(252.0)).clip(lower=0.15)
+    score = sum(
+        c_df.pct_change(lb) / (r_df.rolling(lb, min_periods=max(5, lb // 2)).std().clip(lower=0.003) + 1e-8)
+        for lb in (7, 14, 30)
+    ) / 3.0
+    rel = score.sub(score.mean(axis=1), axis=0)
+    raw = (rel / 2.0).clip(-1.5, 1.5).fillna(0.0)
+    sm = raw.ewm(span=3, adjust=False).mean()
+    neutral = sm.sub(sm.mean(axis=1), axis=0)
+    pos_df = (neutral * (0.60 / vol_df).clip(upper=1.5)).div(math.sqrt(len(closes))).fillna(0.0)
+    port_r = (pos_df.shift(1).fillna(0.0) * r_df.fillna(0.0)).sum(axis=1)
+    port_vol60 = max(float(port_r.tail(60).std() * math.sqrt(252.0)), 0.06)
+
+    out = {}
+    last_dt = c_df.index[-1].strftime("%Y-%m-%d")
+    for nm in closes.keys():
+        w = float(pos_df[nm].iloc[-1])
+        px = float(c_df[nm].iloc[-1])
+        out[nm] = {
+            "date": last_dt,
+            "close": px,
+            "raw_weight": w,
+            "side": "LONG" if w > 0.02 else ("SHORT" if w < -0.02 else "FLAT"),
+            "active": abs(w) > 0.02,
+            "vol60": port_vol60,
+        }
+    return out
 
 
 def compute_fx_macro_and_screening(on_res: dict) -> dict:
@@ -588,7 +701,7 @@ def format_lot_recommendation(asset_key: str, notional_jpy: float, px: float, us
 
 def run_live_engine(capital_jpy: float, target_vol: float, out_dir: str = None, use_w11_physics: bool = True) -> dict:
     now_utc = datetime.now(timezone.utc)
-    eng_ver = "W1.1 (Hawkes+Levy)" if use_w11_physics else "W1.0 (Shadow Pure)"
+    eng_ver = "B3_Final_300 (H6b+W2+S1+C1b_4)" if use_w11_physics else "W1.0 (Shadow Pure)"
     print("=" * 120)
     print(f" [{eng_ver} 本番リアルタイム・シグナルエンジン] 実行時刻: {now_utc.strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print(f" 運用元本: JPY {capital_jpy:,.0f} | 目標年率ボラ: {target_vol*100:.0f}% (推奨: 初期30% / 黄金本命50%)")
@@ -602,30 +715,38 @@ def run_live_engine(capital_jpy: float, target_vol: float, out_dir: str = None, 
         ("BTC", "BTC-USD", 2.0, 1.0 / 6.0),
     ]
     dfs_1h = {nm: fetch_ohlc_closed(tk, "730d", "1h", drop_forming_bar=True) for nm, tk, _, _ in specs_1h}
-    pwin_map = compute_color_logit_pwin_map(dfs_1h, specs_1h) if use_w11_physics else {}
+    if use_w11_physics:
+        pwin_map, wall_map = compute_color_logit_pwin_map(dfs_1h, specs_1h)
+    else:
+        pwin_map, wall_map = {}, {}
+
+    fam_a_w = 0.50 if use_w11_physics else 0.70
+    ov_w = 0.135 if use_w11_physics else 0.15
+    rsi_w = 0.135 if use_w11_physics else 0.15
+    fx_each_w = 0.04 if use_w11_physics else 0.025
+    c1b_w = 0.075 if use_w11_physics else 0.0
 
     fam_a_out = {}
     usdjpy_px = 155.0
     for nm, tk, bmin, class_w in specs_1h:
         df = dfs_1h[nm]
+        no_roll = bool(use_w11_physics and nm in ("USD/JPY", "Gold"))
         st = compute_1h_state(df, burst_only_min=bmin, cooldown_bars=4, use_w11_physics=use_w11_physics,
-                              pwin_ser=pwin_map.get(nm))
+                              pwin_ser=pwin_map.get(nm), w72_pair=wall_map.get(nm), no_rollover_utc21=no_roll)
         if nm == "USD/JPY":
             usdjpy_px = st["close"]
-        # W1配分: FamA 70% × クラス重み × (目標ボラ / 資産60日戦略ボラ) [上限キャップ2.5x]
         vol_scale = float(np.clip(target_vol / st["strat_vol_60d"], 0.30, 3.00))
-        # 3資産クラス無相関分散ボーナス (sqrt(3)≒1.45 を保守的1.25で反映)
-        alloc_mult = 0.70 * class_w * vol_scale * 1.25
+        alloc_mult = fam_a_w * class_w * vol_scale * 1.25
         notional_jpy = capital_jpy * alloc_mult * st["raw_weight"]
         st["notional_jpy"] = float(notional_jpy)
         st["lot_text"] = format_lot_recommendation(nm, notional_jpy, st["close"], usdjpy_px)
         fam_a_out[nm] = st
 
-    # 2. 日足スリーブ (Overnight Drift 15% + RSI2 15%)
+    # 2. 日足スリーブ
     daily_out = compute_daily_sleeves()
 
     print("\n" + "-" * 120)
-    print(" [Sleeve 1: FamA (70%) — 1時間足 一律シンプル初動爆発エンジン (確定足ベース)]")
+    print(f" [Sleeve 1: FamA ({fam_a_w*100:.0f}%) — 1時間足 初動爆発エンジン (H6b 20d+W2壁+S1 21-23UTC遮断)]")
     print("-" * 120)
     total_gross_jpy = 0.0
     for nm, st in fam_a_out.items():
@@ -641,11 +762,11 @@ def run_live_engine(capital_jpy: float, target_vol: float, out_dir: str = None, 
         )
 
     print("\n" + "-" * 120)
-    print(" [Sleeve 2: Overnight Drift (15%) — 米国引け(MOC)買い -> 翌寄り(MOO)決済]")
+    print(f" [Sleeve 2: Overnight Drift ({ov_w*100:.1f}%) — 米国引け(MOC)買い -> 翌寄り(MOO)決済]")
     print("-" * 120)
     for tk, info in daily_out["overnight"].items():
         v_sc = float(np.clip(target_vol / info["vol60"], 0.30, 2.50))
-        njpy = (capital_jpy * 0.15 * (1.0 / 3.0) * v_sc) if info["active"] else 0.0
+        njpy = (capital_jpy * ov_w * (1.0 / 3.0) * v_sc) if info["active"] else 0.0
         total_gross_jpy += abs(njpy)
         info["notional_jpy"] = float(njpy)
         lot_s = format_lot_recommendation(tk, njpy, info["close"], usdjpy_px)
@@ -655,11 +776,11 @@ def run_live_engine(capital_jpy: float, target_vol: float, out_dir: str = None, 
         )
 
     print("\n" + "-" * 120)
-    print(" [Sleeve 3: RSI2 押し目反発 (15%) — Close>SMA200 & RSI2<15 買い / Close>SMA5 決済]")
+    print(f" [Sleeve 3: RSI2 押し目反発 ({rsi_w*100:.1f}%) — Close>SMA200 & RSI2<15 買い / Close>SMA5 決済]")
     print("-" * 120)
     for tk, info in daily_out["rsi2"].items():
         v_sc = float(np.clip(target_vol / info["vol60"], 0.30, 2.50))
-        njpy = (capital_jpy * 0.15 * (1.0 / 3.0) * v_sc) if info["active"] else 0.0
+        njpy = (capital_jpy * rsi_w * (1.0 / 3.0) * v_sc) if info["active"] else 0.0
         total_gross_jpy += abs(njpy)
         info["notional_jpy"] = float(njpy)
         lot_s = format_lot_recommendation(tk, njpy, info["close"], usdjpy_px)
@@ -669,11 +790,11 @@ def run_live_engine(capital_jpy: float, target_vol: float, out_dir: str = None, 
         )
 
     print("\n" + "-" * 120)
-    print(" [Sleeve 4: FX Macro (5%: B3配分) — GBP/JPY(SPY20d追従) 2.5% + AUD/JPY(日足タートル) 2.5%]")
+    print(f" [Sleeve 4: FX Macro ({fx_each_w*200:.0f}%: M2配分) — GBP/JPY(SPY20d) {fx_each_w*100:.1f}% + AUD/JPY(タートル) {fx_each_w*100:.1f}%]")
     print("-" * 120)
     for fk, info in daily_out.get("fx_macro", {}).items():
         v_sc = float(np.clip(target_vol / info["vol60"], 0.30, 2.50))
-        njpy = (capital_jpy * 0.025 * v_sc * info["dir"]) if info["active"] else 0.0
+        njpy = (capital_jpy * fx_each_w * v_sc * info["dir"]) if info["active"] else 0.0
         total_gross_jpy += abs(njpy)
         info["notional_jpy"] = float(njpy)
         pair_lbl = "GBP/JPY" if "GBPJPY" in fk else "AUD/JPY"
@@ -682,6 +803,20 @@ def run_live_engine(capital_jpy: float, target_vol: float, out_dir: str = None, 
             f"  {fk:<14s} ({info['date']}) | 終値 {info['close']:7.2f} | 判定: {info['side']:<5s} | "
             f"推奨: JPY {njpy:+9,.0f} ({lot_s})"
         )
+
+    if c1b_w > 0:
+        print("\n" + "-" * 120)
+        print(f" [Sleeve 5: C1b_4 ({c1b_w*100:.1f}%) — 7銘柄Crypto ドル中立クロスセクション相対強弱 (7/14/30d)]")
+        print("-" * 120)
+        for ck, info in daily_out.get("crypto_c1b", {}).items():
+            v_sc = float(np.clip(target_vol / info["vol60"], 0.30, 2.50))
+            njpy = capital_jpy * c1b_w * v_sc * info["raw_weight"]
+            total_gross_jpy += abs(njpy)
+            info["notional_jpy"] = float(njpy)
+            print(
+                f"  {ck:<6s} ({info['date']}) | 終値 {info['close']:9.3f} | 比率={info['raw_weight']:+5.2f} ({info['side']:<5s}) | "
+                f"推奨: JPY {njpy:+9,.0f}"
+            )
 
     print("\n" + "-" * 120)
     print(" [FX Watchlist (参考スクリーニングのみ / 売買対象外)]")
