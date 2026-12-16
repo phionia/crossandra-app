@@ -67,7 +67,7 @@ def build_notification_message(payload, cfg):
         urgent_reasons.append("警戒モード発動")
     if not m["us3x_on"]:
         urgent_reasons.append("QQQ MA200割れ(3倍避難)")
-    if btc_tr["dist_stop"] >= 0:
+    if _num(btc_tr.get("dist_stop"), -1.0) >= 0:
         urgent_reasons.append("BTC 3.5日撤退ライン割れ")
     app_url = os.environ.get("CROSSANDRA_APP_URL", "").strip()
 

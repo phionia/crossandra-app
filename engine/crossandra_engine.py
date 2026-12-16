@@ -11,6 +11,7 @@ import os
 import io
 import csv
 import json
+import math
 import time
 import random
 import warnings
@@ -1250,6 +1251,10 @@ def run_daily_pipeline():
         if isinstance(obj, (float, np.floating)):
             fv = float(obj)
             return None if (math.isnan(fv) or math.isinf(fv)) else fv
+        if isinstance(obj, np.integer):
+            return int(obj)
+        if isinstance(obj, np.bool_):
+            return bool(obj)
         return obj
 
     payload = _sanitize_json(payload)
