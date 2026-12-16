@@ -1264,3 +1264,58 @@ html, body {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
 }
+
+.pc-only-btn {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .pc-only-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  body:not(.force-slim) .app-shell {
+    max-width: 1360px;
+    padding: 0 16px calc(88px + env(safe-area-inset-bottom));
+  }
+
+  body:not(.force-slim) .top-header {
+    border-radius: 0 0 16px 16px;
+  }
+
+  body:not(.force-slim) .tab-panel.active {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+
+  body:not(.force-slim) .tab-panel > .card:has(table),
+  body:not(.force-slim) .tab-panel > .card:has(canvas),
+  body:not(.force-slim) .tab-panel > .card:has(.corr-grid),
+  body:not(.force-slim) .tab-panel > .card:has(.date-range-bar) {
+    grid-column: 1 / -1;
+  }
+
+  body:not(.force-slim) .kpi-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  body:not(.force-slim) .feat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  body:not(.force-slim) .bottom-nav {
+    max-width: 680px;
+    bottom: 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  }
+
+  body:not(.force-slim) .modal-card {
+    max-width: 560px;
+  }
+}

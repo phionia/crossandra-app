@@ -3143,6 +3143,21 @@ function wireEvents() {
       showToast("ghToast", `エラー: ${err.message}`);
     }
   });
+
+  const btnWide = document.getElementById("btnToggleWideMode");
+  if (btnWide) {
+    const applyWidePref = (slim) => {
+      document.body.classList.toggle("force-slim", slim);
+      btnWide.textContent = slim ? "🖥️ ワイド" : "📱 スリム";
+    };
+    applyWidePref(localStorage.getItem("crossandra_pc_slim") === "1");
+    btnWide.addEventListener("click", () => {
+      const nextSlim = !document.body.classList.contains("force-slim");
+      localStorage.setItem("crossandra_pc_slim", nextSlim ? "1" : "0");
+      applyWidePref(nextSlim);
+      requestAnimationFrame(() => renderAll());
+    });
+  }
 }
 
 async function boot() {
