@@ -973,6 +973,19 @@ def main():
         os.makedirs(os.path.dirname(os.path.abspath(args.web_json)), exist_ok=True)
         st_path = os.path.join(args.out_dir, "w1_paper_state.json")
         paper_state = json.load(open(st_path, encoding="utf-8")) if os.path.exists(st_path) else {}
+        eq_curve = []
+        ep_path = os.path.join(args.out_dir, "w1_paper_equity.csv")
+        if os.path.exists(ep_path):
+            try:
+                edf = pd.read_csv(ep_path).tail(360)
+                for _, er in edf.iterrows():
+                    eq_curve.append({
+                        "t": str(er["timestamp_utc"]),
+                        "eq": round(float(er["equity_jpy"])),
+                        "ret": round(float(er["return_total"]) * 100.0, 3),
+                    })
+            except Exception:
+                eq_curve = []
         web_payload = {
             "engine_version": payload["engine_version"],
             "generated_utc": payload["generated_utc"],
@@ -984,6 +997,7 @@ def main():
             "fam_a_1h": payload["fam_a_1h"],
             "daily_sleeves": payload["daily_sleeves"],
             "paper_state": paper_state,
+            "equity_curve": eq_curve,
         }
         with open(args.web_json, "w", encoding="utf-8") as f:
             json.dump(web_payload, f, ensure_ascii=False, indent=2, allow_nan=False)

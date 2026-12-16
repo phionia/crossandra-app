@@ -3177,10 +3177,72 @@ boot().catch((err) => {
 
 
 // ==================== W1 1時間足 自動売買モニタ (Phase LXII: 概要 & 保有タブ共通) ====================
+function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
+  const series = [
+    { name: "W1.1 (50%メイン)", color: "#34D399", dash: "", pts: Array.isArray(mainCurve) ? mainCurve : [] },
+    { name: "W1.1 (30%控えめ)", color: "#60A5FA", dash: "", pts: Array.isArray(v30Curve) ? v30Curve : [] },
+    { name: "W1.0 (物理なし)", color: "#9CA3AF", dash: "4,3", pts: Array.isArray(shadowCurve) ? shadowCurve : [] },
+  ].filter((s) => s.pts.length >= 2);
+  if (!series.length) {
+    return `<div class="card-meta" style="padding:8px 0;">📈 推移データ蓄積中（2時間分以上で折れ線グラフ表示）</div>`;
+  }
+  const allTimes = Array.from(new Set(series.flatMap((s) => s.pts.map((p) => p.t)))).sort();
+  const timeIdx = new Map(allTimes.map((t, i) => [t, i]));
+  const vals = series.flatMap((s) => s.pts.map((p) => Number(p.ret || 0)));
+  let yMin = Math.min(0, ...vals);
+  let yMax = Math.max(0, ...vals);
+  if (Math.abs(yMax - yMin) < 0.05) {
+    yMin -= 0.1;
+    yMax += 0.1;
+  } else {
+    const pad = (yMax - yMin) * 0.14;
+    yMin -= pad;
+    yMax += pad;
+  }
+  const W = 560, H = 138, PL = 42, PR = 10, PT = 10, PB = 22;
+  const xPos = (i) => PL + (allTimes.length <= 1 ? 0 : (i / (allTimes.length - 1)) * (W - PL - PR));
+  const yPos = (v) => PT + ((yMax - v) / Math.max(yMax - yMin, 1e-6)) * (H - PT - PB);
+  const yZero = yPos(0);
+
+  const paths = series.map((s) => {
+    const d = s.pts.map((p, idx) => `${idx === 0 ? "M" : "L"}${xPos(timeIdx.get(p.t)).toFixed(1)},${yPos(Number(p.ret || 0)).toFixed(1)}`).join(" ");
+    const lastP = s.pts[s.pts.length - 1];
+    const lx = xPos(timeIdx.get(lastP.t)).toFixed(1);
+    const ly = yPos(Number(lastP.ret || 0)).toFixed(1);
+    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} stroke-linejoin="round" stroke-linecap="round" />`
+      + `<circle cx="${lx}" cy="${ly}" r="3" fill="${s.color}" />`;
+  }).join("");
+
+  const fmtJst = (iso) => {
+    try {
+      const dt = new Date(iso);
+      const j = new Date(dt.getTime() + 9 * 3600 * 1000);
+      return `${String(j.getUTCMonth() + 1).padStart(2, "0")}/${String(j.getUTCDate()).padStart(2, "0")} ${String(j.getUTCHours()).padStart(2, "0")}:00`;
+    } catch (_) { return ""; }
+  };
+  const legendHtml = series.map((s) => {
+    const last = s.pts[s.pts.length - 1];
+    const r = Number(last.ret || 0);
+    return `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px;"><span style="width:10px;height:2px;background:${s.color};display:inline-block;"></span>${s.name} <strong>${r >= 0 ? "+" : ""}${r.toFixed(2)}%</strong></span>`;
+  }).join("");
+
+  return `
+    <div class="mono" style="font-size:11px;margin-bottom:4px;display:flex;flex-wrap:wrap;gap:2px 6px;">${legendHtml}</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:rgba(255,255,255,0.02);border:1px solid #1E1E24;border-radius:10px;">
+      <line x1="${PL}" y1="${yZero.toFixed(1)}" x2="${W - PR}" y2="${yZero.toFixed(1)}" stroke="#3F3F46" stroke-dasharray="3,3" stroke-width="1" />
+      <text x="4" y="${(PT + 8)}" fill="#8B8B94" font-size="9.5" font-family="monospace">${yMax >= 0 ? "+" : ""}${yMax.toFixed(2)}%</text>
+      <text x="4" y="${(H - PB)}" fill="#8B8B94" font-size="9.5" font-family="monospace">${yMin >= 0 ? "+" : ""}${yMin.toFixed(2)}%</text>
+      ${paths}
+      <text x="${PL}" y="${H - 5}" fill="#71717A" font-size="9" font-family="monospace">${fmtJst(allTimes[0])}</text>
+      <text x="${W - PR}" y="${H - 5}" text-anchor="end" fill="#71717A" font-size="9" font-family="monospace">${fmtJst(allTimes[allTimes.length - 1])} JST (${allTimes.length}pt)</text>
+    </svg>
+  `;
+}
+
 (async function loadW1LiveCard() {
   const targets = [
-    { meta: document.getElementById("w1UpdatedMeta"), sum: document.getElementById("w1SummaryRow"), list: document.getElementById("w1HoldingsList") },
-    { meta: document.getElementById("w1HoldMeta"), sum: document.getElementById("w1HoldSummary"), list: document.getElementById("w1HoldList") },
+    { meta: document.getElementById("w1UpdatedMeta"), sum: document.getElementById("w1SummaryRow"), chart: document.getElementById("w1EquityChart"), list: document.getElementById("w1HoldingsList") },
+    { meta: document.getElementById("w1HoldMeta"), sum: document.getElementById("w1HoldSummary"), chart: document.getElementById("w1HoldEquityChart"), list: document.getElementById("w1HoldList") },
   ].filter((t) => t.meta && t.sum && t.list);
   if (!targets.length) return;
   try {
@@ -3234,10 +3296,13 @@ boot().catch((err) => {
       });
       rows.push(`<div style="margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.12);font-size:11px;line-height:1.5;">🔍 他通貨1h監視(参考): ${scrItems.join(" &nbsp;/&nbsp; ")}</div>`);
     }
+    let v30Curve = [];
+    let shCurve = [];
     try {
       const r30 = await fetch(`./data/w1_live_v30.json?t=${Date.now()}`, { cache: "no-store" });
       if (r30.ok) {
         const d30 = await r30.json();
+        v30Curve = d30.equity_curve || [];
         const p30 = d30.paper_state || {};
         const c30 = Number(p30.initial_capital_jpy || d30.capital_jpy || 100000);
         const e30 = Number(p30.equity_jpy || c30);
@@ -3249,6 +3314,7 @@ boot().catch((err) => {
       const rsh = await fetch(`./data/w1_shadow_pure.json?t=${Date.now()}`, { cache: "no-store" });
       if (rsh.ok) {
         const dsh = await rsh.json();
+        shCurve = dsh.equity_curve || [];
         const psh = dsh.paper_state || {};
         const csh = Number(psh.initial_capital_jpy || dsh.capital_jpy || 100000);
         const esh = Number(psh.equity_jpy || csh);
@@ -3256,10 +3322,12 @@ boot().catch((err) => {
         rows.push(`<div style="margin-top:3px;opacity:0.8;">🔬 シャドウ比較 (旧純粋W1.0 50%): 資産 ¥${Math.round(esh).toLocaleString()} (${rtsh >= 0 ? "+" : ""}${rtsh.toFixed(2)}%) | レバ ${Number(dsh.gross_leverage || 0).toFixed(2)}x</div>`);
       }
     } catch (_) {}
+    const chartHtml = renderW1EquityChartSvg(d.equity_curve || [], v30Curve, shCurve);
     const listHtml = rows.join("");
     for (const t of targets) {
       t.meta.textContent = metaText;
       t.sum.innerHTML = sumHtml;
+      if (t.chart) t.chart.innerHTML = chartHtml;
       t.list.innerHTML = listHtml;
     }
   } catch (e) {
