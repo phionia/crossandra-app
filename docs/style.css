@@ -1277,42 +1277,96 @@ html, body {
   }
 
   body:not(.force-slim) .app-shell {
-    max-width: 1360px;
-    padding: 0 16px calc(88px + env(safe-area-inset-bottom));
+    max-width: 1380px;
+    padding: 0 20px 36px;
   }
 
   body:not(.force-slim) .top-header {
-    border-radius: 0 0 16px 16px;
+    border-radius: 0;
+    padding: 12px 4px;
   }
 
-  body:not(.force-slim) .tab-panel.active {
+  /* PC時は下部ドックを上部タブバーへ変形し、画面下の被りをゼロにする */
+  body:not(.force-slim) .bottom-nav {
+    position: sticky;
+    top: 53px;
+    left: auto;
+    transform: none;
+    bottom: auto;
+    max-width: 100%;
+    z-index: 25;
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    background: rgba(9, 9, 11, 0.94);
+    border-top: none;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 4px;
+    margin-bottom: 6px;
+  }
+
+  body:not(.force-slim) .bottom-nav .nav-item {
+    flex-direction: row;
+    gap: 7px;
+    padding: 7px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    border: 1px solid transparent;
+  }
+
+  body:not(.force-slim) .bottom-nav .nav-item.active {
+    background: var(--card-2);
+    border-color: var(--border-strong);
+  }
+
+  body:not(.force-slim) .selector-wrap {
+    padding: 10px 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  body:not(.force-slim) .selector-wrap .pill-row {
+    margin-bottom: 0 !important;
+  }
+
+  body:not(.force-slim) .selector-wrap .strategy-select {
+    flex: 1 1 380px;
+    max-width: 620px;
+  }
+
+  body:not(.force-slim) .main-content {
+    padding: 10px 0 24px;
+  }
+
+  /* サブタブを持つパネル(保有・分析)は縦積みを維持し、内部の .sub-panel / .asub-panel を2カラム化 */
+  body:not(.force-slim) #tab-overview.tab-panel.active,
+  body:not(.force-slim) #tab-settings.tab-panel.active,
+  body:not(.force-slim) .sub-panel.active,
+  body:not(.force-slim) .asub-panel.active {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
     align-items: start;
   }
 
-  body:not(.force-slim) .tab-panel > .card:has(table),
-  body:not(.force-slim) .tab-panel > .card:has(canvas),
-  body:not(.force-slim) .tab-panel > .card:has(.corr-grid),
-  body:not(.force-slim) .tab-panel > .card:has(.date-range-bar) {
+  /* 全幅スパンにするワイドカード (保有リーダーボードは左右並置のため除外) */
+  body:not(.force-slim) #w1HoldingsTabCard,
+  body:not(.force-slim) #tab-overview > .card:has(canvas),
+  body:not(.force-slim) .asub-panel > .card:has(table),
+  body:not(.force-slim) .asub-panel > .card:has(canvas),
+  body:not(.force-slim) .asub-panel > .card:has(.corr-grid) {
     grid-column: 1 / -1;
   }
 
   body:not(.force-slim) .kpi-grid {
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
   }
 
   body:not(.force-slim) .feat-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  body:not(.force-slim) .bottom-nav {
-    max-width: 680px;
-    bottom: 12px;
-    border: 1px solid var(--border-strong);
-    border-radius: 18px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
   }
 
   body:not(.force-slim) .modal-card {
