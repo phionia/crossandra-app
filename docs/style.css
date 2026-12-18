@@ -1505,19 +1505,21 @@ html, body {
   }
 
   body:not(.force-slim) .app-shell {
-    max-width: 1380px;
-    padding: 0 20px 36px;
+    max-width: 1400px;
+    padding: 0 24px 40px;
   }
 
   body:not(.force-slim) .top-header {
+    height: 54px;
+    min-height: 54px;
     border-radius: 0;
-    padding: 12px 4px;
+    padding: 0 4px;
   }
 
   /* PC時は下部ドックを上部タブバーへ変形し、画面下の被りをゼロにする */
   body:not(.force-slim) .bottom-nav {
     position: sticky;
-    top: 53px;
+    top: 54px;
     left: auto;
     transform: none;
     bottom: auto;
@@ -1527,10 +1529,16 @@ html, body {
     justify-content: flex-start;
     gap: 8px;
     background: rgba(9, 9, 11, 0.94);
+    backdrop-filter: blur(10px);
     border-top: none;
     border-bottom: 1px solid var(--border);
     padding: 8px 4px;
     margin-bottom: 6px;
+  }
+
+  body:not(.force-slim) .card {
+    padding: 16px 18px;
+    border-radius: 18px;
   }
 
   body:not(.force-slim) .bottom-nav .nav-item {
@@ -1566,7 +1574,7 @@ html, body {
   }
 
   body:not(.force-slim) .main-content {
-    padding: 10px 0 24px;
+    padding: 10px 0 28px;
   }
 
   /* サブタブを持つパネル(保有・分析)は縦積みを維持し、内部の .sub-panel / .asub-panel を2カラム化 */
@@ -1576,15 +1584,28 @@ html, body {
   body:not(.force-slim) .asub-panel.active {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    grid-auto-flow: row dense;
+    gap: 16px;
     align-items: start;
   }
 
-  /* 全幅スパンにするワイドカード (保有リーダーボードは左右並置のため除外) */
+  /* 概要タブ: 3行目の推奨アクションを全幅にして右側の巨大な空き領域を解消 */
+  body:not(.force-slim) #tab-overview.tab-panel.active > .card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  /* 自動売買タブ: リーダーボードと詳細パネルをバランスよく並置 */
+  body:not(.force-slim) #hsub-autobot.sub-panel.active {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  }
+
+  /* 全幅スパンにするワイドカード */
   body:not(.force-slim) #todayPulseCard,
   body:not(.force-slim) #w1HoldingsTabCard,
   body:not(.force-slim) #usdjpyDetailCard,
   body:not(.force-slim) #botScatterCard,
+  body:not(.force-slim) #asub-v3 > .card:first-child,
+  body:not(.force-slim) #asub-v3 > .card:last-child,
   body:not(.force-slim) #tab-overview > .card:has(canvas),
   body:not(.force-slim) .asub-panel > .card:has(table),
   body:not(.force-slim) .asub-panel > .card:has(canvas),
@@ -1592,10 +1613,14 @@ html, body {
     grid-column: 1 / -1;
   }
 
-  .pulse-grid {
+  body:not(.force-slim) .pulse-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    gap: 12px;
+  }
+
+  body:not(.force-slim) #w1HoldSummary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   body:not(.force-slim) .kpi-grid {
