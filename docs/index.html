@@ -72,8 +72,9 @@
         <div class="card" id="todayPulseCard">
           <div class="card-head">
             <span class="card-label">🌅 TODAY'S SYSTEM PULSE (全システム要約)</span>
-            <div style="display:flex;align-items:center;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span id="todayPulseMeta" class="card-meta mono">--</span>
+              <button id="btnJumpW1" class="mini-btn" type="button">⚡ W1詳細・履歴 →</button>
               <button id="btnCopyPulse" class="mini-btn" type="button">📋 要約コピー</button>
             </div>
           </div>
@@ -117,16 +118,7 @@
           </div>
         </div>
 
-        <!-- W1 Hourly Auto-Trade Live Monitor Card (Phase LXII Zero-Leak) -->
-        <div class="card" id="w1LiveCard">
-          <div class="card-head">
-            <span class="card-label">⚡ W1.1 1時間足 自動売買モニタ (Hawkes+Levy)</span>
-            <span id="w1UpdatedMeta" class="card-meta">読込中...</span>
-          </div>
-          <div id="w1SummaryRow" class="kpi-grid" style="margin-bottom:8px;"></div>
-          <div id="w1EquityChart" class="chart-box-sm" style="margin:6px 0 8px;"></div>
-          <div id="w1HoldingsList" class="mono" style="font-size:12px;line-height:1.55;"></div>
-        </div>
+        <!-- W1 full monitor moved to 保有 -> 自動売買 (#w1HoldingsTabCard) to eliminate duplication -->
 
         <!-- My Equity Curve Card (Demo / Live Performance Tracking) -->
         <div class="card">
@@ -377,42 +369,16 @@
 
       <!-- ==================== TAB 3: 分析 (V3.0 Armors/HRP14, Performance, AI 17 Features, Triggers) ==================== -->
       <section id="tab-analytics" class="tab-panel">
-        <!-- Sub-view Switcher inside 分析 Tab -->
+        <!-- Sub-view Switcher inside 分析 Tab (Consolidated 7 -> 5) -->
         <div class="pill-row subtab-bar" id="analyticsSubPills">
-          <button class="pill active" data-asub="v3">🛡️ V3.0装甲</button>
-          <button class="pill" data-asub="execlab">⚡ 執行ラボ</button>
-          <button class="pill" data-asub="jp">🇯🇵 日本株・TDnet</button>
-          <button class="pill" data-asub="research">🔬 研究監査</button>
-          <button class="pill" data-asub="market">🔥 騰落・比較</button>
-          <button class="pill" data-asub="ai">🧠 AI・17指標</button>
-          <button class="pill" data-asub="triggers">🎯 トリガー</button>
+          <button class="pill active" data-asub="v3">🛡️ 本丸V3.7</button>
+          <button class="pill" data-asub="ai">💱 FX・AI</button>
+          <button class="pill" data-asub="market">📊 市場・比較</button>
+          <button class="pill" data-asub="jp">🇯🇵 日本株・執行</button>
+          <button class="pill" data-asub="research">🔬 監査・トリガー</button>
         </div>
 
-        <!-- ASUB EXECLAB: 6 Execution Mechanics A/B Lab + Production Safety Layer -->
-        <div id="asub-execlab" class="asub-panel">
-          <div class="card">
-            <div class="card-head">
-              <span class="card-label">⚡ 新V3.0 執行ラボ (6執行方式 A/B同時検証)</span>
-              <span id="execLabDateMeta" class="card-meta mono">--</span>
-            </div>
-            <div class="pill-row" id="execSleevePills" style="margin-bottom:8px;">
-              <button class="pill active" data-esleeve="stockml_v3_jp5">🇯🇵 新V3.0 日本株5本柱</button>
-              <button class="pill" data-esleeve="stockml_v3_all">✨ 新V3.0 統合マスター</button>
-            </div>
-            <div id="execLabTable" class="mini-table-wrap"></div>
-            <div class="card-meta" style="margin-top:6px;">
-              ※ 全6方式に「完全に同じ新V3.0シグナル」を入力し、注文の出し方（翌朝Open / ATR押し目指値 / 最適速度 / イベント回避 / 税金繰延）だけの純粋な差を毎日自動計測しています。
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <span class="card-label">🛡️ PRODUCTION SAFETY LAYER (異常検知キルスイッチ)</span>
-              <span id="execSafetyBadge" class="card-meta mono">--</span>
-            </div>
-            <div id="execSafetyBox" class="var-grid"></div>
-          </div>
-        </div>
+        <!-- ASUB EXECLAB merged into 日本株・執行 (#asub-jp) -->
 
         <!-- ASUB RESEARCH: Live Statistical Audit, Cone, Daily Health, V3 RankIC, Armor, Corr, Drift -->
         <div id="asub-research" class="asub-panel">
@@ -429,6 +395,7 @@
               <span class="card-label">🎯 EXPECTATION CONE (故障・出来すぎ検知)</span>
               <span id="resConeMeta" class="card-meta mono">保守0.5x基準</span>
             </div>
+            <div id="resConeGauge" style="margin-bottom:10px;"></div>
             <div id="resConeTable" class="mini-table-wrap"></div>
             <div id="resConeRefBox" class="card-meta mono" style="margin-top:6px; line-height:1.45;"></div>
           </div>
@@ -487,6 +454,7 @@
               <span class="card-label">8-MODEL LIVE CORRELATION MATRIX</span>
               <span id="resCorrMeta" class="card-meta mono">--</span>
             </div>
+            <div id="resCorrAlerts" style="margin-bottom:8px;"></div>
             <div id="resCorrTable" class="mini-table-wrap"></div>
           </div>
 
@@ -497,10 +465,48 @@
             </div>
             <div id="resDriftBox" class="var-grid"></div>
           </div>
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">PRICE TRIGGERS &amp; STOP LEVELS</span>
+              <span class="card-meta">突破・撤退距離 (円目安)</span>
+            </div>
+            <div id="triggerList" class="trigger-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">DATA FRESHNESS &amp; MODEL HEALTH</span>
+              <span id="modelAgeBadge" class="card-meta">--</span>
+            </div>
+            <div id="freshnessContainer" class="freshness-box"></div>
+          </div>
         </div>
 
-        <!-- ASUB JP: JP Short-Term 6-Engine, 6 Themes + News Density & TDnet Catalyst Radar -->
+        <!-- ASUB JP: JP Short-Term 6-Engine, Execution Lab, Themes & TDnet -->
         <div id="asub-jp" class="asub-panel">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">⚡ 新V3.0 執行ラボ (6執行方式 A/B同時検証)</span>
+              <span id="execLabDateMeta" class="card-meta mono">--</span>
+            </div>
+            <div class="pill-row" id="execSleevePills" style="margin-bottom:8px;">
+              <button class="pill active" data-esleeve="stockml_v3_jp5">🇯🇵 新V3.0 日本株5本柱</button>
+              <button class="pill" data-esleeve="stockml_v3_all">✨ 新V3.0 統合マスター</button>
+            </div>
+            <div id="execLabChart" style="margin-bottom:8px;"></div>
+            <div id="execLabTable" class="mini-table-wrap"></div>
+            <div class="card-meta" style="margin-top:6px;">
+              ※ 全6方式に「完全に同じ新V3.0シグナル」を入力し、注文の出し方だけの純粋な差を毎日自動計測しています。
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">🛡️ PRODUCTION SAFETY LAYER (異常検知キルスイッチ)</span>
+              <span id="execSafetyBadge" class="card-meta mono">--</span>
+            </div>
+            <div id="execSafetyBox" class="var-grid"></div>
+          </div>
           <div class="card">
             <div class="card-head">
               <span class="card-label">JP SHORT-TERM 6-ENGINE (翌朝09:00発注票)</span>
@@ -543,18 +549,21 @@
 
           <div class="card">
             <div class="card-head">
-              <span class="card-label">📦 旧V3.0 4-AXIS PHYSICS ARMOR &amp; MOT</span>
-              <span id="v3ArmorFinalBadge" class="card-meta mono">--</span>
+              <span class="card-label">🎯 新NISA 無レバ決定版 N4 推奨配分</span>
+              <span class="card-meta mono">視覚配分バー</span>
             </div>
-            <div id="v3ArmorGrid" class="var-grid"></div>
+            <div id="nisaAllocChart"></div>
           </div>
 
           <div class="card">
             <div class="card-head">
-              <span class="card-label">FX CROSSANDRA V3.0 ENGINE</span>
-              <span id="v3FxPosBadge" class="card-meta mono">--</span>
+              <span class="card-label">📦 旧V3.0 4-AXIS PHYSICS ARMOR &amp; MOT</span>
+              <span id="v3ArmorFinalBadge" class="card-meta mono">--</span>
             </div>
-            <div id="v3FxGrid" class="var-grid"></div>
+            <details class="manual-details">
+              <summary>旧V3.0 装甲詳細を表示（折りたたみ）</summary>
+              <div id="v3ArmorGrid" class="var-grid" style="margin-top:8px;"></div>
+            </details>
           </div>
 
           <div class="card">
@@ -579,8 +588,17 @@
           </div>
         </div>
 
-        <!-- ASUB 1: Market Movers, 1Y Strategy Comparison & Charts -->
+        <!-- ASUB 1: Risk-Return Scatter, Market Movers, 1Y Strategy Comparison & Charts -->
         <div id="asub-market" class="asub-panel">
+          <!-- 20-Model Risk-Return Scatter Chart -->
+          <div class="card" id="botScatterCard">
+            <div class="card-head">
+              <span class="card-label">📊 全モデル リスク・リターン散布図 (vs 円建SPY)</span>
+              <span id="botScatterMeta" class="card-meta mono">通算・コスト込</span>
+            </div>
+            <div id="botScatterSvg" class="chart-box"></div>
+            <div class="chart-explain">💡 横軸＝最大ドローダウン（左ほど安全）、縦軸＝リターン（上ほど好成績）。左上に位置するモデルほど効率が優秀です。</div>
+          </div>
           <!-- Asset Performance Ranking (What's going up / down!) -->
           <div class="card">
             <div class="card-head">
@@ -625,8 +643,26 @@
           </div>
         </div>
 
-        <!-- ASUB 2: AI Position, 5D Table, TreeSHAP & 15 Features Monitor -->
+        <!-- ASUB 2: Detailed USD/JPY, FX Engines, AI Position, 5D Table, TreeSHAP & 17 Features -->
         <div id="asub-ai" class="asub-panel">
+          <!-- Detailed USD/JPY Chart + MA20/MA60 + W1 Trade Markers -->
+          <div class="card" id="usdjpyDetailCard">
+            <div class="card-head">
+              <span class="card-label">💱 USD/JPY 詳細チャート (MA20 / MA60 / W1売買点)</span>
+              <span id="usdjpyDetailMeta" class="card-meta mono">--</span>
+            </div>
+            <div id="usdjpyKpiStrip" class="fx-kpi-strip"></div>
+            <div id="usdjpyDetailSvg" class="chart-box"></div>
+            <div class="chart-explain">💡 白線＝USD/JPY終値、橙線＝20日移動平均、紫破線＝60日移動平均。W1モデルのUSD/JPY売買履歴（▲買い/ロング、▼売り/ショート、●全決済）がある日はチャート上にマーカー表示されます。</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">FX CROSSANDRA V3.0 / V3.5-A ENGINE</span>
+              <span id="v3FxPosBadge" class="card-meta mono">--</span>
+            </div>
+            <div id="v3FxGrid" class="var-grid"></div>
+          </div>
           <!-- Chart 2: Signal / ML Position -->
           <div class="card">
             <div class="card-head">
@@ -671,26 +707,7 @@
           </div>
         </div>
 
-        <!-- ASUB 3: Price Triggers & Data Freshness -->
-        <div id="asub-triggers" class="asub-panel">
-          <!-- Price Triggers -->
-          <div class="card">
-            <div class="card-head">
-              <span class="card-label">PRICE TRIGGERS &amp; STOP LEVELS</span>
-              <span class="card-meta">突破・撤退距離 (円目安)</span>
-            </div>
-            <div id="triggerList" class="trigger-list"></div>
-          </div>
-
-          <!-- Data Freshness & Model Health -->
-          <div class="card">
-            <div class="card-head">
-              <span class="card-label">DATA FRESHNESS &amp; MODEL HEALTH</span>
-              <span id="modelAgeBadge" class="card-meta">--</span>
-            </div>
-            <div id="freshnessContainer" class="freshness-box"></div>
-          </div>
-        </div>
+        <!-- ASUB 3 (triggers/freshness) merged into 監査・トリガー (#asub-research) -->
       </section>
 
       <!-- ==================== TAB 4: 設定 (Settings, Savings Lock, Alert Mode, GitHub Sync & Logs) ==================== -->
@@ -864,6 +881,6 @@
     </nav>
   </div>
 
-  <script src="./app.js?v=20261219c"></script>
+  <script src="./app.js?v=20261219d"></script>
 </body>
 </html>

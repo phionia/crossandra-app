@@ -978,6 +978,96 @@ html, body {
   color: #F59E0B;
 }
 
+.fx-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+@media (min-width: 640px) {
+  .fx-kpi-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.cone-row {
+  margin-bottom: 8px;
+}
+
+.cone-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  margin-bottom: 3px;
+}
+
+.cone-track {
+  position: relative;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 99px;
+}
+
+.cone-outer {
+  position: absolute;
+  top: 2px;
+  height: 6px;
+  background: rgba(161, 161, 170, 0.25);
+  border-radius: 99px;
+}
+
+.cone-inner {
+  position: absolute;
+  top: 1px;
+  height: 8px;
+  background: rgba(52, 211, 153, 0.30);
+  border-radius: 99px;
+}
+
+.cone-mid {
+  position: absolute;
+  top: -1px;
+  width: 2px;
+  height: 12px;
+  background: #E4E4E7;
+}
+
+.cone-dot {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid #09090B;
+  box-shadow: 0 0 6px rgba(52, 211, 153, 0.65);
+}
+
+.alloc-row {
+  margin-bottom: 7px;
+}
+
+.alloc-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  margin-bottom: 3px;
+}
+
+.alloc-track {
+  height: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.alloc-fill {
+  height: 100%;
+  border-radius: 99px;
+}
+
 /* Dark sleek scrollbars */
 * {
   scrollbar-width: thin;
@@ -1472,6 +1562,8 @@ html, body {
   /* 全幅スパンにするワイドカード (保有リーダーボードは左右並置のため除外) */
   body:not(.force-slim) #todayPulseCard,
   body:not(.force-slim) #w1HoldingsTabCard,
+  body:not(.force-slim) #usdjpyDetailCard,
+  body:not(.force-slim) #botScatterCard,
   body:not(.force-slim) #tab-overview > .card:has(canvas),
   body:not(.force-slim) .asub-panel > .card:has(table),
   body:not(.force-slim) .asub-panel > .card:has(canvas),

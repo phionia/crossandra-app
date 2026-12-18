@@ -852,6 +852,9 @@ function renderAll() {
 
   // Tab 3: Analytics
   renderAnalytics();
+  renderUsdJpyDetailChart();
+  renderBotScatterChart();
+  renderNisaAllocChart();
 
   // Tab 4: Settings & Logs
   renderSettingsAndLogs();
@@ -2185,6 +2188,27 @@ function renderResearchAudit() {
         cmEl.textContent = `${ec.status} (平均0.5x保守割引)`;
         cmEl.className = `card-meta mono ${cCls}`;
       }
+      const coneGaugeEl = document.getElementById("resConeGauge");
+      if (coneGaugeEl) {
+        const gMin = Math.min(-10, ...ec.models.map((m) => Math.min(Number(m.p05 || 0), Number(m.actual_pct || 0)))) - 1;
+        const gMax = Math.max(10, ...ec.models.map((m) => Math.max(Number(m.p95 || 0), Number(m.actual_pct || 0)))) + 1;
+        const gSpan = Math.max(gMax - gMin, 1e-6);
+        const pct = (v) => Math.max(0, Math.min(100, ((Number(v) - gMin) / gSpan) * 100));
+        coneGaugeEl.innerHTML = ec.models.map((m) => {
+          const dotColor = m.status === "BELOW_P05" ? "#F87171" : (m.status === "ABOVE_P95" ? "#F59E0B" : "#34D399");
+          return `
+            <div class="cone-row">
+              <div class="cone-label"><span>${m.label}</span><strong style="color:${dotColor};">${m.actual_pct >= 0 ? "+" : ""}${m.actual_pct.toFixed(2)}%</strong></div>
+              <div class="cone-track">
+                <div class="cone-outer" style="left:${pct(m.p05)}%;width:${Math.max(0.5, pct(m.p95) - pct(m.p05))}%;"></div>
+                <div class="cone-inner" style="left:${pct(m.p25)}%;width:${Math.max(0.5, pct(m.p75) - pct(m.p25))}%;"></div>
+                <div class="cone-mid" style="left:${pct(m.p50)}%;"></div>
+                <div class="cone-dot" style="left:${pct(m.actual_pct)}%;background:${dotColor};" title="実績 ${m.actual_pct}% (p05:${m.p05}% / p50:${m.p50}% / p95:${m.p95}%)"></div>
+              </div>
+            </div>
+          `;
+        }).join("") + `<div class="card-meta" style="font-size:10px;margin-top:4px;">薄帯: p05〜p95 · 濃帯: p25〜p75 · 縦線: 中央値p50 · 点: 現在実績</div>`;
+      }
       coneEl.innerHTML = `
         <table class="mini-table">
           <thead><tr><th>新V3.0モデル</th><th>日数</th><th>実績</th><th>下端p05</th><th>中央p50</th><th>上端p95</th><th>判定</th></tr></thead>
@@ -2364,6 +2388,19 @@ function renderResearchAudit() {
   if (!cm.labels || cm.labels.length < 2 || cm.n_days < 3) {
     corrEl.innerHTML = `<div class="card-meta">全8モデルの日次リターンが3営業日以上溜まると実測相関マトリクスが表示されます</div>`;
   } else {
+    const corrAlertsEl = document.getElementById("resCorrAlerts");
+    if (corrAlertsEl) {
+      const hiPairs = [];
+      for (let i = 0; i < cm.labels.length; i++) {
+        for (let j = i + 1; j < cm.labels.length; j++) {
+          const val = Number((cm.matrix[i] || [])[j] || 0);
+          if (val >= 0.8) hiPairs.push(`${cm.labels[i]} × ${cm.labels[j]} (${val.toFixed(2)})`);
+        }
+      }
+      corrAlertsEl.innerHTML = hiPairs.length
+        ? `<div class="card-meta" style="color:#F59E0B;">⚠️ 高相関ペア (分散重複注意 ≥0.80): <strong>${hiPairs.join(" / ")}</strong></div>`
+        : `<div class="card-meta accent-green">✓ 高相関重複ペア (≥0.80) なし — 良好な分散状態です</div>`;
+    }
     corrEl.innerHTML = `
       <table class="mini-table">
         <thead>
@@ -2495,6 +2532,19 @@ function renderExecutionLab() {
   if (dtMeta) dtMeta.textContent = `${sl.date || "--"} · ${sl.policies?.length || 0}方式並走`;
 
   const pols = sl.policies || [];
+  const exChartEl = document.getElementById("execLabChart");
+  if (exChartEl && pols.length) {
+    const maxAbs = Math.max(0.5, ...pols.map((p) => Math.abs(Number(p.after_tax_ret_pct || 0))));
+    exChartEl.innerHTML = pols.map((p) => {
+      const r = Number(p.after_tax_ret_pct || 0);
+      const w = Math.max(2, (Math.abs(r) / maxAbs) * 100);
+      const col = r >= 0 ? "#34D399" : "#F87171";
+      return `<div class="alloc-row">
+        <div class="alloc-head"><span>${p.label}</span><strong style="color:${col};">${r >= 0 ? "+" : ""}${r.toFixed(2)}%</strong></div>
+        <div class="alloc-track"><div class="alloc-fill" style="width:${w.toFixed(1)}%;background:${col};"></div></div>
+      </div>`;
+    }).join("");
+  }
   tblEl.innerHTML = `
     <table class="mini-table">
       <thead>
@@ -3200,6 +3250,19 @@ function wireEvents() {
     });
   }
 
+  const btnJumpW1 = document.getElementById("btnJumpW1");
+  if (btnJumpW1) {
+    btnJumpW1.addEventListener("click", () => {
+      const holdNav = document.querySelector('.bottom-nav .nav-item[data-tab="holdings"]');
+      if (holdNav) holdNav.click();
+      const autoPill = document.querySelector('#holdingsSubPills .pill[data-hsub="autobot"]');
+      if (autoPill) autoPill.click();
+      setTimeout(() => {
+        document.getElementById("w1HoldingsTabCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    });
+  }
+
   const btnCopyPulse = document.getElementById("btnCopyPulse");
   if (btnCopyPulse) {
     btnCopyPulse.addEventListener("click", async () => {
@@ -3382,7 +3445,170 @@ boot().catch((err) => {
 
 
 // ==================== W1 1時間足 自動売買モニタ (Phase LXII: 概要 & 保有タブ共通) ====================
-function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
+function renderUsdJpyDetailChart() {
+  const svgEl = document.getElementById("usdjpyDetailSvg");
+  const kpiEl = document.getElementById("usdjpyKpiStrip");
+  const metaEl = document.getElementById("usdjpyDetailMeta");
+  if (!svgEl || !DATA || !DATA.charts) return;
+  const dates = DATA.charts.fx_dates || [];
+  const closes = (DATA.charts.usdjpy_close || []).map(Number);
+  if (dates.length < 5 || closes.length < 5) {
+    svgEl.innerHTML = `<div class="card-meta" style="padding:10px;">USD/JPYデータ待機中</div>`;
+    return;
+  }
+  const n = closes.length;
+  const ma = (win) => closes.map((_, i) => {
+    if (i < win - 1) return null;
+    let s = 0;
+    for (let k = i - win + 1; k <= i; k++) s += closes[k];
+    return s / win;
+  });
+  const ma20 = ma(20);
+  const ma60 = ma(60);
+  const lastPx = closes[n - 1];
+  const lastMa20 = ma20[n - 1];
+  const slice20 = closes.slice(Math.max(0, n - 20));
+  const hi20 = Math.max(...slice20), lo20 = Math.min(...slice20);
+  const base60 = closes[Math.max(0, n - 60)];
+  const chg60 = ((lastPx / Math.max(base60, 1e-6)) - 1) * 100;
+  const dev20 = lastMa20 ? ((lastPx / lastMa20) - 1) * 100 : 0;
+  if (metaEl) metaEl.textContent = `${dates[0]} 〜 ${dates[n - 1]} (${n}営業日)`;
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="kpi-item"><div class="kpi-sub">現在値</div><div class="kpi-val mono">¥${lastPx.toFixed(2)}</div></div>
+      <div class="kpi-item"><div class="kpi-sub">20日高安</div><div class="kpi-val mono" style="font-size:12px;">${hi20.toFixed(2)} / ${lo20.toFixed(2)}</div></div>
+      <div class="kpi-item"><div class="kpi-sub">60日騰落</div><div class="kpi-val mono ${chg60 >= 0 ? "accent-green" : "accent-red"}">${chg60 >= 0 ? "+" : ""}${chg60.toFixed(2)}%</div></div>
+      <div class="kpi-item"><div class="kpi-sub">MA20乖離</div><div class="kpi-val mono ${dev20 >= 0 ? "accent-green" : "accent-red"}">${dev20 >= 0 ? "+" : ""}${dev20.toFixed(2)}%</div></div>
+    `;
+  }
+  const allVals = closes.concat(ma20.filter((v) => v !== null), ma60.filter((v) => v !== null));
+  let yMin = Math.min(...allVals), yMax = Math.max(...allVals);
+  const pad = Math.max((yMax - yMin) * 0.1, 0.3);
+  yMin -= pad; yMax += pad;
+  const W = 640, H = 200, PL = 12, PR = 54, PT = 14, PB = 22;
+  const xPos = (i) => PL + (n <= 1 ? 0 : (i / (n - 1)) * (W - PL - PR));
+  const yPos = (v) => PT + ((yMax - v) / Math.max(yMax - yMin, 1e-6)) * (H - PT - PB);
+  const makePath = (arr) => {
+    let d = "", open = false;
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] === null || arr[i] === undefined) { open = false; continue; }
+      d += `${open ? "L" : "M"}${xPos(i).toFixed(1)},${yPos(arr[i]).toFixed(1)} `;
+      open = true;
+    }
+    return d;
+  };
+  const closePath = makePath(closes);
+  const areaPath = `${closePath} L${xPos(n - 1).toFixed(1)},${H - PB} L${xPos(0).toFixed(1)},${H - PB} Z`;
+
+  // Overlay W1 USD/JPY trade markers if cached
+  const dateIdx = new Map(dates.map((dt, i) => [dt, i]));
+  const w1Tr = (window.__W1_TRADES_CACHE || []).filter((tr) => String(tr.inst || "").includes("USD") && String(tr.inst || "").includes("JPY"));
+  const markers = w1Tr.map((tr) => {
+    const dtStr = String(tr.t || "").slice(0, 10);
+    const idx = dateIdx.has(dtStr) ? dateIdx.get(dtStr) : n - 1;
+    const px = Number(tr.px || closes[idx]);
+    const y = yPos(Math.max(yMin, Math.min(yMax, px)));
+    const x = xPos(idx);
+    const fr = Number(tr.from || 0), to = Number(tr.to || 0), dl = Number(tr.delta || 0);
+    let shape = "";
+    const tip = `W1 ${dtStr} ${tr.inst} ¥${fr.toLocaleString()}→¥${to.toLocaleString()} (${dl >= 0 ? "+" : ""}¥${dl.toLocaleString()}) @${px.toFixed(2)}`;
+    if (to === 0 && fr !== 0) shape = `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="#F4F4F5" stroke="#09090B" stroke-width="1.2"><title>${tip}</title></circle>`;
+    else if (dl >= 0) shape = `<polygon points="${x.toFixed(1)},${(y - 6).toFixed(1)} ${(x - 5).toFixed(1)},${(y + 4).toFixed(1)} ${(x + 5).toFixed(1)},${(y + 4).toFixed(1)}" fill="#34D399" stroke="#09090B" stroke-width="1"><title>${tip}</title></polygon>`;
+    else shape = `<polygon points="${x.toFixed(1)},${(y + 6).toFixed(1)} ${(x - 5).toFixed(1)},${(y - 4).toFixed(1)} ${(x + 5).toFixed(1)},${(y - 4).toFixed(1)}" fill="#F87171" stroke="#09090B" stroke-width="1"><title>${tip}</title></polygon>`;
+    return shape;
+  }).join("");
+
+  svgEl.innerHTML = `
+    <div class="mono" style="font-size:10.5px;margin-bottom:4px;display:flex;flex-wrap:wrap;gap:6px 12px;opacity:0.9;">
+      <span><span style="color:#F4F4F5;">━</span> USD/JPY</span>
+      <span><span style="color:#F59E0B;">━</span> MA20 (${lastMa20 ? lastMa20.toFixed(2) : "--"})</span>
+      <span><span style="color:#C084FC;">┈</span> MA60 (${ma60[n - 1] ? ma60[n - 1].toFixed(2) : "--"})</span>
+      <span>▲W1買/L ▼W1売/S ●決済 (${w1Tr.length}件)</span>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:rgba(255,255,255,0.02);border:1px solid #1E1E24;border-radius:10px;">
+      <path d="${areaPath}" fill="rgba(52,211,153,0.08)" />
+      <path d="${makePath(ma60)}" fill="none" stroke="#C084FC" stroke-width="1.5" stroke-dasharray="4,3" />
+      <path d="${makePath(ma20)}" fill="none" stroke="#F59E0B" stroke-width="1.6" />
+      <path d="${closePath}" fill="none" stroke="#F4F4F5" stroke-width="2" stroke-linejoin="round" />
+      ${markers}
+      <line x1="${PL}" y1="${yPos(lastPx).toFixed(1)}" x2="${W - PR}" y2="${yPos(lastPx).toFixed(1)}" stroke="rgba(255,255,255,0.16)" stroke-dasharray="2,3" />
+      <text x="${W - PR + 4}" y="${(yPos(lastPx) + 3.5).toFixed(1)}" fill="#34D399" font-size="10" font-family="monospace" font-weight="700">${lastPx.toFixed(2)}</text>
+      <text x="${W - PR + 4}" y="${PT + 8}" fill="#8B8B94" font-size="9.5" font-family="monospace">${yMax.toFixed(1)}</text>
+      <text x="${W - PR + 4}" y="${H - PB}" fill="#8B8B94" font-size="9.5" font-family="monospace">${yMin.toFixed(1)}</text>
+      <text x="${PL}" y="${H - 5}" fill="#71717A" font-size="9.5" font-family="monospace">${dates[0]}</text>
+      <text x="${W - PR}" y="${H - 5}" text-anchor="end" fill="#71717A" font-size="9.5" font-family="monospace">${dates[n - 1]}</text>
+    </svg>
+  `;
+}
+
+function renderBotScatterChart() {
+  const svgEl = document.getElementById("botScatterSvg");
+  const metaEl = document.getElementById("botScatterMeta");
+  if (!svgEl || !DATA || !DATA.paper_bots) return;
+  const entries = Object.entries(DATA.paper_bots);
+  if (!entries.length) return;
+  const pts = entries.map(([k, x]) => ({
+    k,
+    label: x.label || k,
+    isNew: (x.generation || (isNewGenKey(k) ? "NEW" : "LEGACY")) === "NEW",
+    dd: Math.abs(Number(x.dd_pct || 0)),
+    ret: Number(x.ret_pct || 0),
+  }));
+  const spyRet = Number(entries[0][1].bench_ret_pct || 0);
+  const maxDd = Math.max(2, ...pts.map((p) => p.dd)) * 1.15;
+  const rets = pts.map((p) => p.ret).concat([spyRet, 0]);
+  let minR = Math.min(...rets), maxR = Math.max(...rets);
+  const padR = Math.max((maxR - minR) * 0.16, 0.5);
+  minR -= padR; maxR += padR;
+  const W = 640, H = 220, PL = 46, PR = 20, PT = 18, PB = 28;
+  const xPos = (dd) => PL + (dd / maxDd) * (W - PL - PR);
+  const yPos = (r) => PT + ((maxR - r) / Math.max(maxR - minR, 1e-6)) * (H - PT - PB);
+  if (metaEl) metaEl.textContent = `${pts.length}モデル (左上ほど高効率)`;
+  const sortedTop = pts.slice().sort((a, b) => b.ret - a.ret).slice(0, 3).map((p) => p.k);
+  const dots = pts.map((p) => {
+    const col = p.isNew ? "#34D399" : "#60A5FA";
+    const x = xPos(p.dd), y = yPos(p.ret);
+    const lbl = sortedTop.includes(p.k) ? `<text x="${(x + 7).toFixed(1)}" y="${(y + 3).toFixed(1)}" fill="${col}" font-size="9.5" font-family="sans-serif">${p.label.slice(0, 10)}</text>` : "";
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${p.isNew ? 5.5 : 4.2}" fill="${col}" fill-opacity="0.88" stroke="#09090B" stroke-width="1"><title>${p.label}: リターン ${p.ret >= 0 ? "+" : ""}${p.ret.toFixed(2)}% / DD -${p.dd.toFixed(2)}%</title></circle>${lbl}`;
+  }).join("");
+  const yZero = yPos(0), ySpy = yPos(spyRet);
+  svgEl.innerHTML = `
+    <div class="mono" style="font-size:10.5px;margin-bottom:4px;display:flex;gap:12px;">
+      <span><span style="color:#34D399;">●</span> 新モデル</span>
+      <span><span style="color:#60A5FA;">●</span> 旧モデル</span>
+      <span><span style="color:#F59E0B;">┈</span> 円建SPY (${spyRet >= 0 ? "+" : ""}${spyRet.toFixed(2)}%)</span>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:rgba(255,255,255,0.02);border:1px solid #1E1E24;border-radius:10px;">
+      <line x1="${PL}" y1="${yZero.toFixed(1)}" x2="${W - PR}" y2="${yZero.toFixed(1)}" stroke="#3F3F46" stroke-dasharray="3,3" />
+      <line x1="${PL}" y1="${ySpy.toFixed(1)}" x2="${W - PR}" y2="${ySpy.toFixed(1)}" stroke="#F59E0B" stroke-dasharray="4,3" stroke-width="1.2" />
+      ${dots}
+      <text x="${PL - 6}" y="${PT + 8}" text-anchor="end" fill="#8B8B94" font-size="9.5" font-family="monospace">${maxR >= 0 ? "+" : ""}${maxR.toFixed(1)}%</text>
+      <text x="${PL - 6}" y="${H - PB}" text-anchor="end" fill="#8B8B94" font-size="9.5" font-family="monospace">${minR >= 0 ? "+" : ""}${minR.toFixed(1)}%</text>
+      <text x="${PL}" y="${H - 8}" fill="#71717A" font-size="9.5" font-family="monospace">DD 0% (安全)</text>
+      <text x="${W - PR}" y="${H - 8}" text-anchor="end" fill="#71717A" font-size="9.5" font-family="monospace">DD -${maxDd.toFixed(1)}% (高リスク)</text>
+    </svg>
+  `;
+}
+
+function renderNisaAllocChart() {
+  const el = document.getElementById("nisaAllocChart");
+  if (!el || !DATA) return;
+  const n4 = (DATA.stockml_v3 || {}).nisa_v35_n4_weights || {};
+  const entries = Object.entries(n4).map(([k, v]) => [k, Number(v || 0) * 100]).filter(([, v]) => v > 0.01).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) {
+    el.innerHTML = `<div class="card-meta">次回Actions実行後に新NISA N4配分バーが表示されます</div>`;
+    return;
+  }
+  const colors = ["#34D399", "#38BDF8", "#F59E0B", "#C084FC", "#FB7185", "#94A3B8"];
+  el.innerHTML = entries.map(([k, pct], idx) => `
+    <div class="alloc-row">
+      <div class="alloc-head"><strong>${k}</strong><span class="mono">${pct.toFixed(1)}%</span></div>
+      <div class="alloc-track"><div class="alloc-fill" style="width:${Math.min(100, pct).toFixed(1)}%;background:${colors[idx % colors.length]};"></div></div>
+    </div>
+  `).join("");
+}
+
+function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve, mainTrades) {
   const series = [
     { name: "W1.1 (50%メイン)", color: "#34D399", dash: "", pts: Array.isArray(mainCurve) ? mainCurve : [] },
     { name: "W1.1 (30%控えめ)", color: "#60A5FA", dash: "", pts: Array.isArray(v30Curve) ? v30Curve : [] },
@@ -3418,6 +3644,38 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
       + `<circle cx="${lx}" cy="${ly}" r="3" fill="${s.color}" />`;
   }).join("");
 
+  // Overlay major trade markers on mainCurve (W1.1 50%)
+  let tradeMarkers = "";
+  const mPts = Array.isArray(mainCurve) ? mainCurve : [];
+  const majorTr = (Array.isArray(mainTrades) ? mainTrades : []).filter(
+    (tr) => Math.abs(Number(tr.delta || 0)) >= 1000 || Number(tr.from || 0) === 0 || Number(tr.to || 0) === 0
+  );
+  if (mPts.length >= 2 && majorTr.length) {
+    const mTimesMs = mPts.map((p) => new Date(p.t).getTime());
+    tradeMarkers = majorTr.map((tr) => {
+      const tMs = new Date(tr.t).getTime();
+      if (!Number.isFinite(tMs)) return "";
+      let bestI = 0, bestD = Infinity;
+      for (let i = 0; i < mTimesMs.length; i++) {
+        const diff = Math.abs(mTimesMs[i] - tMs);
+        if (diff < bestD) { bestD = diff; bestI = i; }
+      }
+      const pt = mPts[bestI];
+      const cx = xPos(timeIdx.get(pt.t));
+      const cy = yPos(Number(pt.ret || 0));
+      const fr = Number(tr.from || 0), to = Number(tr.to || 0), dl = Number(tr.delta || 0);
+      const act = (to === 0 && fr !== 0) ? "全決済" : (fr === 0 && to > 0 ? "新規L" : (fr === 0 && to < 0 ? "新規S" : (dl >= 0 ? "買増" : "売減")));
+      const tip = `${tr.inst} ${act} (${dl >= 0 ? "+" : ""}¥${dl.toLocaleString()}) @${Number(tr.px || 0).toLocaleString()}`;
+      if (to === 0 && fr !== 0) {
+        return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.2" fill="#F4F4F5" stroke="#09090B" stroke-width="1.2"><title>${tip}</title></circle>`;
+      }
+      if (dl >= 0) {
+        return `<polygon points="${cx.toFixed(1)},${(cy - 6.5).toFixed(1)} ${(cx - 4.8).toFixed(1)},${(cy + 3.5).toFixed(1)} ${(cx + 4.8).toFixed(1)},${(cy + 3.5).toFixed(1)}" fill="#34D399" stroke="#09090B" stroke-width="1"><title>${tip}</title></polygon>`;
+      }
+      return `<polygon points="${cx.toFixed(1)},${(cy + 6.5).toFixed(1)} ${(cx - 4.8).toFixed(1)},${(cy - 3.5).toFixed(1)} ${(cx + 4.8).toFixed(1)},${(cy - 3.5).toFixed(1)}" fill="#F87171" stroke="#09090B" stroke-width="1"><title>${tip}</title></polygon>`;
+    }).join("");
+  }
+
   const fmtJst = (iso) => {
     try {
       const dt = new Date(iso);
@@ -3432,12 +3690,13 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
   }).join("");
 
   return `
-    <div class="mono" style="font-size:11px;margin-bottom:4px;display:flex;flex-wrap:wrap;gap:2px 6px;">${legendHtml}</div>
+    <div class="mono" style="font-size:11px;margin-bottom:4px;display:flex;flex-wrap:wrap;gap:2px 6px;">${legendHtml}<span style="opacity:0.75;">▲買/L ▼売/S ●決済 (${majorTr.length}点)</span></div>
     <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:rgba(255,255,255,0.02);border:1px solid #1E1E24;border-radius:10px;">
       <line x1="${PL}" y1="${yZero.toFixed(1)}" x2="${W - PR}" y2="${yZero.toFixed(1)}" stroke="#3F3F46" stroke-dasharray="3,3" stroke-width="1" />
       <text x="4" y="${(PT + 8)}" fill="#8B8B94" font-size="9.5" font-family="monospace">${yMax >= 0 ? "+" : ""}${yMax.toFixed(2)}%</text>
       <text x="4" y="${(H - PB)}" fill="#8B8B94" font-size="9.5" font-family="monospace">${yMin >= 0 ? "+" : ""}${yMin.toFixed(2)}%</text>
       ${paths}
+      ${tradeMarkers}
       <text x="${PL}" y="${H - 5}" fill="#71717A" font-size="9" font-family="monospace">${fmtJst(allTimes[0])}</text>
       <text x="${W - PR}" y="${H - 5}" text-anchor="end" fill="#71717A" font-size="9" font-family="monospace">${fmtJst(allTimes[allTimes.length - 1])} JST (${allTimes.length}pt)</text>
     </svg>
@@ -3627,7 +3886,9 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
       `;
     }
 
-    const chartHtml = w1StatsHtml + renderW1EquityChartSvg(d.equity_curve || [], v30Curve, shCurve);
+    window.__W1_TRADES_CACHE = d.recent_trades || [];
+    if (DATA) renderUsdJpyDetailChart();
+    const chartHtml = w1StatsHtml + renderW1EquityChartSvg(d.equity_curve || [], v30Curve, shCurve, d.recent_trades || []);
     const tradesByModel = { main: d.recent_trades || [], v30: v30Trades, shadow: shTrades };
     const fmtTrJst = (iso) => {
       try {
