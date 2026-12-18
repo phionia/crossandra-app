@@ -1230,18 +1230,19 @@ function renderAutoPaperBot() {
       const legendHtml = series.map((s) =>
         `<span style="margin-right:10px;"><span style="color:${s.color};">●</span> ${s.label.slice(0, 14)} <strong>${s.endRet >= 0 ? "+" : ""}${s.endRet.toFixed(2)}%</strong></span>`
       ).join("") + `<span><span style="color:#A1A1AA;">┈</span> 円建SPY <strong>${spyPts[spyPts.length - 1] >= 0 ? "+" : ""}${spyPts[spyPts.length - 1].toFixed(2)}%</strong></span>`;
+      const showZeroLbl = Math.abs(yZero - (PT + 8)) > 14 && Math.abs(yZero - (H - PB)) > 14;
       lbChartEl.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
           <line x1="${PL}" y1="${yZero.toFixed(1)}" x2="${W - PR}" y2="${yZero.toFixed(1)}" stroke="rgba(255,255,255,0.18)" stroke-dasharray="3,3" />
           <path d="${toPath(spyPts)}" fill="none" stroke="#A1A1AA" stroke-width="1.6" stroke-dasharray="4,3" />
           ${series.map((s) => `<path d="${toPath(s.pts)}" fill="none" stroke="${s.color}" stroke-width="2.1" />`).join("")}
           <text x="${PL - 4}" y="${PT + 8}" fill="#9CA3AF" font-size="10" text-anchor="end">${maxV >= 0 ? "+" : ""}${maxV.toFixed(1)}%</text>
-          <text x="${PL - 4}" y="${yZero.toFixed(1)}" fill="#9CA3AF" font-size="10" text-anchor="end">0%</text>
+          ${showZeroLbl ? `<text x="${PL - 4}" y="${(yZero + 3).toFixed(1)}" fill="#9CA3AF" font-size="10" text-anchor="end">0%</text>` : ""}
           <text x="${PL - 4}" y="${H - PB}" fill="#9CA3AF" font-size="10" text-anchor="end">${minV >= 0 ? "+" : ""}${minV.toFixed(1)}%</text>
           <text x="${PL}" y="${H - 4}" fill="#71717A" font-size="10">${dStart}</text>
           <text x="${W - PR}" y="${H - 4}" fill="#71717A" font-size="10" text-anchor="end">${dEnd}</text>
         </svg>
-        <div style="font-size:10.5px;line-height:1.45;opacity:0.9;margin-top:2px;">${legendHtml}</div>
+        <div style="font-size:10.5px;line-height:1.45;opacity:0.9;margin-top:4px;">${legendHtml}</div>
       `;
     }
   }
@@ -3565,10 +3566,17 @@ function renderBotScatterChart() {
   const yPos = (r) => PT + ((maxR - r) / Math.max(maxR - minR, 1e-6)) * (H - PT - PB);
   if (metaEl) metaEl.textContent = `${pts.length}モデル (左上ほど高効率)`;
   const sortedTop = pts.slice().sort((a, b) => b.ret - a.ret).slice(0, 3).map((p) => p.k);
+  const placedLblY = [];
   const dots = pts.map((p) => {
     const col = p.isNew ? "#34D399" : "#60A5FA";
     const x = xPos(p.dd), y = yPos(p.ret);
-    const lbl = sortedTop.includes(p.k) ? `<text x="${(x + 7).toFixed(1)}" y="${(y + 3).toFixed(1)}" fill="${col}" font-size="9.5" font-family="sans-serif">${p.label.slice(0, 10)}</text>` : "";
+    let lbl = "";
+    if (sortedTop.includes(p.k)) {
+      let ly = y + 3;
+      while (placedLblY.some((py) => Math.abs(py - ly) < 12)) ly += 12;
+      placedLblY.push(ly);
+      lbl = `<text x="${Math.min(x + 7, W - PR - 68).toFixed(1)}" y="${Math.min(ly, H - PB - 2).toFixed(1)}" fill="${col}" font-size="9.5" font-family="sans-serif">${p.label.slice(0, 10)}</text>`;
+    }
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${p.isNew ? 5.5 : 4.2}" fill="${col}" fill-opacity="0.88" stroke="#09090B" stroke-width="1"><title>${p.label}: リターン ${p.ret >= 0 ? "+" : ""}${p.ret.toFixed(2)}% / DD -${p.dd.toFixed(2)}%</title></circle>${lbl}`;
   }).join("");
   const yZero = yPos(0), ySpy = yPos(spyRet);
@@ -3801,7 +3809,6 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve, mainTrades) {
         const e30 = Number(p30.equity_jpy || c30);
         const rt30 = ((e30 / c30) - 1) * 100;
         v30Info = { eq: e30, ret: rt30, lev: Number(d30.gross_leverage || 0) };
-        rows.push(`<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.12);opacity:0.9;">🛡️ 併走記録 (W1.1 目標ボラ30%): 資産 ¥${Math.round(e30).toLocaleString()} (${rt30 >= 0 ? "+" : ""}${rt30.toFixed(2)}%) | レバ ${Number(d30.gross_leverage || 0).toFixed(2)}x</div>`);
       }
     } catch (_) {}
     let rtsh = null;
@@ -3816,7 +3823,6 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve, mainTrades) {
         const esh = Number(psh.equity_jpy || csh);
         rtsh = ((esh / csh) - 1) * 100;
         shInfo = { eq: esh, ret: rtsh, lev: Number(dsh.gross_leverage || 0) };
-        rows.push(`<div style="margin-top:3px;opacity:0.8;">🔬 シャドウ比較 (旧純粋W1.0 50%): 資産 ¥${Math.round(esh).toLocaleString()} (${rtsh >= 0 ? "+" : ""}${rtsh.toFixed(2)}%) | レバ ${Number(dsh.gross_leverage || 0).toFixed(2)}x</div>`);
       }
     } catch (_) {}
 
