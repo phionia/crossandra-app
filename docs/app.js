@@ -1182,6 +1182,65 @@ function renderAutoPaperBot() {
     }
   }
 
+  // Multi-model Leaderboard Comparison SVG Chart (Top 3 + Active + SPY)
+  const lbChartEl = document.getElementById("botLeaderboardChart");
+  if (lbChartEl) {
+    const validForChart = botEntries
+      .map(([k, x]) => ({ k, x, m: getRowMetric(k, x) }))
+      .filter((item) => (!useWindow || item.m.hasRange) && Array.isArray(item.m.subCurve) && item.m.subCurve.length >= 2);
+    if (!validForChart.length) {
+      lbChartEl.innerHTML = "";
+    } else {
+      const picks = validForChart.slice(0, 3);
+      if (!picks.some((p) => p.k === ACTIVE_PAPER_BOT)) {
+        const act = validForChart.find((p) => p.k === ACTIVE_PAPER_BOT);
+        if (act) picks.push(act);
+      }
+      const palette = ["#34D399", "#38BDF8", "#F59E0B", "#C084FC"];
+      const series = picks.map((p, idx) => {
+        const c = p.m.subCurve;
+        const e0 = Math.max(Number(c[0].equity || 1), 1e-6);
+        const pts = c.map((pt) => ((Number(pt.equity || e0) / e0) - 1) * 100);
+        return { label: p.x.label, color: palette[idx % palette.length], pts, endRet: pts[pts.length - 1] };
+      });
+      const baseC = picks[0].m.subCurve;
+      const b0 = Math.max(Number(baseC[0].bench || 1), 1e-6);
+      const spyPts = baseC.map((pt) => ((Number(pt.bench || b0) / b0) - 1) * 100);
+      const allVals = series.flatMap((s) => s.pts).concat(spyPts).concat([0]);
+      let minV = Math.min(...allVals);
+      let maxV = Math.max(...allVals);
+      if (Math.abs(maxV - minV) < 0.2) { maxV += 0.2; minV -= 0.2; }
+      const pad = (maxV - minV) * 0.1;
+      minV -= pad; maxV += pad;
+      const W = 640, H = 148, PL = 44, PR = 12, PT = 10, PB = 20;
+      const cw = W - PL - PR, ch = H - PT - PB;
+      const yMap = (v) => PT + ch - ((v - minV) / Math.max(maxV - minV, 1e-9)) * ch;
+      const toPath = (pts) => pts.map((v, i) => {
+        const x = PL + (pts.length > 1 ? (i / (pts.length - 1)) * cw : cw / 2);
+        return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${yMap(v).toFixed(1)}`;
+      }).join(" ");
+      const yZero = yMap(0);
+      const dStart = baseC[0].date || "";
+      const dEnd = baseC[baseC.length - 1].date || "";
+      const legendHtml = series.map((s) =>
+        `<span style="margin-right:10px;"><span style="color:${s.color};">●</span> ${s.label.slice(0, 14)} <strong>${s.endRet >= 0 ? "+" : ""}${s.endRet.toFixed(2)}%</strong></span>`
+      ).join("") + `<span><span style="color:#A1A1AA;">┈</span> 円建SPY <strong>${spyPts[spyPts.length - 1] >= 0 ? "+" : ""}${spyPts[spyPts.length - 1].toFixed(2)}%</strong></span>`;
+      lbChartEl.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+          <line x1="${PL}" y1="${yZero.toFixed(1)}" x2="${W - PR}" y2="${yZero.toFixed(1)}" stroke="rgba(255,255,255,0.18)" stroke-dasharray="3,3" />
+          <path d="${toPath(spyPts)}" fill="none" stroke="#A1A1AA" stroke-width="1.6" stroke-dasharray="4,3" />
+          ${series.map((s) => `<path d="${toPath(s.pts)}" fill="none" stroke="${s.color}" stroke-width="2.1" />`).join("")}
+          <text x="${PL - 4}" y="${PT + 8}" fill="#9CA3AF" font-size="10" text-anchor="end">${maxV >= 0 ? "+" : ""}${maxV.toFixed(1)}%</text>
+          <text x="${PL - 4}" y="${yZero.toFixed(1)}" fill="#9CA3AF" font-size="10" text-anchor="end">0%</text>
+          <text x="${PL - 4}" y="${H - PB}" fill="#9CA3AF" font-size="10" text-anchor="end">${minV >= 0 ? "+" : ""}${minV.toFixed(1)}%</text>
+          <text x="${PL}" y="${H - 4}" fill="#71717A" font-size="10">${dStart}</text>
+          <text x="${W - PR}" y="${H - 4}" fill="#71717A" font-size="10" text-anchor="end">${dEnd}</text>
+        </svg>
+        <div style="font-size:10.5px;line-height:1.45;opacity:0.9;margin-top:2px;">${legendHtml}</div>
+      `;
+    }
+  }
+
   const b = bots[ACTIVE_PAPER_BOT];
   const kpiEl = document.getElementById("botKpiGrid");
   const posEl = document.getElementById("botPositionsTable");
@@ -1714,6 +1773,16 @@ function renderTodayPulse() {
       <div class="card-meta">W1データ読込中... (VIX ${m.vix ?? "--"} / USDJPY ${m.usdjpy ?? "--"})</div>
     </div>
   `;
+  const healthEl = document.getElementById("todayPulseHealth");
+  if (healthEl) {
+    const dh = (DATA.research_audit || {}).daily_health || {};
+    const ec = (DATA.research_audit || {}).expectation_cone || {};
+    const dhOk = dh.status === "OK";
+    const ecAlerts = Array.isArray(ec.alerts) ? ec.alerts.length : 0;
+    const dhBadge = dh.status ? `<strong class="${dhOk ? "accent-green" : "accent-amber"}">${dh.status}</strong>` : "--";
+    const ecBadge = ec.status ? `<strong class="${ec.status === "OK" && ecAlerts === 0 ? "accent-green" : "accent-amber"}">${ec.status} (警報${ecAlerts}件)</strong>` : "--";
+    healthEl.innerHTML = `🩺 日次監査: ${dhBadge} (US欠損:${dh.missing_us_count ?? 0} / JP欠損:${dh.missing_jp_count ?? 0} / 稼働:${dh.active_bots_count ?? "--"}体) &nbsp;|&nbsp; 📐 期待レンジ: ${ecBadge} &nbsp;|&nbsp; SHA: ${String(dh.code_git_sha || "--").slice(0, 8)}`;
+  }
 }
 
 function renderV3Analytics() {
@@ -3129,6 +3198,37 @@ function wireEvents() {
     });
   }
 
+  const btnCopyPulse = document.getElementById("btnCopyPulse");
+  if (btnCopyPulse) {
+    btnCopyPulse.addEventListener("click", async () => {
+      if (!DATA) return;
+      const sm = DATA.stockml_v3 || {};
+      const r04 = sm.r04_state || {};
+      const pi = sm.proprietary_indicators || {};
+      const d4 = sm.d4_fx_hedge_state || {};
+      const a4 = sm.a4_mot_governor || {};
+      const fx35 = (DATA.v3 || {}).fx_v35a || {};
+      const dh = (DATA.research_audit || {}).daily_health || {};
+      const w1Txt = (document.getElementById("pulseW1Box")?.textContent || "").replace(/\s+/g, " ").trim();
+      const topRow = document.querySelector("#botLeaderboardTable tbody tr");
+      const topTxt = topRow ? Array.from(topRow.querySelectorAll("td")).map((td) => td.textContent.replace(/\s+/g, " ").trim()).join(" | ") : "--";
+      const summary = [
+        `【Crossandra 本日の判定】${DATA.market_date || "--"} (${DATA.generated_at_jst || "--"})`,
+        `・本丸 V3.7: R-04=${r04.w_r04_us != null ? (Number(r04.w_r04_us) * 100).toFixed(0) + "%" : "--"} / GCI=${pi.GCI_crisis_0_100 ?? "--"}(${pi.GCI_regime || "--"}) / N5c=${sm.overnight_flow_20d_pct ?? "--"}% / D4=${d4.active ? "発動" : "待機"} / A4=${a4.active ? a4.mult + "x" : "1.0x"}`,
+        `・新FX V3.5-A: USDJPY=${Number(fx35.usdjpy_net_pos || 0).toFixed(2)}x / CreditZ=${fx35.credit_z ?? "--"} / Q10=${fx35.tail_brake ?? "--"}`,
+        `・W1 1h: ${w1Txt}`,
+        `・Leaderboard首位: ${topTxt}`,
+        `・日次監査: ${dh.status || "--"} (US欠損:${dh.missing_us_count ?? 0}, JP欠損:${dh.missing_jp_count ?? 0})`,
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(summary);
+        const orig = btnCopyPulse.textContent;
+        btnCopyPulse.textContent = "✅ コピー済";
+        setTimeout(() => { btnCopyPulse.textContent = orig; }, 2000);
+      } catch (_) {}
+    });
+  }
+
   const btnExportLbCsv = document.getElementById("btnExportLbCsv");
   if (btnExportLbCsv) {
     btnExportLbCsv.addEventListener("click", () => {
@@ -3412,6 +3512,8 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
     let shCurve = [];
     let v30Trades = [];
     let shTrades = [];
+    let v30Info = null;
+    let shInfo = null;
     try {
       const r30 = await fetch(`./data/w1_live_v30.json?t=${Date.now()}`, { cache: "no-store" });
       if (r30.ok) {
@@ -3422,6 +3524,7 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
         const c30 = Number(p30.initial_capital_jpy || d30.capital_jpy || 100000);
         const e30 = Number(p30.equity_jpy || c30);
         const rt30 = ((e30 / c30) - 1) * 100;
+        v30Info = { eq: e30, ret: rt30, lev: Number(d30.gross_leverage || 0) };
         rows.push(`<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.12);opacity:0.9;">🛡️ 併走記録 (W1.1 目標ボラ30%): 資産 ¥${Math.round(e30).toLocaleString()} (${rt30 >= 0 ? "+" : ""}${rt30.toFixed(2)}%) | レバ ${Number(d30.gross_leverage || 0).toFixed(2)}x</div>`);
       }
     } catch (_) {}
@@ -3436,6 +3539,7 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
         const csh = Number(psh.initial_capital_jpy || dsh.capital_jpy || 100000);
         const esh = Number(psh.equity_jpy || csh);
         rtsh = ((esh / csh) - 1) * 100;
+        shInfo = { eq: esh, ret: rtsh, lev: Number(dsh.gross_leverage || 0) };
         rows.push(`<div style="margin-top:3px;opacity:0.8;">🔬 シャドウ比較 (旧純粋W1.0 50%): 資産 ¥${Math.round(esh).toLocaleString()} (${rtsh >= 0 ? "+" : ""}${rtsh.toFixed(2)}%) | レバ ${Number(dsh.gross_leverage || 0).toFixed(2)}x</div>`);
       }
     } catch (_) {}
@@ -3460,10 +3564,34 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
       };
     };
     const stMain = calcW1Stats(d.equity_curve || []);
+    const stV30 = v30Info ? calcW1Stats(v30Curve) : null;
+    const stSh = shInfo ? calcW1Stats(shCurve) : null;
     const diffHtml = rtsh !== null
       ? ` | vs旧W1.0: <strong class="${retPct - rtsh >= 0 ? "accent-green" : "accent-red"}">${retPct - rtsh >= 0 ? "+" : ""}${(retPct - rtsh).toFixed(2)}%</strong>`
       : "";
-    const w1StatsHtml = `<div style="font-size:11px;opacity:0.88;margin:4px 0 6px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">📊 記録: <strong>${stMain.n}時間</strong> | 期間MaxDD: <strong class="accent-red">${stMain.maxDdPct.toFixed(2)}%</strong> | 最高 ¥${Math.round(stMain.maxEq).toLocaleString()} / 最安 ¥${Math.round(stMain.minEq).toLocaleString()}${diffHtml}</div>`;
+    const w1CmpRows = [
+      { name: "W1.1 50% (主)", eq, ret: retPct, dd: stMain.maxDdPct, lev: Number(d.gross_leverage || 0), nTr: (d.recent_trades || []).length },
+      ...(v30Info ? [{ name: "W1.1 30% (控)", eq: v30Info.eq, ret: v30Info.ret, dd: stV30.maxDdPct, lev: v30Info.lev, nTr: v30Trades.length }] : []),
+      ...(shInfo ? [{ name: "W1.0 物理なし", eq: shInfo.eq, ret: shInfo.ret, dd: stSh.maxDdPct, lev: shInfo.lev, nTr: shTrades.length }] : []),
+    ];
+    const w1CmpHtml = `
+      <div class="mini-table-wrap" style="margin-bottom:6px;">
+        <table class="mini-table" style="font-size:11px;">
+          <thead><tr><th>モデル</th><th>資産</th><th>通算</th><th>期間DD</th><th>レバ</th><th>取引</th></tr></thead>
+          <tbody>
+            ${w1CmpRows.map((r) => `<tr>
+              <td><strong>${r.name}</strong></td>
+              <td>¥${Math.round(r.eq).toLocaleString()}</td>
+              <td class="${r.ret >= 0 ? "accent-green" : "accent-red"}"><strong>${r.ret >= 0 ? "+" : ""}${r.ret.toFixed(2)}%</strong></td>
+              <td class="accent-red">${r.dd.toFixed(2)}%</td>
+              <td>${r.lev.toFixed(2)}x</td>
+              <td>${r.nTr}件</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+    const w1StatsHtml = `${w1CmpHtml}<div style="font-size:11px;opacity:0.88;margin:4px 0 6px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">📊 記録: <strong>${stMain.n}時間</strong> | 期間MaxDD: <strong class="accent-red">${stMain.maxDdPct.toFixed(2)}%</strong> | 最高 ¥${Math.round(stMain.maxEq).toLocaleString()} / 最安 ¥${Math.round(stMain.minEq).toLocaleString()}${diffHtml}</div>`;
 
     const pulseW1Box = document.getElementById("pulseW1Box");
     if (pulseW1Box) {

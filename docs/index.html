@@ -72,9 +72,13 @@
         <div class="card" id="todayPulseCard">
           <div class="card-head">
             <span class="card-label">🌅 TODAY'S SYSTEM PULSE (全システム要約)</span>
-            <span id="todayPulseMeta" class="card-meta mono">--</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="todayPulseMeta" class="card-meta mono">--</span>
+              <button id="btnCopyPulse" class="mini-btn" type="button">📋 要約コピー</button>
+            </div>
           </div>
           <div id="todayPulseGrid" class="pulse-grid"></div>
+          <div id="todayPulseHealth" class="card-meta mono" style="margin-top:8px;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.08);font-size:11px;"></div>
         </div>
 
         <!-- Risk, Capital & Savings Guard KPI Card -->
@@ -202,6 +206,7 @@
               <button id="btnBotRangeReset" class="mini-btn" type="button">共通全期間</button>
             </div>
             <div id="botBenchBanner" class="card-meta mono" style="margin-bottom:8px; line-height:1.45;"></div>
+            <div id="botLeaderboardChart" class="chart-box-sm" style="margin:6px 0 10px;"></div>
             <div id="botLeaderboardTable" class="mini-table-wrap"></div>
           </div>
 
@@ -856,6 +861,6 @@
     </nav>
   </div>
 
-  <script src="./app.js?v=20261219a"></script>
+  <script src="./app.js?v=20261219b"></script>
 </body>
 </html>
