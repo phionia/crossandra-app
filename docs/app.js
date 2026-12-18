@@ -1123,7 +1123,9 @@ function renderAutoPaperBot() {
     }
   }
 
-  const filteredEntries = ACTIVE_BOT_GEN === "NEW" ? newEntries : (ACTIVE_BOT_GEN === "LEGACY" ? legacyEntries : allEntries);
+  const lbQuery = (document.getElementById("inpLbSearch")?.value || "").trim().toLowerCase();
+  const filteredEntries = (ACTIVE_BOT_GEN === "NEW" ? newEntries : (ACTIVE_BOT_GEN === "LEGACY" ? legacyEntries : allEntries))
+    .filter(([k, x]) => !lbQuery || String(x.label || "").toLowerCase().includes(lbQuery) || String(x.tier_label || "").toLowerCase().includes(lbQuery) || k.toLowerCase().includes(lbQuery));
   const botEntries = filteredEntries.slice().sort((a, b) => {
     const ma = getRowMetric(a[0], a[1]);
     const mb = getRowMetric(b[0], b[1]);
@@ -3229,6 +3231,14 @@ function wireEvents() {
     });
   }
 
+  const inpLbSearch = document.getElementById("inpLbSearch");
+  if (inpLbSearch) {
+    inpLbSearch.addEventListener("input", () => {
+      if (!DATA) return;
+      renderAutoPaperBot();
+    });
+  }
+
   const btnExportLbCsv = document.getElementById("btnExportLbCsv");
   if (btnExportLbCsv) {
     btnExportLbCsv.addEventListener("click", () => {
@@ -3450,6 +3460,13 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
     const retPct = ((eq / cap) - 1) * 100;
     const retColor = retPct >= 0 ? "accent-green" : "accent-red";
     const metaText = (d.generated_utc || "--").replace("T", " ").replace("Z", " UTC");
+    let freshBadgeHtml = "";
+    if (d.generated_utc) {
+      const ageMin = Math.max(0, Math.round((Date.now() - new Date(d.generated_utc).getTime()) / 60000));
+      const isFresh = ageMin <= 75;
+      const ageTxt = ageMin < 60 ? `${ageMin}分前` : `${Math.floor(ageMin / 60)}時間${ageMin % 60}分前`;
+      freshBadgeHtml = `<span class="freshness-pill ${isFresh ? "fresh" : "stale"}">${isFresh ? "●" : "⚠"} ${ageTxt}</span>`;
+    }
     const sumHtml = `
       <div class="kpi-item"><div class="kpi-sub">ペーパー資産</div><div class="kpi-val mono">¥${Math.round(eq).toLocaleString()}</div></div>
       <div class="kpi-item"><div class="kpi-sub">通算損益</div><div class="kpi-val mono ${retColor}">${retPct >= 0 ? "+" : ""}${retPct.toFixed(2)}%</div></div>
@@ -3665,7 +3682,7 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
     `;
     const listHtml = rows.join("") + tradesBoxHtml;
     for (const t of targets) {
-      t.meta.textContent = metaText;
+      t.meta.innerHTML = metaText + freshBadgeHtml;
       t.sum.innerHTML = sumHtml;
       if (t.chart) t.chart.innerHTML = chartHtml;
       t.list.innerHTML = listHtml;
