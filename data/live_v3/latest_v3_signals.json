@@ -1,7 +1,7 @@
 {
   "version": "V3.7-MiniAladdin-D4-MOT",
   "engine_sha256": "26db067caf82",
-  "timestamp_jst": "2026-12-18 08:00:20 JST",
+  "timestamp_jst": "2026-12-18 16:45:32 JST",
   "halted": 0,
   "real_asset_mode": "COMMOD6",
   "fx_hedge_enabled": 0,
@@ -10,7 +10,7 @@
   "smart_lev_active": 0,
   "overnight_flow_20d_pct": 4.08,
   "overnight_flow_gate": 1.0,
-  "jp_corr_z": 0.34,
+  "jp_corr_z": 0.43,
   "jp_corr_brake_active": 0,
   "nisa_v35_n4_weights": {
     "SHY": 0.2036,
@@ -30,17 +30,17 @@
     "note": "Phase XXII A2c本命(追証ゼロ): SmartLev-V3.5コア50%(日本株5本柱+X1) + V3.2サテ50% + 口座分離FX 0.5x -> 年利30%水準"
   },
   "us_data_date": "2026-12-17",
-  "jp_data_date": "2026-12-17",
-  "usdjpy": 161.507,
-  "n225_close": 58033.1,
+  "jp_data_date": "2026-12-18",
+  "usdjpy": 161.276,
+  "n225_close": 60482.4,
   "r04_state": {
     "crisis_score_3d": 0.7773,
     "w_r04_us": 0.4948,
     "w_r04_jp_mild": 0.7668
   },
   "fx_g10_carry_on": 1,
-  "jp_lot100_coverage_pct": 12.5,
-  "jp_lot100_opt_coverage_pct": 71.6,
+  "jp_lot100_coverage_pct": 12.0,
+  "jp_lot100_opt_coverage_pct": 76.2,
   "jp_recommend_skabu": 1,
   "jp_event_excluded": {},
   "stooq_crosscheck": {
@@ -116,40 +116,40 @@
     },
     {
       "ticker": "TLT",
-      "weight": 0.429,
-      "target_jpy": 643473
+      "weight": 0.4457,
+      "target_jpy": 668546
     },
     {
       "ticker": "SHY",
-      "weight": 0.071,
-      "target_jpy": 106527
+      "weight": 0.0543,
+      "target_jpy": 81454
     }
   ],
   "commod6_orders": [
     {
       "ticker": "DBA",
-      "weight": 0.3757,
-      "target_jpy": 563622
+      "weight": 0.3753,
+      "target_jpy": 563022
     },
     {
       "ticker": "CPER",
-      "weight": 0.0437,
-      "target_jpy": 65477
+      "weight": 0.0438,
+      "target_jpy": 65629
     },
     {
       "ticker": "GLD",
-      "weight": 0.0262,
-      "target_jpy": 39347
+      "weight": 0.0263,
+      "target_jpy": 39497
     },
     {
       "ticker": "GDX",
-      "weight": 0.025,
-      "target_jpy": 37564
+      "weight": 0.0251,
+      "target_jpy": 37715
     },
     {
       "ticker": "USO",
-      "weight": 0.0233,
-      "target_jpy": 34934
+      "weight": 0.0234,
+      "target_jpy": 35041
     },
     {
       "ticker": "JPY_CASH",
@@ -160,253 +160,253 @@
   "hrp13_orders": [
     {
       "ticker": "JPY_CASH",
-      "weight": 0.2113,
-      "target_jpy": 422520
+      "weight": 0.2107,
+      "target_jpy": 421452
     },
     {
       "ticker": "TLT",
-      "weight": 0.1089,
-      "target_jpy": 217773
+      "weight": 0.1091,
+      "target_jpy": 218199
     },
     {
       "ticker": "XLP",
       "weight": 0.0967,
-      "target_jpy": 193368
+      "target_jpy": 193478
     },
     {
       "ticker": "SPY",
       "weight": 0.069,
-      "target_jpy": 137968
+      "target_jpy": 137948
     },
     {
       "ticker": "XLV",
-      "weight": 0.0635,
-      "target_jpy": 127097
+      "weight": 0.0636,
+      "target_jpy": 127222
     },
     {
       "ticker": "IEF",
-      "weight": 0.0513,
-      "target_jpy": 102595
+      "weight": 0.0516,
+      "target_jpy": 103290
     },
     {
       "ticker": "XLI",
-      "weight": 0.0495,
-      "target_jpy": 99017
+      "weight": 0.0494,
+      "target_jpy": 98794
     },
     {
       "ticker": "XLE",
-      "weight": 0.0494,
-      "target_jpy": 98768
+      "weight": 0.0493,
+      "target_jpy": 98579
     },
     {
       "ticker": "XLU",
-      "weight": 0.039,
-      "target_jpy": 77905
+      "weight": 0.0389,
+      "target_jpy": 77876
     },
     {
       "ticker": "DVY",
-      "weight": 0.0388,
-      "target_jpy": 77518
+      "weight": 0.0387,
+      "target_jpy": 77467
     },
     {
       "ticker": "IWM",
-      "weight": 0.0386,
-      "target_jpy": 77195
+      "weight": 0.0385,
+      "target_jpy": 76968
     },
     {
       "ticker": "GLD",
       "weight": 0.0347,
-      "target_jpy": 69318
+      "target_jpy": 69476
     },
     {
       "ticker": "EWH",
-      "weight": 0.0257,
-      "target_jpy": 51444
+      "weight": 0.0258,
+      "target_jpy": 51559
     },
     {
       "ticker": "SHY",
-      "weight": 0.0233,
-      "target_jpy": 46614
+      "weight": 0.0234,
+      "target_jpy": 46791
     },
     {
       "ticker": "BRK-B",
       "weight": 0.0217,
-      "target_jpy": 43403
+      "target_jpy": 43392
     },
     {
       "ticker": "DBC",
       "weight": 0.0197,
-      "target_jpy": 39327
+      "target_jpy": 39382
     },
     {
       "ticker": "XLF",
       "weight": 0.0189,
-      "target_jpy": 37703
+      "target_jpy": 37709
     },
     {
       "ticker": "VNQ",
       "weight": 0.0149,
-      "target_jpy": 29742
+      "target_jpy": 29704
     },
     {
       "ticker": "EFA",
       "weight": 0.0117,
-      "target_jpy": 23395
+      "target_jpy": 23359
     },
     {
       "ticker": "USO",
       "weight": 0.0079,
-      "target_jpy": 15741
+      "target_jpy": 15763
     },
     {
       "ticker": "XLK",
       "weight": 0.0058,
-      "target_jpy": 11590
+      "target_jpy": 11592
     }
   ],
   "hrp14_orders": [
     {
       "ticker": "JPY_CASH",
-      "weight": 0.2113,
-      "target_jpy": 422520
+      "weight": 0.2107,
+      "target_jpy": 421452
     },
     {
       "ticker": "TLT",
-      "weight": 0.1089,
-      "target_jpy": 217773
+      "weight": 0.1091,
+      "target_jpy": 218199
     },
     {
       "ticker": "XLP",
       "weight": 0.0967,
-      "target_jpy": 193368
+      "target_jpy": 193478
     },
     {
       "ticker": "SPY",
       "weight": 0.069,
-      "target_jpy": 137968
+      "target_jpy": 137948
     },
     {
       "ticker": "XLV",
-      "weight": 0.0635,
-      "target_jpy": 127097
+      "weight": 0.0636,
+      "target_jpy": 127222
     },
     {
       "ticker": "IEF",
-      "weight": 0.0513,
-      "target_jpy": 102595
+      "weight": 0.0516,
+      "target_jpy": 103290
     },
     {
       "ticker": "XLI",
-      "weight": 0.0495,
-      "target_jpy": 99017
+      "weight": 0.0494,
+      "target_jpy": 98794
     },
     {
       "ticker": "XLE",
-      "weight": 0.0494,
-      "target_jpy": 98768
+      "weight": 0.0493,
+      "target_jpy": 98579
     },
     {
       "ticker": "XLU",
-      "weight": 0.039,
-      "target_jpy": 77905
+      "weight": 0.0389,
+      "target_jpy": 77876
     },
     {
       "ticker": "DVY",
-      "weight": 0.0388,
-      "target_jpy": 77518
+      "weight": 0.0387,
+      "target_jpy": 77467
     },
     {
       "ticker": "IWM",
-      "weight": 0.0386,
-      "target_jpy": 77195
+      "weight": 0.0385,
+      "target_jpy": 76968
     },
     {
       "ticker": "GLD",
       "weight": 0.0347,
-      "target_jpy": 69318
+      "target_jpy": 69476
     },
     {
       "ticker": "EWH",
-      "weight": 0.0257,
-      "target_jpy": 51444
+      "weight": 0.0258,
+      "target_jpy": 51559
     },
     {
       "ticker": "SHY",
-      "weight": 0.0233,
-      "target_jpy": 46614
+      "weight": 0.0234,
+      "target_jpy": 46791
     },
     {
       "ticker": "BRK-B",
       "weight": 0.0217,
-      "target_jpy": 43403
+      "target_jpy": 43392
     },
     {
       "ticker": "DBC",
       "weight": 0.0197,
-      "target_jpy": 39327
+      "target_jpy": 39382
     },
     {
       "ticker": "XLF",
       "weight": 0.0189,
-      "target_jpy": 37703
+      "target_jpy": 37709
     },
     {
       "ticker": "VNQ",
       "weight": 0.0149,
-      "target_jpy": 29742
+      "target_jpy": 29704
     },
     {
       "ticker": "EFA",
       "weight": 0.0117,
-      "target_jpy": 23395
+      "target_jpy": 23359
     },
     {
       "ticker": "USO",
       "weight": 0.0079,
-      "target_jpy": 15741
+      "target_jpy": 15763
     },
     {
       "ticker": "XLK",
       "weight": 0.0058,
-      "target_jpy": 11590
+      "target_jpy": 11592
     }
   ],
   "jp_orders": [
     {
       "ticker": "9432.T",
-      "last_price": 173.1,
-      "weight": 0.0876,
-      "target_jpy": 262911,
+      "last_price": 176.2,
+      "weight": 0.089,
+      "target_jpy": 267001,
       "shares_100_naive": 1500,
-      "shares_100_opt": 600,
-      "shares_1_skabu": 1518,
+      "shares_100_opt": 1300,
+      "shares_1_skabu": 1515,
       "unfillable_100lot_naive": 0
     },
     {
       "ticker": "6098.T",
-      "last_price": 17020.0,
+      "last_price": 16600.0,
       "weight": 0.0723,
       "target_jpy": 216888,
       "shares_100_naive": 0,
       "shares_100_opt": 0,
-      "shares_1_skabu": 12,
+      "shares_1_skabu": 13,
       "unfillable_100lot_naive": 1
     },
     {
       "ticker": "3382.T",
-      "last_price": 2170.0,
-      "weight": 0.0567,
-      "target_jpy": 170221,
+      "last_price": 2189.0,
+      "weight": 0.0634,
+      "target_jpy": 190065,
       "shares_100_naive": 0,
       "shares_100_opt": 0,
-      "shares_1_skabu": 78,
+      "shares_1_skabu": 86,
       "unfillable_100lot_naive": 1
     },
     {
       "ticker": "4502.T",
-      "last_price": 6800.0,
-      "weight": 0.0559,
-      "target_jpy": 167727,
+      "last_price": 6787.0,
+      "weight": 0.0553,
+      "target_jpy": 166020,
       "shares_100_naive": 0,
       "shares_100_opt": 0,
       "shares_1_skabu": 24,
@@ -414,129 +414,129 @@
     },
     {
       "ticker": "6758.T",
-      "last_price": 4056.0,
+      "last_price": 4084.0,
       "weight": 0.0524,
-      "target_jpy": 157325,
+      "target_jpy": 157155,
       "shares_100_naive": 0,
       "shares_100_opt": 0,
       "shares_1_skabu": 38,
       "unfillable_100lot_naive": 1
     },
     {
-      "ticker": "4568.T",
-      "last_price": 2866.0,
-      "weight": 0.0481,
-      "target_jpy": 144198,
-      "shares_100_naive": 0,
-      "shares_100_opt": 100,
-      "shares_1_skabu": 50,
-      "unfillable_100lot_naive": 1
-    },
-    {
-      "ticker": "6367.T",
-      "last_price": 23185.0,
-      "weight": 0.0448,
-      "target_jpy": 134295,
+      "ticker": "2326.T",
+      "last_price": 7120.0,
+      "weight": 0.0457,
+      "target_jpy": 137250,
       "shares_100_naive": 0,
       "shares_100_opt": 0,
-      "shares_1_skabu": 5,
+      "shares_1_skabu": 19,
       "unfillable_100lot_naive": 1
     },
     {
       "ticker": "8001.T",
-      "last_price": 2214.0,
-      "weight": 0.0377,
-      "target_jpy": 113007,
+      "last_price": 2259.0,
+      "weight": 0.0454,
+      "target_jpy": 136128,
       "shares_100_naive": 0,
       "shares_100_opt": 0,
-      "shares_1_skabu": 51,
+      "shares_1_skabu": 60,
       "unfillable_100lot_naive": 1
     },
     {
-      "ticker": "2326.T",
-      "last_price": 7030.0,
-      "weight": 0.0353,
-      "target_jpy": 105750,
+      "ticker": "6501.T",
+      "last_price": 5689.0,
+      "weight": 0.0419,
+      "target_jpy": 125608,
       "shares_100_naive": 0,
       "shares_100_opt": 0,
-      "shares_1_skabu": 15,
+      "shares_1_skabu": 22,
+      "unfillable_100lot_naive": 1
+    },
+    {
+      "ticker": "8058.T",
+      "last_price": 4961.0,
+      "weight": 0.036,
+      "target_jpy": 108109,
+      "shares_100_naive": 0,
+      "shares_100_opt": 0,
+      "shares_1_skabu": 21,
       "unfillable_100lot_naive": 1
     },
     {
       "ticker": "4704.T",
-      "last_price": 7607.0,
-      "weight": 0.0353,
-      "target_jpy": 105750,
+      "last_price": 7844.0,
+      "weight": 0.0345,
+      "target_jpy": 103500,
       "shares_100_naive": 0,
       "shares_100_opt": 0,
       "shares_1_skabu": 13,
       "unfillable_100lot_naive": 1
     },
     {
-      "ticker": "6501.T",
-      "last_price": 5599.0,
-      "weight": 0.031,
-      "target_jpy": 92889,
+      "ticker": "6367.T",
+      "last_price": 23285.0,
+      "weight": 0.0329,
+      "target_jpy": 98734,
       "shares_100_naive": 0,
       "shares_100_opt": 0,
-      "shares_1_skabu": 16,
-      "unfillable_100lot_naive": 1
-    },
-    {
-      "ticker": "7974.T",
-      "last_price": 8559.0,
-      "weight": 0.0265,
-      "target_jpy": 79571,
-      "shares_100_naive": 0,
-      "shares_100_opt": 100,
-      "shares_1_skabu": 9,
-      "unfillable_100lot_naive": 1
-    },
-    {
-      "ticker": "9983.T",
-      "last_price": 75810.0,
-      "weight": 0.0254,
-      "target_jpy": 76312,
-      "shares_100_naive": 0,
-      "shares_100_opt": 0,
-      "shares_1_skabu": 1,
+      "shares_1_skabu": 4,
       "unfillable_100lot_naive": 1
     },
     {
       "ticker": "7203.T",
-      "last_price": 3273.0,
-      "weight": 0.02,
-      "target_jpy": 59865,
+      "last_price": 3314.0,
+      "weight": 0.0271,
+      "target_jpy": 81374,
       "shares_100_naive": 0,
       "shares_100_opt": 0,
-      "shares_1_skabu": 18,
+      "shares_1_skabu": 24,
       "unfillable_100lot_naive": 1
     },
     {
-      "ticker": "8058.T",
-      "last_price": 4910.0,
-      "weight": 0.017,
-      "target_jpy": 51045,
+      "ticker": "9983.T",
+      "last_price": 76550.0,
+      "weight": 0.0233,
+      "target_jpy": 69882,
       "shares_100_naive": 0,
       "shares_100_opt": 0,
-      "shares_1_skabu": 10,
-      "unfillable_100lot_naive": 1
-    },
-    {
-      "ticker": "3692.T",
-      "last_price": 7320.0,
-      "weight": 0.0127,
-      "target_jpy": 38250,
-      "shares_100_naive": 0,
-      "shares_100_opt": 0,
-      "shares_1_skabu": 5,
+      "shares_1_skabu": 0,
       "unfillable_100lot_naive": 1
     },
     {
       "ticker": "4258.T",
-      "last_price": 8460.0,
-      "weight": 0.0127,
-      "target_jpy": 38250,
+      "last_price": 8690.0,
+      "weight": 0.0232,
+      "target_jpy": 69750,
+      "shares_100_naive": 0,
+      "shares_100_opt": 0,
+      "shares_1_skabu": 8,
+      "unfillable_100lot_naive": 1
+    },
+    {
+      "ticker": "7974.T",
+      "last_price": 9000.0,
+      "weight": 0.0231,
+      "target_jpy": 69249,
+      "shares_100_naive": 0,
+      "shares_100_opt": 100,
+      "shares_1_skabu": 7,
+      "unfillable_100lot_naive": 1
+    },
+    {
+      "ticker": "4568.T",
+      "last_price": 2975.0,
+      "weight": 0.0133,
+      "target_jpy": 40042,
+      "shares_100_naive": 0,
+      "shares_100_opt": 0,
+      "shares_1_skabu": 13,
+      "unfillable_100lot_naive": 1
+    },
+    {
+      "ticker": "3692.T",
+      "last_price": 7580.0,
+      "weight": 0.012,
+      "target_jpy": 36000,
       "shares_100_naive": 0,
       "shares_100_opt": 0,
       "shares_1_skabu": 4,
@@ -544,19 +544,39 @@
     },
     {
       "ticker": "4493.T",
-      "last_price": 2405.0,
-      "weight": 0.0127,
-      "target_jpy": 38250,
+      "last_price": 2601.0,
+      "weight": 0.012,
+      "target_jpy": 36000,
       "shares_100_naive": 0,
       "shares_100_opt": 100,
-      "shares_1_skabu": 15,
+      "shares_1_skabu": 13,
+      "unfillable_100lot_naive": 1
+    },
+    {
+      "ticker": "8306.T",
+      "last_price": 2997.5,
+      "weight": 0.0113,
+      "target_jpy": 33750,
+      "shares_100_naive": 0,
+      "shares_100_opt": 0,
+      "shares_1_skabu": 11,
+      "unfillable_100lot_naive": 1
+    },
+    {
+      "ticker": "8316.T",
+      "last_price": 2899.0,
+      "weight": 0.0113,
+      "target_jpy": 33750,
+      "shares_100_naive": 0,
+      "shares_100_opt": 100,
+      "shares_1_skabu": 11,
       "unfillable_100lot_naive": 1
     },
     {
       "ticker": "6920.T",
-      "last_price": 37420.0,
-      "weight": 0.0083,
-      "target_jpy": 24995,
+      "last_price": 38260.0,
+      "weight": 0.0091,
+      "target_jpy": 27245,
       "shares_100_naive": 0,
       "shares_100_opt": 0,
       "shares_1_skabu": 0,
@@ -572,25 +592,27 @@
     "us_downtrend_60d": 1
   },
   "jp_net_weights": {
-    "9432.T": 0.0876,
+    "9432.T": 0.089,
     "6098.T": 0.0723,
-    "3382.T": 0.0567,
-    "4502.T": 0.0559,
+    "3382.T": 0.0634,
+    "4502.T": 0.0553,
     "6758.T": 0.0524,
-    "4568.T": 0.0481,
-    "6367.T": 0.0448,
-    "8001.T": 0.0377,
-    "2326.T": 0.0353,
-    "4704.T": 0.0353,
-    "6501.T": 0.031,
-    "7974.T": 0.0265,
-    "9983.T": 0.0254,
-    "7203.T": 0.02,
-    "8058.T": 0.017,
-    "3692.T": 0.0127,
-    "4258.T": 0.0127,
-    "4493.T": 0.0127,
-    "6920.T": 0.0083
+    "2326.T": 0.0457,
+    "8001.T": 0.0454,
+    "6501.T": 0.0419,
+    "8058.T": 0.036,
+    "4704.T": 0.0345,
+    "6367.T": 0.0329,
+    "7203.T": 0.0271,
+    "9983.T": 0.0233,
+    "4258.T": 0.0232,
+    "7974.T": 0.0231,
+    "4568.T": 0.0133,
+    "3692.T": 0.012,
+    "4493.T": 0.012,
+    "8306.T": 0.0113,
+    "8316.T": 0.0113,
+    "6920.T": 0.0091
   },
   "d4_fx_hedge_state": {
     "active": 0,
@@ -602,8 +624,8 @@
   "a4_mot_governor": {
     "active": 0,
     "mult": 1.0,
-    "corr60": 0.291,
-    "port_vol20_pct": 27.2
+    "corr60": 0.342,
+    "port_vol20_pct": 29.3
   },
   "jp_exdiv_excluded": {},
   "us_missing_tickers": [],
@@ -611,24 +633,24 @@
   "proprietary_indicators": {
     "GCI_crisis_0_100": 39.1,
     "GCI_regime": "CAUTION",
-    "CADS_divergence_pct": 0.32,
-    "J_Flow_Heat_0_100": 36.7
+    "CADS_divergence_pct": 0.53,
+    "J_Flow_Heat_0_100": 40.0
   },
   "aladdin_risk": {
     "total_capital_jpy": 11500000,
-    "gross_invested_ratio": 0.6633,
+    "gross_invested_ratio": 0.6743,
     "us_eq_group_ratio": 0.1626,
-    "ann_vol_ewma": 0.0732,
-    "var99_1d_fhs_pct": -0.0116,
-    "var99_1d_fhs_jpy": -133537,
-    "cvar99_1d_fhs_jpy": -153764,
-    "effective_bets_rc_entropy": 22.03,
-    "net_usd_exposure_jpy": 5550225,
+    "ann_vol_ewma": 0.0789,
+    "var99_1d_fhs_pct": -0.0126,
+    "var99_1d_fhs_jpy": -144578,
+    "cvar99_1d_fhs_jpy": -164075,
+    "effective_bets_rc_entropy": 23.16,
+    "net_usd_exposure_jpy": 5551252,
     "crisis_replay": {
-      "shock_2020_covid_est_jpy": -1526536,
-      "shock_2022_rate_inflation_est_jpy": -1172998,
-      "shock_2024Aug_actual_replay_jpy": -347749,
-      "shock_fx_10jpy_stronger_jpy": -343652
+      "shock_2020_covid_est_jpy": -1564343,
+      "shock_2022_rate_inflation_est_jpy": -1199611,
+      "shock_2024Aug_actual_replay_jpy": -347144,
+      "shock_fx_10jpy_stronger_jpy": -342366
     },
     "max_single_ticker": {
       "ticker": "SPY",
@@ -649,11 +671,11 @@
     "q06_eq_target": 0.533,
     "sheaf_frustration_lmin": 0.0304,
     "jp_waterfill_top": {
-      "9432.T": 0.3677,
-      "4502.T": 0.1004,
-      "3382.T": 0.083,
-      "7735.T": 0.0635,
-      "9984.T": 0.0547
+      "9432.T": 0.3602,
+      "4502.T": 0.1,
+      "3382.T": 0.0847,
+      "7735.T": 0.0591,
+      "9984.T": 0.054
     }
   },
   "invariant_check": {
