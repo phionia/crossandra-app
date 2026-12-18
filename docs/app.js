@@ -3266,11 +3266,24 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
     rows.push(`<div style="opacity:0.75;margin-bottom:4px;">【FamA 1時間足 (70%) — 現在保有 ＆ シグナル】</div>`);
     for (const [nm, s] of Object.entries(d.fam_a_1h || {})) {
       const held = Number(posMap[nm] || 0);
+      const heldPct = eq > 0 ? (Math.abs(held) / eq) * 100 : 0;
       const badge = s.side === "LONG" ? "🟢LONG" : (s.side === "SHORT" ? "🔴SHORT" : "⚪FLAT");
-      const tp = s.tp_price != null ? ` / TP:${Number(s.tp_price).toFixed(2)}` : "";
+      const tp = s.tp_price != null ? ` / 利確TP:${Number(s.tp_price).toFixed(2)}` : "";
+      const lotStr = s.lot_text ? ` | 数量: <strong>${s.lot_text}</strong>` : "";
+      let holdStr = "";
+      if (s.side !== "FLAT" && s.entry_px != null) {
+        const dir = s.side === "LONG" ? 1 : -1;
+        const unrlPct = dir * ((Number(s.close) / Math.max(Number(s.entry_px), 1e-9)) - 1) * 100;
+        const uCls = unrlPct >= 0 ? "accent-green" : "accent-red";
+        const hh = s.hold_hours != null ? `${s.hold_hours}時間保有` : "保有中";
+        holdStr = `<div style="font-size:11px;opacity:0.9;margin-top:2px;">⏱️ ${hh} (建値:${Number(s.entry_px).toFixed(2)} → 現在:${Number(s.close).toFixed(2)} <span class="${uCls}"><strong>${unrlPct >= 0 ? "+" : ""}${unrlPct.toFixed(2)}%</strong></span>) | 撤退EMA20:${Number(s.exit_ema20).toFixed(2)}${tp}</div>`;
+      } else {
+        holdStr = `<div style="font-size:11px;opacity:0.72;margin-top:2px;">現在:${Number(s.close).toFixed(2)} (撤退EMA20:${Number(s.exit_ema20).toFixed(2)})</div>`;
+      }
       const mlTag = s.color_logit_pwin != null ? ` | 🎨色密度:${(Number(s.color_logit_pwin)*100).toFixed(0)}%(x${Number(s.color_logit_mult||1).toFixed(2)})` : "";
-      rows.push(`<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
-        <strong>${nm}</strong> ${badge} (${s.status}) | 保有: ¥${Math.round(held).toLocaleString()} | 終値:${Number(s.close).toFixed(2)} (EMA20:${Number(s.exit_ema20).toFixed(2)}${tp})${mlTag}
+      rows.push(`<div style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <div><strong>${nm}</strong> ${badge} (${s.status}) | 保有: <strong>¥${Math.round(held).toLocaleString()}</strong> (資産比 ${heldPct.toFixed(1)}%)${lotStr}${mlTag}</div>
+        ${holdStr}
       </div>`);
     }
     const onActive = Object.entries((d.daily_sleeves || {}).overnight || {}).filter(([, v]) => v.active).map(([k]) => `${k}(¥${Math.round(posMap["OVERNIGHT_" + k] || 0).toLocaleString()})`);
@@ -3281,8 +3294,12 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
     if (Object.keys(fxMac).length) {
       const fxRows = Object.entries(fxMac).map(([k, v]) => {
         const held = Number(posMap["FX_MACRO_" + k] || 0);
+        const heldPct = eq > 0 ? (Math.abs(held) / eq) * 100 : 0;
+        const px = Number(v.close || 0);
+        const units = px > 0 ? Math.round(Math.abs(held) / px) : 0;
+        const ccy = k.slice(0, 3);
         const badge = v.side === "LONG" ? "🟢L" : (v.side === "SHORT" ? "🔴S" : "⚪C");
-        return `${k.replace("_", " ")} ${badge}(¥${Math.round(held).toLocaleString()} @${Number(v.close).toFixed(2)})`;
+        return `${k.replace("_", " ")} ${badge}(¥${Math.round(held).toLocaleString()} / 資産比${heldPct.toFixed(1)}% / ${units.toLocaleString()}${ccy} @${px.toFixed(2)})`;
       });
       rows.push(`<div style="margin-top:4px;opacity:0.9;">🌍 FXマクロ(5%): ${fxRows.join(" &nbsp;|&nbsp; ")}</div>`);
     }
