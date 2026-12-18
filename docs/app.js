@@ -3947,7 +3947,48 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve, mainTrades) {
         <div class="w1-trades-body">${renderW1TradesTable("main", true)}</div>
       </details>
     `;
-    const listHtml = rows.join("") + tradesBoxHtml;
+    const diagCalc = (trList, baseCap) => {
+      const list = Array.isArray(trList) ? trList : [];
+      const totalTurn = list.reduce((s, x) => s + Math.abs(Number(x.delta || 0)), 0);
+      const majorCnt = list.filter((x) => Math.abs(Number(x.delta || 0)) >= 1000 || Number(x.from || 0) === 0 || Number(x.to || 0) === 0).length;
+      const dustCnt = list.length - majorCnt;
+      const byInst = {};
+      for (const x of list) {
+        const k = String(x.inst || "OTHER").replace("FX_MACRO_", "").replace("OVERNIGHT_", "🌙").replace("RSI2_", "📉");
+        if (!byInst[k]) byInst[k] = { cnt: 0, turn: 0, dust: 0 };
+        const absD = Math.abs(Number(x.delta || 0));
+        byInst[k].cnt += 1;
+        byInst[k].turn += absD;
+        if (absD < 1000 && Number(x.from || 0) !== 0 && Number(x.to || 0) !== 0) byInst[k].dust += 1;
+      }
+      return { n: list.length, majorCnt, dustCnt, dustPct: list.length ? (dustCnt / list.length) * 100 : 0, totalTurn, turnMult: baseCap > 0 ? totalTurn / baseCap : 0, byInst };
+    };
+    const dgMain = diagCalc(d.recent_trades || [], cap);
+    const dgSh = shInfo ? diagCalc(shTrades || [], 100000) : null;
+    const turnDiffTxt = dgSh && dgSh.totalTurn > 0
+      ? ` | vs旧W1.0回転: <strong class="${dgMain.totalTurn <= dgSh.totalTurn ? "accent-green" : "accent-amber"}">${((dgMain.totalTurn / dgSh.totalTurn - 1) * 100).toFixed(1)}%</strong>`
+      : "";
+    const instRows = Object.entries(dgMain.byInst).sort((a, b) => b[1].turn - a[1].turn);
+    const topDustInst = Object.entries(dgMain.byInst).sort((a, b) => b[1].dust - a[1].dust)[0];
+    const barColors = ["#34D399", "#38BDF8", "#F59E0B", "#C084FC", "#FB7185", "#94A3B8"];
+    const w1DiagHtml = dgMain.n > 0 ? `
+      <details class="manual-details" style="margin-top:8px;" open>
+        <summary>📊 W1 取引診断 (回転率・ダスト率・銘柄別売買代金)</summary>
+        <div style="font-size:11px;line-height:1.5;margin:6px 0 8px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+          総売買代金: <strong>¥${Math.round(dgMain.totalTurn).toLocaleString()}</strong> (元本比 <strong>${dgMain.turnMult.toFixed(2)}x</strong>)${turnDiffTxt}<br />
+          小口ダスト調整 (&lt;¥1,000): <strong class="${dgMain.dustPct >= 50 ? "accent-amber" : "accent-green"}">${dgMain.dustCnt}/${dgMain.n}件 (${dgMain.dustPct.toFixed(1)}%)</strong>
+          ${topDustInst && topDustInst[1].dust > 0 ? ` · 最多: <strong>${topDustInst[0]}</strong> (${topDustInst[1].dust}回)` : ""}
+        </div>
+        ${instRows.map(([nm, info], idx) => {
+          const share = dgMain.totalTurn > 0 ? (info.turn / dgMain.totalTurn) * 100 : 0;
+          return `<div class="alloc-row">
+            <div class="alloc-head"><span><strong>${nm}</strong> (${info.cnt}回 / ダスト${info.dust})</span><span class="mono">¥${Math.round(info.turn).toLocaleString()} (${share.toFixed(1)}%)</span></div>
+            <div class="alloc-track"><div class="alloc-fill" style="width:${Math.max(1, share).toFixed(1)}%;background:${barColors[idx % barColors.length]};"></div></div>
+          </div>`;
+        }).join("")}
+      </details>
+    ` : "";
+    const listHtml = rows.join("") + w1DiagHtml + tradesBoxHtml;
     for (const t of targets) {
       t.meta.innerHTML = metaText + freshBadgeHtml;
       t.sum.innerHTML = sumHtml;
