@@ -986,6 +986,23 @@ def main():
                     })
             except Exception:
                 eq_curve = []
+        recent_trades = []
+        tp_path = os.path.join(args.out_dir, "w1_paper_trades.csv")
+        if os.path.exists(tp_path):
+            try:
+                tdf = pd.read_csv(tp_path).tail(80).iloc[::-1]
+                for _, tr in tdf.iterrows():
+                    px_v = float(tr["price"]) if pd.notna(tr["price"]) else 0.0
+                    recent_trades.append({
+                        "t": str(tr["timestamp_utc"]),
+                        "inst": str(tr["instrument"]),
+                        "from": round(float(tr["from_jpy"])),
+                        "to": round(float(tr["to_jpy"])),
+                        "delta": round(float(tr["delta_jpy"])),
+                        "px": round(px_v, 3) if px_v < 1000 else round(px_v, 2),
+                    })
+            except Exception:
+                recent_trades = []
         web_payload = {
             "engine_version": payload["engine_version"],
             "generated_utc": payload["generated_utc"],
@@ -998,6 +1015,7 @@ def main():
             "daily_sleeves": payload["daily_sleeves"],
             "paper_state": paper_state,
             "equity_curve": eq_curve,
+            "recent_trades": recent_trades,
         }
         with open(args.web_json, "w", encoding="utf-8") as f:
             json.dump(web_payload, f, ensure_ascii=False, indent=2, allow_nan=False)

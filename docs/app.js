@@ -3298,11 +3298,14 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
     }
     let v30Curve = [];
     let shCurve = [];
+    let v30Trades = [];
+    let shTrades = [];
     try {
       const r30 = await fetch(`./data/w1_live_v30.json?t=${Date.now()}`, { cache: "no-store" });
       if (r30.ok) {
         const d30 = await r30.json();
         v30Curve = d30.equity_curve || [];
+        v30Trades = d30.recent_trades || [];
         const p30 = d30.paper_state || {};
         const c30 = Number(p30.initial_capital_jpy || d30.capital_jpy || 100000);
         const e30 = Number(p30.equity_jpy || c30);
@@ -3315,6 +3318,7 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
       if (rsh.ok) {
         const dsh = await rsh.json();
         shCurve = dsh.equity_curve || [];
+        shTrades = dsh.recent_trades || [];
         const psh = dsh.paper_state || {};
         const csh = Number(psh.initial_capital_jpy || dsh.capital_jpy || 100000);
         const esh = Number(psh.equity_jpy || csh);
@@ -3323,12 +3327,81 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
       }
     } catch (_) {}
     const chartHtml = renderW1EquityChartSvg(d.equity_curve || [], v30Curve, shCurve);
-    const listHtml = rows.join("");
+    const tradesByModel = { main: d.recent_trades || [], v30: v30Trades, shadow: shTrades };
+    const fmtTrJst = (iso) => {
+      try {
+        const j = new Date(new Date(iso).getTime() + 9 * 3600 * 1000);
+        return `${String(j.getUTCMonth() + 1).padStart(2, "0")}/${String(j.getUTCDate()).padStart(2, "0")} ${String(j.getUTCHours()).padStart(2, "0")}:${String(j.getUTCMinutes()).padStart(2, "0")}`;
+      } catch (_) { return String(iso).slice(0, 16); }
+    };
+    const renderW1TradesTable = (modelKey, majorOnly) => {
+      const raw = tradesByModel[modelKey] || [];
+      const list = majorOnly ? raw.filter((x) => Math.abs(Number(x.delta || 0)) >= 1000 || Number(x.from || 0) === 0 || Number(x.to || 0) === 0) : raw;
+      if (!list.length) return `<div class="card-meta" style="padding:6px 0;">該当する取引履歴がありません</div>`;
+      return `
+        <div class="mini-table-wrap" style="max-height:280px;overflow-y:auto;">
+          <table class="mini-table">
+            <thead><tr><th>日時(JST)</th><th>銘柄</th><th>売買</th><th>前→後</th><th>増減</th><th>価格</th></tr></thead>
+            <tbody>
+              ${list.map((tr) => {
+                const fr = Number(tr.from || 0), to = Number(tr.to || 0), dl = Number(tr.delta || 0);
+                let act = dl > 0 ? "🟢 買増" : "🔴 売減";
+                if (fr === 0 && to > 0) act = "🟢 新規L";
+                else if (fr === 0 && to < 0) act = "🔴 新規S";
+                else if (to === 0 && fr !== 0) act = "⚪ 全決済";
+                else if (fr * to < 0) act = "🔄 ドテン";
+                const dCls = dl >= 0 ? "accent-green" : "accent-red";
+                return `<tr>
+                  <td>${fmtTrJst(tr.t)}</td>
+                  <td><strong>${tr.inst.replace("FX_MACRO_", "").replace("OVERNIGHT_", "🌙").replace("RSI2_", "📉")}</strong></td>
+                  <td>${act}</td>
+                  <td>¥${fr.toLocaleString()}→¥${to.toLocaleString()}</td>
+                  <td class="${dCls}">${dl >= 0 ? "+" : ""}¥${dl.toLocaleString()}</td>
+                  <td>${Number(tr.px || 0).toLocaleString()}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    };
+    const tradesBoxHtml = `
+      <details class="manual-details w1-trades-details" style="margin-top:10px;" open>
+        <summary>📜 W1 過去の取引履歴 (メイン ${(tradesByModel.main).length}件 / 切替可)</summary>
+        <div class="pill-row w1-tr-pills" style="margin:8px 0 6px;">
+          <button class="pill active" data-w1m="main">W1.1 50%</button>
+          <button class="pill" data-w1m="v30">30%控えめ</button>
+          <button class="pill" data-w1m="shadow">W1.0物理なし</button>
+          <button class="pill active" data-w1f="major">主要売買のみ</button>
+          <button class="pill" data-w1f="all">全リバランス</button>
+        </div>
+        <div class="w1-trades-body">${renderW1TradesTable("main", true)}</div>
+      </details>
+    `;
+    const listHtml = rows.join("") + tradesBoxHtml;
     for (const t of targets) {
       t.meta.textContent = metaText;
       t.sum.innerHTML = sumHtml;
       if (t.chart) t.chart.innerHTML = chartHtml;
       t.list.innerHTML = listHtml;
+      let curM = "main";
+      let curMajor = true;
+      const box = t.list.querySelector(".w1-trades-details");
+      if (box) {
+        box.addEventListener("click", (ev) => {
+          const btn = ev.target.closest("button.pill");
+          if (!btn) return;
+          if (btn.dataset.w1m) {
+            curM = btn.dataset.w1m;
+            box.querySelectorAll("button[data-w1m]").forEach((b) => b.classList.toggle("active", b.dataset.w1m === curM));
+          } else if (btn.dataset.w1f) {
+            curMajor = btn.dataset.w1f === "major";
+            box.querySelectorAll("button[data-w1f]").forEach((b) => b.classList.toggle("active", b.dataset.w1f === (curMajor ? "major" : "all")));
+          }
+          const bodyEl = box.querySelector(".w1-trades-body");
+          if (bodyEl) bodyEl.innerHTML = renderW1TradesTable(curM, curMajor);
+        });
+      }
     }
   } catch (e) {
     for (const t of targets) {
