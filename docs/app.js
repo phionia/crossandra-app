@@ -638,6 +638,7 @@ function renderAll() {
 
   renderLiveTicker();
   renderEconBanner();
+  renderTodayPulse();
 
   // Header & Mode Toggle
   document.getElementById("statusDot").className = `status-dot ${DATA.risk_state.level}`;
@@ -1672,6 +1673,49 @@ function renderMarketAnalytics() {
   `).join("");
 }
 
+function renderTodayPulse() {
+  const gridEl = document.getElementById("todayPulseGrid");
+  const metaEl = document.getElementById("todayPulseMeta");
+  if (!gridEl || !DATA) return;
+  const sm = DATA.stockml_v3 || {};
+  const r04 = sm.r04_state || {};
+  const pi = sm.proprietary_indicators || {};
+  const d4 = sm.d4_fx_hedge_state || {};
+  const a4 = sm.a4_mot_governor || {};
+  const fx35 = (DATA.v3 || {}).fx_v35a || {};
+  const m = DATA.macro || {};
+  if (metaEl) metaEl.textContent = `${DATA.market_date || "--"} · ${DATA.generated_at_jst || "--"}`;
+
+  const r04Pct = r04.w_r04_us != null ? `${(Number(r04.w_r04_us) * 100).toFixed(0)}%` : "--";
+  const gciVal = pi.GCI_crisis_0_100 ?? "--";
+  const gciReg = pi.GCI_regime || "--";
+  const ovPct = sm.overnight_flow_20d_pct != null ? `${Number(sm.overnight_flow_20d_pct) >= 0 ? "+" : ""}${sm.overnight_flow_20d_pct}%` : "--";
+  const d4Txt = d4.active ? "🔴発動" : `🟢待機(IRX ${d4.irx_pct ?? "--"}%)`;
+  const a4Txt = a4.active ? `🟡${a4.mult}x` : `🟢1.0x(ρ=${a4.corr60 ?? "--"})`;
+
+  const fxPos = Number(fx35.usdjpy_net_pos || 0);
+  const fxDir = fxPos > 0.02 ? "🟢ドルロング" : (fxPos < -0.02 ? "🔴ドルショート" : "⚪中立");
+  const fxLongs = Array.isArray(fx35.g10_longs) ? fx35.g10_longs.join("/") : "--";
+  const fxShorts = Array.isArray(fx35.g10_shorts) ? fx35.g10_shorts.join("/") : "--";
+
+  gridEl.innerHTML = `
+    <div class="pulse-item">
+      <div class="pulse-head">🛡️ 本丸 V3.7-MiniAladdin</div>
+      <div>R-04米株: <strong>${r04Pct}</strong> | GCI: <strong>${gciVal}</strong> (${gciReg}) | N5c夜間: <strong>${ovPct}</strong></div>
+      <div class="card-meta mono">D4円高ヘッジ: ${d4Txt} · A4 MOT: ${a4Txt} · JP相関Z: ${sm.jp_corr_z ?? "--"}</div>
+    </div>
+    <div class="pulse-item">
+      <div class="pulse-head">💱 新FX V3.5-A (21特徴+G10)</div>
+      <div>USD/JPY: <strong>${fxDir} (${fxPos >= 0 ? "+" : ""}${fxPos.toFixed(2)}x)</strong> | CreditZ: <strong>${fx35.credit_z != null ? Number(fx35.credit_z).toFixed(2) : "--"}</strong></div>
+      <div class="card-meta mono">G10 L:[${fxLongs}] S:[${fxShorts}] · Q10:${fx35.tail_brake != null ? Number(fx35.tail_brake).toFixed(2) : "--"}</div>
+    </div>
+    <div class="pulse-item" id="pulseW1Box">
+      <div class="pulse-head">⚡ W1.1 1時間足</div>
+      <div class="card-meta">W1データ読込中... (VIX ${m.vix ?? "--"} / USDJPY ${m.usdjpy ?? "--"})</div>
+    </div>
+  `;
+}
+
 function renderV3Analytics() {
   // ★ 新モデル StockML V3.0 (2026-12-08) R-04(L=3) & 2027+ Monitors
   const sm = DATA?.stockml_v3;
@@ -1736,6 +1780,25 @@ function renderV3Analytics() {
             <span class="mono" style="font-size:10.5px;">WF: ${wfTop || "--"}</span>
           </div>
         </div>
+        ${sm.d4_fx_hedge_state || sm.a4_mot_governor ? `
+        <div class="var-row">
+          <div class="var-title">⑥ V3.6/V3.7 ゲート (N5c夜間フロー / N1a日本相関 / D4円高ヘッジ / A4 MOT)</div>
+          <div class="var-vals">
+            <span class="mono">N5c: <strong>${sm.overnight_flow_20d_pct >= 0 ? "+" : ""}${sm.overnight_flow_20d_pct ?? 0}%</strong> (${sm.overnight_flow_gate ?? 1}x) · N1a JP相関Z: <strong>${sm.jp_corr_z ?? 0}</strong> (${sm.jp_corr_brake_active ? "🔴0.5x" : "🟢通常"})</span>
+          </div>
+          <div class="var-vals">
+            <span class="card-meta mono">D4円高ヘッジ: <strong>${sm.d4_fx_hedge_state?.active ? "🔴発動" : "待機"}</strong> (IRX:${sm.d4_fx_hedge_state?.irx_pct ?? "--"}%, 連続${sm.d4_fx_hedge_state?.streak_days ?? 0}日) · A4 MOT: <strong>${sm.a4_mot_governor?.mult ?? 1.0}x</strong> (ρ=${sm.a4_mot_governor?.corr60 ?? "--"}, Vol=${sm.a4_mot_governor?.port_vol20_pct ?? "--"}%)</span>
+          </div>
+        </div>
+        ` : ""}
+        ${sm.nisa_v35_n4_weights ? `
+        <div class="var-row">
+          <div class="var-title">⑦ 新NISA 無レバ決定版 N4 推奨配分 (50% R-04 + 30% Spinu ERC + 20% P3_LO)</div>
+          <div class="var-vals">
+            <span class="mono" style="font-size:11px;">${Object.entries(sm.nisa_v35_n4_weights).map(([tk, w]) => `${tk}:${(Number(w) * 100).toFixed(1)}%`).join(" / ")}</span>
+          </div>
+        </div>
+        ` : ""}
       `;
     }
   }
@@ -1806,6 +1869,15 @@ function renderV3Analytics() {
       <div class="var-title">② G10 Carry × Credit / ③ 月末実需 (SPY−EWJ) / ④ CFTC COT</div>
       <div class="var-vals"><span>Carry ${fxr.g10_carry_sig.toFixed(1)} · 月末 ${fxr.eom_sig >= 0 ? "+" : ""}${fxr.eom_sig.toFixed(2)}</span><span class="card-meta">COT: ${fxr.cot_status}</span></div>
     </div>
+    ${v3.fx_v35a ? `
+    <div class="var-row">
+      <div class="var-title">★ 新FX Crossandra V3.5-A (21特徴 Flight-to-Fundamentals + Q10 + E-process)</div>
+      <div class="var-vals">
+        <span class="${Number(v3.fx_v35a.usdjpy_net_pos || 0) >= 0 ? "accent-green" : "accent-red"}">USD/JPY: <strong>${Number(v3.fx_v35a.usdjpy_net_pos || 0) >= 0 ? "+" : ""}${Number(v3.fx_v35a.usdjpy_net_pos || 0).toFixed(3)}x</strong> (21特徴: ${Number(v3.fx_v35a.v21_pos || 0).toFixed(3)}, Q10:${Number(v3.fx_v35a.tail_brake || 1).toFixed(2)})</span>
+        <span class="card-meta mono">E-proc: ${v3.fx_v35a.e_process_val ?? "--"} (${v3.fx_v35a.e_process_status || "--"})</span>
+      </div>
+    </div>
+    ` : ""}
   `;
 
   // CTA_NE6_VT12 & 14-Sleeve HRP Netting
@@ -3057,6 +3129,29 @@ function wireEvents() {
     });
   }
 
+  const btnExportLbCsv = document.getElementById("btnExportLbCsv");
+  if (btnExportLbCsv) {
+    btnExportLbCsv.addEventListener("click", () => {
+      const tbl = document.querySelector("#botLeaderboardTable table");
+      if (!tbl) return;
+      const csvRows = Array.from(tbl.querySelectorAll("tr")).map((tr) =>
+        Array.from(tr.querySelectorAll("th,td"))
+          .map((cell) => `"${String(cell.textContent || "").replace(/\s+/g, " ").trim().replace(/"/g, '""')}"`)
+          .join(",")
+      );
+      if (!csvRows.length) return;
+      const blob = new Blob(["\uFEFF" + csvRows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `crossandra_leaderboard_${ACTIVE_BOT_GEN}_${ACTIVE_BOT_METRIC}_${(DATA && DATA.market_date) || "latest"}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  }
+
   document.getElementById("perfPeriodPills").addEventListener("click", (e) => {
     if (!e.target.matches(".pill")) return;
     ACTIVE_PERF_PERIOD = e.target.dataset.period;
@@ -3330,6 +3425,7 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
         rows.push(`<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.12);opacity:0.9;">🛡️ 併走記録 (W1.1 目標ボラ30%): 資産 ¥${Math.round(e30).toLocaleString()} (${rt30 >= 0 ? "+" : ""}${rt30.toFixed(2)}%) | レバ ${Number(d30.gross_leverage || 0).toFixed(2)}x</div>`);
       }
     } catch (_) {}
+    let rtsh = null;
     try {
       const rsh = await fetch(`./data/w1_shadow_pure.json?t=${Date.now()}`, { cache: "no-store" });
       if (rsh.ok) {
@@ -3339,11 +3435,54 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
         const psh = dsh.paper_state || {};
         const csh = Number(psh.initial_capital_jpy || dsh.capital_jpy || 100000);
         const esh = Number(psh.equity_jpy || csh);
-        const rtsh = ((esh / csh) - 1) * 100;
+        rtsh = ((esh / csh) - 1) * 100;
         rows.push(`<div style="margin-top:3px;opacity:0.8;">🔬 シャドウ比較 (旧純粋W1.0 50%): 資産 ¥${Math.round(esh).toLocaleString()} (${rtsh >= 0 ? "+" : ""}${rtsh.toFixed(2)}%) | レバ ${Number(dsh.gross_leverage || 0).toFixed(2)}x</div>`);
       }
     } catch (_) {}
-    const chartHtml = renderW1EquityChartSvg(d.equity_curve || [], v30Curve, shCurve);
+
+    const calcW1Stats = (curve) => {
+      if (!Array.isArray(curve) || !curve.length) return { n: 0, maxEq: eq, minEq: eq, maxDdPct: 0 };
+      let peak = -Infinity, maxEq = -Infinity, minEq = Infinity, maxDd = 0;
+      for (const pt of curve) {
+        const v = Number(pt.eq || 0);
+        if (v <= 0) continue;
+        if (v > maxEq) maxEq = v;
+        if (v < minEq) minEq = v;
+        if (v > peak) peak = v;
+        const dd = peak > 0 ? ((v / peak) - 1) * 100 : 0;
+        if (dd < maxDd) maxDd = dd;
+      }
+      return {
+        n: curve.length,
+        maxEq: maxEq === -Infinity ? eq : maxEq,
+        minEq: minEq === Infinity ? eq : minEq,
+        maxDdPct: maxDd,
+      };
+    };
+    const stMain = calcW1Stats(d.equity_curve || []);
+    const diffHtml = rtsh !== null
+      ? ` | vs旧W1.0: <strong class="${retPct - rtsh >= 0 ? "accent-green" : "accent-red"}">${retPct - rtsh >= 0 ? "+" : ""}${(retPct - rtsh).toFixed(2)}%</strong>`
+      : "";
+    const w1StatsHtml = `<div style="font-size:11px;opacity:0.88;margin:4px 0 6px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">📊 記録: <strong>${stMain.n}時間</strong> | 期間MaxDD: <strong class="accent-red">${stMain.maxDdPct.toFixed(2)}%</strong> | 最高 ¥${Math.round(stMain.maxEq).toLocaleString()} / 最安 ¥${Math.round(stMain.minEq).toLocaleString()}${diffHtml}</div>`;
+
+    const pulseW1Box = document.getElementById("pulseW1Box");
+    if (pulseW1Box) {
+      const famEntries = Object.entries(d.fam_a_1h || {});
+      const famSummary = famEntries.length
+        ? famEntries.map(([nm, s]) => {
+            const b = s.side === "LONG" ? "🟢L" : (s.side === "SHORT" ? "🔴S" : "⚪FLAT");
+            const hh = s.side !== "FLAT" && s.hold_hours != null ? ` (${s.hold_hours}h)` : "";
+            return `${nm} ${b}${hh}`;
+          }).join(" / ")
+        : "--";
+      pulseW1Box.innerHTML = `
+        <div class="pulse-head"><span>⚡ W1 1h</span><strong class="${retColor}">${retPct >= 0 ? "+" : ""}${retPct.toFixed(2)}%</strong></div>
+        <div class="kpi-sub">¥${Math.round(eq).toLocaleString()} · レバ${Number(d.gross_leverage || 0).toFixed(2)}x · DD ${stMain.maxDdPct.toFixed(2)}%</div>
+        <div class="kpi-sub">${famSummary}</div>
+      `;
+    }
+
+    const chartHtml = w1StatsHtml + renderW1EquityChartSvg(d.equity_curve || [], v30Curve, shCurve);
     const tradesByModel = { main: d.recent_trades || [], v30: v30Trades, shadow: shTrades };
     const fmtTrJst = (iso) => {
       try {
@@ -3391,6 +3530,7 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
           <button class="pill" data-w1m="shadow">W1.0物理なし</button>
           <button class="pill active" data-w1f="major">主要売買のみ</button>
           <button class="pill" data-w1f="all">全リバランス</button>
+          <button class="pill" data-w1export="csv" style="margin-left:auto;">📥 CSV</button>
         </div>
         <div class="w1-trades-body">${renderW1TradesTable("main", true)}</div>
       </details>
@@ -3408,6 +3548,25 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve) {
         box.addEventListener("click", (ev) => {
           const btn = ev.target.closest("button.pill");
           if (!btn) return;
+          if (btn.dataset.w1export === "csv") {
+            const raw = tradesByModel[curM] || [];
+            const list = curMajor ? raw.filter((x) => Math.abs(Number(x.delta || 0)) >= 1000 || Number(x.from || 0) === 0 || Number(x.to || 0) === 0) : raw;
+            const lines = ["日時(JST),モデル,銘柄,前(円),後(円),増減(円),価格"];
+            for (const tr of list) {
+              const cells = [fmtTrJst(tr.t), curM, tr.inst || "", Number(tr.from || 0), Number(tr.to || 0), Number(tr.delta || 0), Number(tr.px || 0)];
+              lines.push(cells.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
+            }
+            const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `w1_trades_${curM}_${curMajor ? "major" : "all"}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            return;
+          }
           if (btn.dataset.w1m) {
             curM = btn.dataset.w1m;
             box.querySelectorAll("button[data-w1m]").forEach((b) => b.classList.toggle("active", b.dataset.w1m === curM));

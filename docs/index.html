@@ -68,6 +68,15 @@
 
       <!-- ==================== TAB 1: 概要 (Overview) ==================== -->
       <section id="tab-overview" class="tab-panel active">
+        <!-- Today's System Pulse Summary -->
+        <div class="card" id="todayPulseCard">
+          <div class="card-head">
+            <span class="card-label">🌅 TODAY'S SYSTEM PULSE (全システム要約)</span>
+            <span id="todayPulseMeta" class="card-meta mono">--</span>
+          </div>
+          <div id="todayPulseGrid" class="pulse-grid"></div>
+        </div>
+
         <!-- Risk, Capital & Savings Guard KPI Card -->
         <div class="card">
           <div class="card-head">
@@ -168,7 +177,10 @@
           <div class="card">
             <div class="card-head">
               <span class="card-label">🏆 LIVE LEADERBOARD</span>
-              <span class="card-meta">タップで下の詳細を切替</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="card-meta">タップで詳細切替</span>
+                <button id="btnExportLbCsv" class="mini-btn" type="button">📥 CSV</button>
+              </div>
             </div>
             <div class="pill-row" id="botGenPills" style="margin-bottom:6px;">
               <button class="pill active" data-bgen="NEW">✨ 新モデル</button>
@@ -844,6 +856,6 @@
     </nav>
   </div>
 
-  <script src="./app.js?v=20261218b"></script>
+  <script src="./app.js?v=20261219a"></script>
 </body>
 </html>

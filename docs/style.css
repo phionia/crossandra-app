@@ -1265,6 +1265,28 @@ html, body {
   }
 }
 
+.pulse-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.pulse-item {
+  background: var(--card-2);
+  border: 1px solid #1E1E24;
+  border-radius: 11px;
+  padding: 9px 11px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pulse-head {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
 .pc-only-btn {
   display: none;
 }
@@ -1353,12 +1375,19 @@ html, body {
   }
 
   /* 全幅スパンにするワイドカード (保有リーダーボードは左右並置のため除外) */
+  body:not(.force-slim) #todayPulseCard,
   body:not(.force-slim) #w1HoldingsTabCard,
   body:not(.force-slim) #tab-overview > .card:has(canvas),
   body:not(.force-slim) .asub-panel > .card:has(table),
   body:not(.force-slim) .asub-panel > .card:has(canvas),
   body:not(.force-slim) .asub-panel > .card:has(.corr-grid) {
     grid-column: 1 / -1;
+  }
+
+  .pulse-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
   }
 
   body:not(.force-slim) .kpi-grid {
