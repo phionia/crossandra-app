@@ -1775,8 +1775,7 @@ function renderTodayPulse() {
       <div class="card-meta mono">G10 L:[${fxLongs}] S:[${fxShorts}] · Q10:${fx35.tail_brake != null ? Number(fx35.tail_brake).toFixed(2) : "--"}</div>
     </div>
     <div class="pulse-item" id="pulseW1Box">
-      <div class="pulse-head">⚡ W1.1 1時間足</div>
-      <div class="card-meta">W1データ読込中... (VIX ${m.vix ?? "--"} / USDJPY ${m.usdjpy ?? "--"})</div>
+      ${window.__W1_PULSE_HTML || `<div class="pulse-head">⚡ W1.1 1時間足</div><div class="card-meta">W1データ読込中... (VIX ${m.vix ?? "--"} / USDJPY ${m.usdjpy ?? "--"})</div>`}
     </div>
   `;
   const healthEl = document.getElementById("todayPulseHealth");
@@ -3875,25 +3874,31 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve, mainTrades) {
     `;
     const w1StatsHtml = `${w1CmpHtml}<div style="font-size:11px;opacity:0.88;margin:4px 0 6px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">📊 記録: <strong>${stMain.n}時間</strong> | 期間MaxDD: <strong class="accent-red">${stMain.maxDdPct.toFixed(2)}%</strong> | 最高 ¥${Math.round(stMain.maxEq).toLocaleString()} / 最安 ¥${Math.round(stMain.minEq).toLocaleString()}${diffHtml}</div>`;
 
+    const famEntries = Object.entries(d.fam_a_1h || {});
+    const famSummary = famEntries.length
+      ? famEntries.map(([nm, s]) => {
+          const b = s.side === "LONG" ? "🟢L" : (s.side === "SHORT" ? "🔴S" : "⚪FLAT");
+          const hh = s.side !== "FLAT" && s.hold_hours != null ? ` (${s.hold_hours}h)` : "";
+          return `${nm} ${b}${hh}`;
+        }).join(" / ")
+      : "--";
+    const pulseW1Html = `
+      <div class="pulse-head"><span>⚡ W1 1h</span><strong class="${retColor}">${retPct >= 0 ? "+" : ""}${retPct.toFixed(2)}%</strong></div>
+      <div class="kpi-sub">¥${Math.round(eq).toLocaleString()} · レバ${Number(d.gross_leverage || 0).toFixed(2)}x · DD ${stMain.maxDdPct.toFixed(2)}%</div>
+      <div class="kpi-sub">${famSummary}</div>
+    `;
+    window.__W1_PULSE_HTML = pulseW1Html;
     const pulseW1Box = document.getElementById("pulseW1Box");
     if (pulseW1Box) {
-      const famEntries = Object.entries(d.fam_a_1h || {});
-      const famSummary = famEntries.length
-        ? famEntries.map(([nm, s]) => {
-            const b = s.side === "LONG" ? "🟢L" : (s.side === "SHORT" ? "🔴S" : "⚪FLAT");
-            const hh = s.side !== "FLAT" && s.hold_hours != null ? ` (${s.hold_hours}h)` : "";
-            return `${nm} ${b}${hh}`;
-          }).join(" / ")
-        : "--";
-      pulseW1Box.innerHTML = `
-        <div class="pulse-head"><span>⚡ W1 1h</span><strong class="${retColor}">${retPct >= 0 ? "+" : ""}${retPct.toFixed(2)}%</strong></div>
-        <div class="kpi-sub">¥${Math.round(eq).toLocaleString()} · レバ${Number(d.gross_leverage || 0).toFixed(2)}x · DD ${stMain.maxDdPct.toFixed(2)}%</div>
-        <div class="kpi-sub">${famSummary}</div>
-      `;
+      pulseW1Box.innerHTML = pulseW1Html;
     }
 
     window.__W1_TRADES_CACHE = d.recent_trades || [];
-    if (DATA) renderUsdJpyDetailChart();
+    try {
+      if (DATA) renderUsdJpyDetailChart();
+    } catch (chartErr) {
+      console.warn("USD/JPY chart overlay error:", chartErr);
+    }
     const chartHtml = w1StatsHtml + renderW1EquityChartSvg(d.equity_curve || [], v30Curve, shCurve, d.recent_trades || []);
     const tradesByModel = { main: d.recent_trades || [], v30: v30Trades, shadow: shTrades };
     const fmtTrJst = (iso) => {
@@ -4033,9 +4038,10 @@ function renderW1EquityChartSvg(mainCurve, v30Curve, shadowCurve, mainTrades) {
       }
     }
   } catch (e) {
+    console.error("W1 load error:", e);
     for (const t of targets) {
-      t.meta.textContent = "待機中";
-      t.list.textContent = "W1初回データ生成待ちです（毎時05分UTCに自動更新されます）。";
+      t.meta.textContent = "読込エラー";
+      t.list.textContent = `W1データの読込・描画に失敗しました: ${e && e.message ? e.message : e}`;
     }
   }
 })();
