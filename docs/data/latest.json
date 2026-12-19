@@ -1,5 +1,5 @@
 {
-  "generated_at_jst": "2026-12-20 07:17 JST",
+  "generated_at_jst": "2026-12-20 07:57 JST",
   "market_date": "2026-12-19",
   "model_saved_at": "2026-12-13 23:46 JST",
   "model_meta": {
@@ -603,24 +603,14 @@
       "jpy_unit": 7310.9,
       "unit": "株"
     },
-    "QUAL": {
-      "usd": 53.74,
-      "jpy_unit": 8678.8,
-      "unit": "株"
-    },
-    "TMF": {
-      "usd": 28.71,
-      "jpy_unit": 4636.6,
-      "unit": "株"
-    },
-    "QQQ": {
-      "usd": 677.9,
-      "jpy_unit": 109478.1,
-      "unit": "株"
-    },
     "USMV": {
       "usd": 101.37,
       "jpy_unit": 16370.8,
+      "unit": "株"
+    },
+    "MTUM": {
+      "usd": 67.26,
+      "jpy_unit": 10862.2,
       "unit": "株"
     },
     "UGL": {
@@ -628,14 +618,24 @@
       "jpy_unit": 5508.6,
       "unit": "株"
     },
+    "TMF": {
+      "usd": 28.71,
+      "jpy_unit": 4636.6,
+      "unit": "株"
+    },
+    "QUAL": {
+      "usd": 53.74,
+      "jpy_unit": 8678.8,
+      "unit": "株"
+    },
+    "QQQ": {
+      "usd": 677.9,
+      "jpy_unit": 109478.1,
+      "unit": "株"
+    },
     "DIG": {
       "usd": 59.76,
       "jpy_unit": 9651.0,
-      "unit": "株"
-    },
-    "MTUM": {
-      "usd": 67.26,
-      "jpy_unit": 10862.2,
       "unit": "株"
     }
   },
@@ -1067,7 +1067,7 @@
       "w_koop": 0.62,
       "hurst_spy": 0.252,
       "w_hurst_vr": 0.455,
-      "fed_stress": -0.22,
+      "fed_stress": 0.0,
       "w_nfci": 1.0,
       "w_us_3phys": 0.692,
       "w_us_final": 0.769,
@@ -1150,11 +1150,11 @@
     },
     "fx_v35a": {
       "version": "V3.5-A",
-      "timestamp_jst": "2026-12-20 07:19 JST",
+      "timestamp_jst": "2026-12-20 07:58 JST",
       "data_date": "2026-12-19",
       "mode": "V3_FULL",
       "usdjpy_px": 161.49600219726562,
-      "credit_z": -0.7121390700340271,
+      "credit_z": -0.712137758731842,
       "v21_pos": 0.2544646380047031,
       "tail_brake": 0.44898991172884395,
       "month_end_sig": 0.0,
@@ -1191,7 +1191,7 @@
   "stockml_v3": {
     "version": "V3.7-MiniAladdin-D4-MOT",
     "engine_sha256": "26db067caf82",
-    "timestamp_jst": "2026-12-20 07:17:58 JST",
+    "timestamp_jst": "2026-12-20 07:58:06 JST",
     "halted": false,
     "real_asset_mode": "COMMOD6",
     "fx_hedge_enabled": false,
@@ -1856,10 +1856,10 @@
       "q06_signals": {
         "growth": 0,
         "credit": 0,
-        "yield_curve": 1,
-        "fred_ok": true
+        "yield_curve": null,
+        "fred_ok": false
       },
-      "q06_eq_target": 0.533,
+      "q06_eq_target": null,
       "sheaf_frustration_lmin": 0.0278,
       "jp_waterfill_top": {
         "9432.T": 0.3602,
@@ -2588,7 +2588,7 @@
     "new_hits_count": 0,
     "hits": [
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "15:00",
         "code": "4482",
@@ -2602,7 +2602,7 @@
         "doc_key": "20261218_15:00_4482_通期業績予想の修正（上方修正）、及び期末配当予想の修正（増配"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "16:55",
         "code": "2413",
@@ -2616,7 +2616,7 @@
         "doc_key": "20261218_16:55_2413_（変更）公開買付届出書の訂正届出書の提出に伴う「自己株式の取"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "19:15",
         "code": "2612",
@@ -2630,7 +2630,7 @@
         "doc_key": "20261218_19:15_2612_（変更）「株式会社ITG-Gホールディングスによる当社株式に"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "19:15",
         "code": "2612",
@@ -2644,7 +2644,7 @@
         "doc_key": "20261218_19:15_2612_（株）ITG-Gホールディングスによる公開買付届出書の訂正に"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "16:00",
         "code": "2464",
@@ -2658,7 +2658,7 @@
         "doc_key": "20261218_16:00_2464_主要株主の異動（予定）及び公開買付けに準ずる行為として政令で"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "15:40",
         "code": "6676",
@@ -2672,7 +2672,7 @@
         "doc_key": "20261218_15:40_6676_自己株式の公開買付けの結果に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "15:30",
         "code": "1766",
@@ -2686,7 +2686,7 @@
         "doc_key": "20261218_15:30_1766_主要株主の異動（予定）、及び公開買付けに準ずる行為として政令"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "16:30",
         "code": "5464",
@@ -2700,7 +2700,7 @@
         "doc_key": "20261218_16:30_5464_自己株式取得に係る事項の決定に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "16:30",
         "code": "9355",
@@ -2714,7 +2714,7 @@
         "doc_key": "20261218_16:30_9355_自己株式の取得及び自己株式立会外買付取引（ToSTNeT-3"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "16:20",
         "code": "3123",
@@ -2728,7 +2728,7 @@
         "doc_key": "20261218_16:20_3123_自己株式の取得及び自己株式立会外買付取引（TosTNeT-3"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "16:15",
         "code": "2700",
@@ -2742,7 +2742,7 @@
         "doc_key": "20261218_16:15_2700_自己株式の取得及び自己株式立会外買付取引(ToSTNeT-3"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "15:30",
         "code": "2185",
@@ -2756,7 +2756,7 @@
         "doc_key": "20261218_15:30_2185_（開示事項の経過）特定の株主からの自己株式取得に関するお知ら"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "15:30",
         "code": "9553",
@@ -2770,7 +2770,7 @@
         "doc_key": "20261218_15:30_9553_自己株式取得に係る事項の決定に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "15:00",
         "code": "8366",
@@ -2784,7 +2784,7 @@
         "doc_key": "20261218_15:00_8366_自己株式取得に係る事項の決定に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "13:00",
         "code": "5020",
@@ -2798,7 +2798,7 @@
         "doc_key": "20261218_13:00_5020_自己株式取得に係る事項の決定および自己株式の消却に関するお知"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "12:00",
         "code": "8031",
@@ -2812,7 +2812,7 @@
         "doc_key": "20261218_12:00_8031_「自己株式取得に係る事項の決定及び自己株式消却に係る事項の決"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "10:30",
         "code": "3921",
@@ -2826,7 +2826,7 @@
         "doc_key": "20261218_10:30_3921_自己株式の取得及び自己株式立会外買付取引（ToSTNeT-3"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "15:30",
         "code": "276A",
@@ -2840,7 +2840,7 @@
         "doc_key": "20261218_15:30_276A_株式会社Relicとの業務提携に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "13:00",
         "code": "3726",
@@ -2854,7 +2854,7 @@
         "doc_key": "20261218_13:00_3726_CHECKMATE JAPAN株式会社との業務提携に関するお"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "17:00",
         "code": "1435",
@@ -2868,7 +2868,7 @@
         "doc_key": "20261218_17:00_1435_配当予想の修正（増配）のお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "16:00",
         "code": "146A",
@@ -2882,7 +2882,7 @@
         "doc_key": "20261218_16:00_146A_期末配当予想の修正（増配）及び配当方針の変更に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "15:30",
         "code": "3976",
@@ -2896,7 +2896,7 @@
         "doc_key": "20261218_15:30_3976_2026年12月期 配当予想の修正（普通配当の実施）に関する"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "15:30",
         "code": "6030",
@@ -2910,7 +2910,7 @@
         "doc_key": "20261218_15:30_6030_配当予想の修正（増配）に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "17:00",
         "code": "1435",
@@ -2924,7 +2924,7 @@
         "doc_key": "20261218_17:00_1435_株主優待制度の新設に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "15:30",
         "code": "3231",
@@ -2938,7 +2938,7 @@
         "doc_key": "20261218_15:30_3231_株主優待制度の新設に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "15:30",
         "code": "9558",
@@ -2952,7 +2952,7 @@
         "doc_key": "20261218_15:30_9558_業績予想の修正に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "15:30",
         "code": "9713",
@@ -2966,7 +2966,7 @@
         "doc_key": "20261218_15:30_9713_営業外収益の計上及び連結業績予想の修正に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "15:00",
         "code": "9535",
@@ -2980,7 +2980,7 @@
         "doc_key": "20261218_15:00_9535_営業外収益等の計上および業績予想の修正に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "13:30",
         "code": "9982",
@@ -2994,7 +2994,7 @@
         "doc_key": "20261218_13:30_9982_業績予想の修正に関するお知らせ"
       },
       {
-        "timestamp_jst": "2026-12-20 07:17:49",
+        "timestamp_jst": "2026-12-20 07:58:00",
         "date": "20261218",
         "time": "11:30",
         "code": "6905",
@@ -3554,7 +3554,7 @@
           114.63,
           114.15,
           113.82,
-          114.22,
+          114.21,
           114.73,
           114.31,
           114.18,
@@ -5059,7 +5059,7 @@
     },
     {
       "Date": "2026-12-19",
-      "Run_JST": "2026-12-20 07:17",
+      "Run_JST": "2026-12-20 07:57",
       "USDJPY": 161.496,
       "VIX": 17.39,
       "USDJPY_Z": -1.049,
@@ -5167,7 +5167,7 @@
       "unrealized_pnl_jpy": -3112.0,
       "total_cost_jpy": 6280.0,
       "total_swap_jpy": 0.0,
-      "trades_today": 1,
+      "trades_today": 0,
       "last_exec_summary": "約定 1件 (🚨緊急装甲ブレーキ(R04:0.49/4軸:0.77))",
       "governance_status": "NORMAL",
       "pit_snapshots_count": 9,
@@ -5934,7 +5934,7 @@
       "unrealized_pnl_jpy": 11770.0,
       "total_cost_jpy": 11958.0,
       "total_swap_jpy": 0.0,
-      "trades_today": 2,
+      "trades_today": 0,
       "last_exec_summary": "約定 2件 (🚨緊急装甲ブレーキ(R04:0.49/4軸:0.77))",
       "governance_status": "NORMAL",
       "pit_snapshots_count": 9,
@@ -8940,7 +8940,7 @@
       "unrealized_pnl_jpy": -341.0,
       "total_cost_jpy": 374.0,
       "total_swap_jpy": 589.0,
-      "trades_today": 1,
+      "trades_today": 0,
       "last_exec_summary": "約定 1件 (日次FX V3.0/ヘッジ調整)",
       "governance_status": "NORMAL",
       "pit_snapshots_count": 9,
@@ -9119,7 +9119,7 @@
       "unrealized_pnl_jpy": -16005.0,
       "total_cost_jpy": 4604.0,
       "total_swap_jpy": 2321.0,
-      "trades_today": 1,
+      "trades_today": 0,
       "last_exec_summary": "約定 1件 (日次FX V3.0/ヘッジ調整)",
       "governance_status": "NORMAL",
       "pit_snapshots_count": 9,
@@ -10163,7 +10163,7 @@
       "unrealized_pnl_jpy": 3484.0,
       "total_cost_jpy": 352.0,
       "total_swap_jpy": 594.0,
-      "trades_today": 1,
+      "trades_today": 0,
       "last_exec_summary": "約定 1件 (日次FX V3.0/ヘッジ調整)",
       "governance_status": "NORMAL",
       "pit_snapshots_count": 9,
@@ -10411,7 +10411,7 @@
       "unrealized_pnl_jpy": 9873.0,
       "total_cost_jpy": 2589.0,
       "total_swap_jpy": 3932.0,
-      "trades_today": 2,
+      "trades_today": 0,
       "last_exec_summary": "約定 2件 (日次FX V3.0/ヘッジ調整)",
       "governance_status": "NORMAL",
       "pit_snapshots_count": 9,
@@ -10726,7 +10726,7 @@
       "unrealized_pnl_jpy": -266.0,
       "total_cost_jpy": 208.0,
       "total_swap_jpy": 0.0,
-      "trades_today": 2,
+      "trades_today": 0,
       "last_exec_summary": "約定 2件 (🚨緊急装甲ブレーキ(R04:0.49/4軸:0.77) / 暗号4Hシグナル即時執行)",
       "governance_status": "NORMAL",
       "pit_snapshots_count": 9,
@@ -11063,7 +11063,7 @@
       "unrealized_pnl_jpy": -243.0,
       "total_cost_jpy": 220.0,
       "total_swap_jpy": 0.0,
-      "trades_today": 3,
+      "trades_today": 0,
       "last_exec_summary": "約定 3件 (暗号4Hシグナル即時執行 / 🚨緊急装甲ブレーキ(R04:0.49/4軸:0.77))",
       "governance_status": "NORMAL",
       "pit_snapshots_count": 9,
@@ -13951,11 +13951,11 @@
       }
     },
     "daily_health": {
-      "checked_at_jst": "2026-12-20 07:19 JST",
+      "checked_at_jst": "2026-12-20 07:58 JST",
       "market_date": "2026-12-18",
       "jp_data_date": "2026-12-18",
       "status": "OK",
-      "code_git_sha": "327515692d",
+      "code_git_sha": "37288827f9",
       "config_hash": "bb16d013fe",
       "us_lag_days": 2,
       "jp_lag_days": 2,
@@ -14053,7 +14053,7 @@
   },
   "execution_lab": {
     "version": "V2.0_Stage1_SRL_Markout",
-    "updated_at_jst": "2026-12-20 07:19 JST",
+    "updated_at_jst": "2026-12-20 07:58 JST",
     "safety_audit": {
       "status": "ALL_CLEAR",
       "checked_tickers": 82,

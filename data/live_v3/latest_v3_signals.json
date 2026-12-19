@@ -1,7 +1,7 @@
 {
   "version": "V3.7-MiniAladdin-D4-MOT",
   "engine_sha256": "26db067caf82",
-  "timestamp_jst": "2026-12-20 07:17:58 JST",
+  "timestamp_jst": "2026-12-20 07:58:06 JST",
   "halted": 0,
   "real_asset_mode": "COMMOD6",
   "fx_hedge_enabled": 0,
@@ -666,10 +666,10 @@
     "q06_signals": {
       "growth": 0,
       "credit": 0,
-      "yield_curve": 1,
-      "fred_ok": 1
+      "yield_curve": null,
+      "fred_ok": 0
     },
-    "q06_eq_target": 0.533,
+    "q06_eq_target": null,
     "sheaf_frustration_lmin": 0.0278,
     "jp_waterfill_top": {
       "9432.T": 0.3602,
