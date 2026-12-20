@@ -1,7 +1,7 @@
 {
   "version": "V3.7-MiniAladdin-D4-MOT",
   "engine_sha256": "26db067caf82",
-  "timestamp_jst": "2026-12-20 07:58:06 JST",
+  "timestamp_jst": "2026-12-21 08:13:08 JST",
   "halted": 0,
   "real_asset_mode": "COMMOD6",
   "fx_hedge_enabled": 0,
@@ -32,7 +32,7 @@
   },
   "us_data_date": "2026-12-18",
   "jp_data_date": "2026-12-18",
-  "usdjpy": 161.496,
+  "usdjpy": 161.75,
   "n225_close": 60482.4,
   "r04_state": {
     "crisis_score_3d": 0.7773,
@@ -118,12 +118,12 @@
     {
       "ticker": "TLT",
       "weight": 0.443,
-      "target_jpy": 664471
+      "target_jpy": 664472
     },
     {
       "ticker": "SHY",
       "weight": 0.057,
-      "target_jpy": 85529
+      "target_jpy": 85528
     }
   ],
   "commod6_orders": [
@@ -643,7 +643,7 @@
     "us_eq_group_ratio": 0.1626,
     "ann_vol_ewma": 0.0778,
     "var99_1d_fhs_pct": -0.0124,
-    "var99_1d_fhs_jpy": -142562,
+    "var99_1d_fhs_jpy": -142553,
     "cvar99_1d_fhs_jpy": -161729,
     "effective_bets_rc_entropy": 23.09,
     "net_usd_exposure_jpy": 5551383,
@@ -666,10 +666,10 @@
     "q06_signals": {
       "growth": 0,
       "credit": 0,
-      "yield_curve": null,
-      "fred_ok": 0
+      "yield_curve": 1,
+      "fred_ok": 1
     },
-    "q06_eq_target": null,
+    "q06_eq_target": 0.533,
     "sheaf_frustration_lmin": 0.0278,
     "jp_waterfill_top": {
       "9432.T": 0.3602,
