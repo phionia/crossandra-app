@@ -4,19 +4,19 @@
       "bot_key": "v3_grand_master",
       "label": "V3.0 グランドマスター",
       "started_at": "2026-12-04",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 3000000.0,
-      "cash_jpy": 894475.1300845689,
+      "cash_jpy": 894587.9641239255,
       "realized_pnl_jpy": 4168.7646584650865,
       "realized_tokutei_jpy": 4168.7646584650865,
       "realized_crypto_jpy": 0.0,
       "total_cost_jpy": 4603.6523048525105,
-      "total_swap_jpy": 2434.173768355746,
+      "total_swap_jpy": 2547.0078077124635,
       "peak_equity_jpy": 3003052.4559804653,
       "bench_spy_init_jpy": 117173.6,
-      "last_exec_summary": "据置 (ETF週次待機(回転コスト節約)・FXデッドバンド内)",
+      "last_exec_summary": "据置 (FXデッドバンド内・週次デッドバンド内)",
       "governance_status": "NORMAL",
       "positions": {
         "EUR/USD": {
@@ -145,6 +145,14 @@
           "bench": 3012149.0,
           "spy_jpy": 117648.1,
           "dd_pct": -0.03
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 3001917.0,
+          "equity_2x": 2997314.0,
+          "bench": 3011980.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": -0.04
         }
       ],
       "recent_trades": [
@@ -398,19 +406,19 @@
       "bot_key": "v3_hrp14_small",
       "label": "V3.0 14本因果HRP",
       "started_at": "2026-12-04",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 2000000.0,
-      "cash_jpy": 1205345.1029619956,
+      "cash_jpy": 1148314.2764081706,
       "realized_pnl_jpy": -1722.457105207624,
       "realized_tokutei_jpy": -1722.457105207624,
       "realized_crypto_jpy": 0.0,
-      "total_cost_jpy": 1721.8347390703238,
-      "total_swap_jpy": -10.467932797158518,
+      "total_cost_jpy": 1807.3075101502238,
+      "total_swap_jpy": 26.025671057855178,
       "peak_equity_jpy": 2000000.0,
       "bench_spy_init_jpy": 117173.6,
-      "last_exec_summary": "据置 (ETF週次待機(回転コスト節約)・FXデッドバンド内)",
+      "last_exec_summary": "約定 1件 (週次最適リバランス(2026-W52))",
       "governance_status": "NORMAL",
       "positions": {
         "BRK-B": {
@@ -438,8 +446,8 @@
           "avg_cost": 347.48934
         },
         "IEF": {
-          "qty": 6.126161,
-          "avg_cost": 91.03177
+          "qty": 10.0,
+          "avg_cost": 91.05294
         },
         "IWM": {
           "qty": 0.482135,
@@ -583,9 +591,34 @@
           "bench": 2008099.0,
           "spy_jpy": 117648.1,
           "dd_pct": -0.79
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 1984011.0,
+          "equity_2x": 1982203.0,
+          "bench": 2007986.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": -0.8
         }
       ],
       "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "v3_hrp14_small",
+          "tier": "PROD_FROZEN",
+          "asset": "IEF",
+          "side": "BUY",
+          "qty": 3.87384,
+          "unit": "株",
+          "target_price": 90.95,
+          "exec_price": 91.0864,
+          "slip_bps": 15.0,
+          "notional_jpy": 56982.0,
+          "cost_jpy": 85.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "週次最適リバランス(2026-W52)"
+        },
         {
           "timestamp_jst": "2026-12-18 16:46 JST",
           "date": "2026-12-18",
@@ -891,8 +924,8 @@
       "bot_key": "boost_blend",
       "label": "Boost V1 (種銭10万)",
       "started_at": "2026-12-04",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 100000.0,
       "cash_jpy": 5817.239067832748,
@@ -903,7 +936,7 @@
       "total_swap_jpy": 0.0,
       "peak_equity_jpy": 100951.221821,
       "bench_spy_init_jpy": 117173.6,
-      "last_exec_summary": "約定 1件 (暗号4Hシグナル即時執行)",
+      "last_exec_summary": "据置 (暗号4Hデッドバンド内・週次デッドバンド内)",
       "governance_status": "NORMAL",
       "positions": {
         "SHY": {
@@ -1012,6 +1045,14 @@
           "bench": 100405.0,
           "spy_jpy": 117648.1,
           "dd_pct": -0.81
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 99827.0,
+          "equity_2x": 99604.0,
+          "bench": 100399.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": -1.11
         }
       ],
       "recent_trades": [
@@ -1087,24 +1128,24 @@
       "bot_key": "jp_short_term",
       "label": "日本株 短期スイング(300万)",
       "started_at": "2026-12-04",
-      "last_date": "2026-12-18",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 3000000.0,
-      "cash_jpy": 1419564.6474622227,
-      "realized_pnl_jpy": -36413.44579801925,
-      "realized_tokutei_jpy": -36413.44579801925,
+      "cash_jpy": 1287958.830462223,
+      "realized_pnl_jpy": -41385.92316801924,
+      "realized_tokutei_jpy": -41385.92316801924,
       "realized_crypto_jpy": 0.0,
-      "total_cost_jpy": 6633.039740973407,
+      "total_cost_jpy": 7091.856740973406,
       "total_swap_jpy": 0.0,
-      "peak_equity_jpy": 3001886.164220155,
+      "peak_equity_jpy": 3013298.804402223,
       "bench_spy_init_jpy": 117173.6,
-      "last_exec_summary": "約定 2件 (日本株短期スイング日次執行)",
+      "last_exec_summary": "約定 5件 (日本株短期スイング日次執行)",
       "governance_status": "NORMAL",
       "positions": {
         "2326.T": {
-          "qty": 15.0,
-          "avg_cost": 6851.54049
+          "qty": 22.0,
+          "avg_cost": 7050.69988
         },
         "3692.T": {
           "qty": 6.0,
@@ -1125,10 +1166,6 @@
         "4704.T": {
           "qty": 14.0,
           "avg_cost": 7961.01927
-        },
-        "6367.T": {
-          "qty": 7.0,
-          "avg_cost": 24091.94891
         },
         "6501.T": {
           "qty": 41.0,
@@ -1151,8 +1188,16 @@
           "avg_cost": 174.34964
         },
         "4568.T": {
-          "qty": 40.0,
-          "avg_cost": 2925.97707
+          "qty": 82.0,
+          "avg_cost": 2930.30739
+        },
+        "6503.T": {
+          "qty": 14.0,
+          "avg_cost": 5151.146
+        },
+        "7012.T": {
+          "qty": 25.0,
+          "avg_cost": 1902.901
         }
       },
       "equity_curve": [
@@ -1232,9 +1277,102 @@
           "bench": 3012149.0,
           "spy_jpy": 117648.1,
           "dd_pct": -0.96
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 3013299.0,
+          "equity_2x": 3006207.0,
+          "bench": 3011980.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": 0.0
         }
       ],
       "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "jp_short_term",
+          "tier": "SHADOW",
+          "asset": "2326.T",
+          "side": "BUY",
+          "qty": 7.0,
+          "unit": "株",
+          "target_price": 7470.0,
+          "exec_price": 7477.47,
+          "slip_bps": 10.0,
+          "notional_jpy": 52290.0,
+          "cost_jpy": 52.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "日本株短期スイング日次執行"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "jp_short_term",
+          "tier": "SHADOW",
+          "asset": "4568.T",
+          "side": "BUY",
+          "qty": 42.0,
+          "unit": "株",
+          "target_price": 2931.5,
+          "exec_price": 2934.4315,
+          "slip_bps": 10.0,
+          "notional_jpy": 123123.0,
+          "cost_jpy": 123.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "日本株短期スイング日次執行"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "jp_short_term",
+          "tier": "SHADOW",
+          "asset": "6367.T",
+          "side": "SELL",
+          "qty": 7.0,
+          "unit": "株",
+          "target_price": 23405.0,
+          "exec_price": 23381.595,
+          "slip_bps": 10.0,
+          "notional_jpy": 163835.0,
+          "cost_jpy": 164.0,
+          "realized_pnl_jpy": -4972.0,
+          "reason": "日本株短期スイング日次執行"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "jp_short_term",
+          "tier": "SHADOW",
+          "asset": "6503.T",
+          "side": "BUY",
+          "qty": 14.0,
+          "unit": "株",
+          "target_price": 5146.0,
+          "exec_price": 5151.146,
+          "slip_bps": 10.0,
+          "notional_jpy": 72044.0,
+          "cost_jpy": 72.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "日本株短期スイング日次執行"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "jp_short_term",
+          "tier": "SHADOW",
+          "asset": "7012.T",
+          "side": "BUY",
+          "qty": 25.0,
+          "unit": "株",
+          "target_price": 1901.0,
+          "exec_price": 1902.901,
+          "slip_bps": 10.0,
+          "notional_jpy": 47525.0,
+          "cost_jpy": 48.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "日本株短期スイング日次執行"
+        },
         {
           "timestamp_jst": "2026-12-18 16:46 JST",
           "date": "2026-12-18",
@@ -1813,81 +1951,6 @@
           "cost_jpy": 137.0,
           "realized_pnl_jpy": -820.0,
           "reason": "日本株短期スイング日次執行"
-        },
-        {
-          "timestamp_jst": "2026-12-09 00:55 JST",
-          "date": "2026-12-08",
-          "bot_key": "jp_short_term",
-          "tier": "SHADOW",
-          "asset": "6758.T",
-          "side": "SELL",
-          "qty": 9.95997,
-          "unit": "株",
-          "exec_price": 4231.9721,
-          "notional_jpy": 42200.0,
-          "cost_jpy": 50.0,
-          "realized_pnl_jpy": -197.0,
-          "reason": "日本株短期スイング日次執行"
-        },
-        {
-          "timestamp_jst": "2026-12-09 00:55 JST",
-          "date": "2026-12-08",
-          "bot_key": "jp_short_term",
-          "tier": "SHADOW",
-          "asset": "7203.T",
-          "side": "BUY",
-          "qty": 24.60622,
-          "unit": "株",
-          "exec_price": 3488.1343,
-          "notional_jpy": 85728.0,
-          "cost_jpy": 102.0,
-          "realized_pnl_jpy": 0.0,
-          "reason": "日本株短期スイング日次執行"
-        },
-        {
-          "timestamp_jst": "2026-12-09 00:55 JST",
-          "date": "2026-12-08",
-          "bot_key": "jp_short_term",
-          "tier": "SHADOW",
-          "asset": "8001.T",
-          "side": "BUY",
-          "qty": 22.0,
-          "unit": "株",
-          "exec_price": 2330.7626,
-          "notional_jpy": 51216.0,
-          "cost_jpy": 61.0,
-          "realized_pnl_jpy": 0.0,
-          "reason": "日本株短期スイング日次執行"
-        },
-        {
-          "timestamp_jst": "2026-12-09 00:55 JST",
-          "date": "2026-12-08",
-          "bot_key": "jp_short_term",
-          "tier": "SHADOW",
-          "asset": "9432.T",
-          "side": "BUY",
-          "qty": 367.0,
-          "unit": "株",
-          "exec_price": 173.4055,
-          "notional_jpy": 63564.0,
-          "cost_jpy": 75.0,
-          "realized_pnl_jpy": 0.0,
-          "reason": "日本株短期スイング日次執行"
-        },
-        {
-          "timestamp_jst": "2026-12-09 00:55 JST",
-          "date": "2026-12-08",
-          "bot_key": "jp_short_term",
-          "tier": "SHADOW",
-          "asset": "9983.T",
-          "side": "SELL",
-          "qty": 2.5064,
-          "unit": "株",
-          "exec_price": 79405.66,
-          "notional_jpy": 199259.0,
-          "cost_jpy": 236.0,
-          "realized_pnl_jpy": 1072.0,
-          "reason": "日本株短期スイング日次執行"
         }
       ],
       "tier": "SHADOW"
@@ -1897,16 +1960,16 @@
       "label": "FX V3.0 フル単体",
       "tier": "PROD_FROZEN",
       "started_at": "2026-12-07",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 1000000.0,
-      "cash_jpy": 1003448.9143689446,
+      "cash_jpy": 1003485.3938591807,
       "realized_pnl_jpy": 2818.80795786667,
       "realized_tokutei_jpy": 2818.80795786667,
       "realized_crypto_jpy": 0.0,
       "total_cost_jpy": 352.2813571690666,
-      "total_swap_jpy": 630.1064110777808,
+      "total_swap_jpy": 666.585901313863,
       "peak_equity_jpy": 1008277.5566993541,
       "bench_spy_init_jpy": 117173.6,
       "last_exec_summary": "据置 (FXデッドバンド内)",
@@ -2000,6 +2063,14 @@
           "equity_2x": 1007169.0,
           "bench": 1004050.0,
           "spy_jpy": 117648.1,
+          "dd_pct": -0.08
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 1007518.0,
+          "equity_2x": 1007166.0,
+          "bench": 1003993.0,
+          "spy_jpy": 117641.5,
           "dd_pct": -0.08
         }
       ],
@@ -2124,19 +2195,19 @@
       "label": "旧Crossandra V2 (HRP)",
       "tier": "BENCHMARK",
       "started_at": "2026-12-07",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 3000000.0,
-      "cash_jpy": 2270330.6142429872,
+      "cash_jpy": 2270594.462872897,
       "realized_pnl_jpy": 7645.6990441334465,
       "realized_tokutei_jpy": 7645.6990441334465,
       "realized_crypto_jpy": 0.0,
       "total_cost_jpy": 2588.5317952114665,
-      "total_swap_jpy": 4195.501458853479,
+      "total_swap_jpy": 4459.350088762903,
       "peak_equity_jpy": 3032962.0505077587,
       "bench_spy_init_jpy": 117173.6,
-      "last_exec_summary": "据置 (ETF週次待機(回転コスト節約)・FXデッドバンド内・暗号4Hデッドバンド内)",
+      "last_exec_summary": "据置 (FXデッドバンド内・暗号4Hデッドバンド内・週次デッドバンド内)",
       "governance_status": "NORMAL",
       "positions": {
         "EUR/USD": {
@@ -2235,6 +2306,14 @@
           "equity_2x": 3028579.0,
           "bench": 3012149.0,
           "spy_jpy": 117648.1,
+          "dd_pct": -0.06
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 3031045.0,
+          "equity_2x": 3028456.0,
+          "bench": 3011980.0,
+          "spy_jpy": 117641.5,
           "dd_pct": -0.06
         }
       ],
@@ -2408,8 +2487,8 @@
       "label": "Boost 米国3倍単体",
       "tier": "BENCHMARK",
       "started_at": "2026-12-07",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 100000.0,
       "cash_jpy": 8580.818020000006,
@@ -2508,6 +2587,14 @@
           "bench": 100405.0,
           "spy_jpy": 117648.1,
           "dd_pct": -0.71
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 100407.0,
+          "equity_2x": 100257.0,
+          "bench": 100399.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": -0.71
         }
       ],
       "recent_trades": [
@@ -2533,8 +2620,8 @@
       "label": "Boost 暗号3強4H単体",
       "tier": "BENCHMARK",
       "started_at": "2026-12-07",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 100000.0,
       "cash_jpy": 3407.412848500009,
@@ -2545,7 +2632,7 @@
       "total_swap_jpy": 0.0,
       "peak_equity_jpy": 101125.01802,
       "bench_spy_init_jpy": 117173.6,
-      "last_exec_summary": "約定 1件 (暗号4Hシグナル即時執行)",
+      "last_exec_summary": "据置 (暗号4Hデッドバンド内・週次デッドバンド内)",
       "governance_status": "NORMAL",
       "positions": {
         "SHY": {
@@ -2641,6 +2728,14 @@
           "bench": 100405.0,
           "spy_jpy": 117648.1,
           "dd_pct": -0.65
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 99848.0,
+          "equity_2x": 99612.0,
+          "bench": 100399.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": -1.26
         }
       ],
       "recent_trades": [
@@ -2734,29 +2829,21 @@
       "label": "日本株短期×メタML",
       "tier": "SHADOW",
       "started_at": "2026-12-08",
-      "last_date": "2026-12-18",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 3000000.0,
-      "cash_jpy": 2684884.871656668,
-      "realized_pnl_jpy": 1518.9575486666872,
-      "realized_tokutei_jpy": 1518.9575486666872,
+      "cash_jpy": 2809862.7686566683,
+      "realized_pnl_jpy": -2888.500751333311,
+      "realized_tokutei_jpy": -2888.500751333311,
       "realized_crypto_jpy": 0.0,
-      "total_cost_jpy": 1611.228343333334,
+      "total_cost_jpy": 1736.3313433333337,
       "total_swap_jpy": 0.0,
       "peak_equity_jpy": 3000622.593962668,
       "bench_spy_init_jpy": 116435.8,
-      "last_exec_summary": "約定 3件 (日本株短期スイング日次執行)",
+      "last_exec_summary": "約定 2件 (日本株短期スイング日次執行)",
       "governance_status": "NORMAL",
       "positions": {
-        "6367.T": {
-          "qty": 3.0,
-          "avg_cost": 23841.59182
-        },
-        "4502.T": {
-          "qty": 8.0,
-          "avg_cost": 7232.57248
-        },
         "9432.T": {
           "qty": 401.0,
           "avg_cost": 174.07297
@@ -2826,9 +2913,51 @@
           "bench": 3031235.0,
           "spy_jpy": 117648.1,
           "dd_pct": -0.16
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 2998504.0,
+          "equity_2x": 2996768.0,
+          "bench": 3031065.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": -0.07
         }
       ],
       "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "jp_short_meta",
+          "tier": "SHADOW",
+          "asset": "4502.T",
+          "side": "SELL",
+          "qty": 8.0,
+          "unit": "株",
+          "target_price": 6861.0,
+          "exec_price": 6854.139,
+          "slip_bps": 10.0,
+          "notional_jpy": 54888.0,
+          "cost_jpy": 55.0,
+          "realized_pnl_jpy": -3027.0,
+          "reason": "日本株短期スイング日次執行"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "jp_short_meta",
+          "tier": "SHADOW",
+          "asset": "6367.T",
+          "side": "SELL",
+          "qty": 3.0,
+          "unit": "株",
+          "target_price": 23405.0,
+          "exec_price": 23381.595,
+          "slip_bps": 10.0,
+          "notional_jpy": 70215.0,
+          "cost_jpy": 70.0,
+          "realized_pnl_jpy": -1380.0,
+          "reason": "日本株短期スイング日次執行"
+        },
         {
           "timestamp_jst": "2026-12-18 16:46 JST",
           "date": "2026-12-18",
@@ -3256,8 +3385,8 @@
       "label": "FX V3.0×メタML",
       "tier": "SHADOW",
       "started_at": "2026-12-08",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 1000000.0,
       "cash_jpy": 1000888.8803151777,
@@ -3342,6 +3471,14 @@
           "equity_2x": 1000685.0,
           "bench": 1010412.0,
           "spy_jpy": 117648.1,
+          "dd_pct": -0.08
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 1000889.0,
+          "equity_2x": 1000685.0,
+          "bench": 1010355.0,
+          "spy_jpy": 117641.5,
           "dd_pct": -0.08
         }
       ],
@@ -3434,19 +3571,19 @@
       "label": "★新V3.0 統合マスター",
       "tier": "PROD_NEW",
       "started_at": "2026-12-08",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 3000000.0,
-      "cash_jpy": 1317940.3499603325,
+      "cash_jpy": 1200122.3877103324,
       "realized_pnl_jpy": 6009.733164505346,
       "realized_tokutei_jpy": 6009.733164505346,
       "realized_crypto_jpy": 0.0,
-      "total_cost_jpy": 6279.950039666668,
+      "total_cost_jpy": 6456.412289666668,
       "total_swap_jpy": 0.0,
-      "peak_equity_jpy": 3010521.3461603327,
+      "peak_equity_jpy": 3027046.687710332,
       "bench_spy_init_jpy": 116435.8,
-      "last_exec_summary": "据置 (ETF週次待機(回転コスト節約)・日本株スイングDB内)",
+      "last_exec_summary": "約定 1件 (週次最適リバランス(2026-W52))",
       "governance_status": "NORMAL",
       "positions": {
         "2326.T": {
@@ -3534,8 +3671,8 @@
           "avg_cost": 81.37648
         },
         "SPY": {
-          "qty": 2.0,
-          "avg_cost": 725.57692
+          "qty": 3.0,
+          "avg_cost": 726.54497
         },
         "TLT": {
           "qty": 7.0,
@@ -3638,9 +3775,34 @@
           "bench": 3031235.0,
           "spy_jpy": 117648.1,
           "dd_pct": -0.02
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 3027047.0,
+          "equity_2x": 3020590.0,
+          "bench": 3031065.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": 0.0
         }
       ],
       "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_all",
+          "tier": "PROD_NEW",
+          "asset": "SPY",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "target_price": 727.39,
+          "exec_price": 728.4811,
+          "slip_bps": 15.0,
+          "notional_jpy": 117642.0,
+          "cost_jpy": 176.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "週次最適リバランス(2026-W52)"
+        },
         {
           "timestamp_jst": "2026-12-20 07:19 JST",
           "date": "2026-12-19",
@@ -4247,21 +4409,6 @@
           "cost_jpy": 17.0,
           "realized_pnl_jpy": 0.0,
           "reason": "初回ポートフォリオ構築"
-        },
-        {
-          "timestamp_jst": "2026-12-09 08:30 JST",
-          "date": "2026-12-08",
-          "bot_key": "stockml_v3_all",
-          "tier": "PROD_NEW",
-          "asset": "XLP",
-          "side": "BUY",
-          "qty": 1.0,
-          "unit": "株",
-          "exec_price": 92.1345,
-          "notional_jpy": 14785.0,
-          "cost_jpy": 25.0,
-          "realized_pnl_jpy": 0.0,
-          "reason": "初回ポートフォリオ構築"
         }
       ]
     },
@@ -4270,19 +4417,19 @@
       "label": "★新V3.0 米国R-04×CTA循環",
       "tier": "PROD_NEW",
       "started_at": "2026-12-08",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 3500000.0,
-      "cash_jpy": 1121400.615539,
+      "cash_jpy": 860363.3460889999,
       "realized_pnl_jpy": 21653.10435927597,
       "realized_tokutei_jpy": 21653.10435927597,
       "realized_crypto_jpy": 0.0,
-      "total_cost_jpy": 11957.984461000002,
+      "total_cost_jpy": 12348.953911000002,
       "total_swap_jpy": 0.0,
       "peak_equity_jpy": 3551826.135539,
       "bench_spy_init_jpy": 116435.8,
-      "last_exec_summary": "据置 (ETF週次待機(回転コスト節約))",
+      "last_exec_summary": "約定 2件 (週次最適リバランス(2026-W52))",
       "governance_status": "NORMAL",
       "positions": {
         "IEF": {
@@ -4290,8 +4437,8 @@
           "avg_cost": 91.02266
         },
         "SPY": {
-          "qty": 7.0,
-          "avg_cost": 720.48007
+          "qty": 8.0,
+          "avg_cost": 721.4802
         },
         "TLT": {
           "qty": 8.0,
@@ -4306,8 +4453,8 @@
           "avg_cost": 105.27279
         },
         "UUP": {
-          "qty": 144.0,
-          "avg_cost": 30.3184
+          "qty": 173.0,
+          "avg_cost": 30.35483
         }
       },
       "equity_curve": [
@@ -4382,9 +4529,51 @@
           "bench": 3536441.0,
           "spy_jpy": 117648.1,
           "dd_pct": -0.05
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 3549662.0,
+          "equity_2x": 3537313.0,
+          "bench": 3536243.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": -0.06
         }
       ],
       "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_us_r04_cta",
+          "tier": "PROD_NEW",
+          "asset": "SPY",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "target_price": 727.39,
+          "exec_price": 728.4811,
+          "slip_bps": 15.0,
+          "notional_jpy": 117642.0,
+          "cost_jpy": 176.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "週次最適リバランス(2026-W52)"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_us_r04_cta",
+          "tier": "PROD_NEW",
+          "asset": "UUP",
+          "side": "BUY",
+          "qty": 29.0,
+          "unit": "株",
+          "target_price": 30.49,
+          "exec_price": 30.5357,
+          "slip_bps": 15.0,
+          "notional_jpy": 143005.0,
+          "cost_jpy": 215.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "週次最適リバランス(2026-W52)"
+        },
         {
           "timestamp_jst": "2026-12-20 07:19 JST",
           "date": "2026-12-19",
@@ -4622,24 +4811,24 @@
       "label": "新V3.0 米国株 R-04(L=3)",
       "tier": "PROD_NEW",
       "started_at": "2026-12-08",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 3500000.0,
-      "cash_jpy": 2688416.8790869997,
+      "cash_jpy": 2570598.916837,
       "realized_pnl_jpy": 0.0,
       "realized_tokutei_jpy": 0.0,
       "realized_crypto_jpy": 0.0,
-      "total_cost_jpy": 1389.0209130000003,
+      "total_cost_jpy": 1565.4831630000003,
       "total_swap_jpy": 0.0,
       "peak_equity_jpy": 3512151.6790869995,
       "bench_spy_init_jpy": 116435.8,
-      "last_exec_summary": "据置 (ETF週次待機(回転コスト節約))",
+      "last_exec_summary": "約定 1件 (週次最適リバランス(2026-W52))",
       "governance_status": "NORMAL",
       "positions": {
         "SPY": {
-          "qty": 7.0,
-          "avg_cost": 720.48007
+          "qty": 8.0,
+          "avg_cost": 721.4802
         }
       },
       "equity_curve": [
@@ -4714,9 +4903,34 @@
           "bench": 3536441.0,
           "spy_jpy": 117648.1,
           "dd_pct": -0.01
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 3511731.0,
+          "equity_2x": 3510165.0,
+          "bench": 3536243.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": -0.01
         }
       ],
       "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_us_r04",
+          "tier": "PROD_NEW",
+          "asset": "SPY",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "target_price": 727.39,
+          "exec_price": 728.4811,
+          "slip_bps": 15.0,
+          "notional_jpy": 117642.0,
+          "cost_jpy": 176.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "週次最適リバランス(2026-W52)"
+        },
         {
           "timestamp_jst": "2026-12-16 22:29 JST",
           "date": "2026-12-16",
@@ -4756,24 +4970,24 @@
       "label": "新V3.0 日本株5本柱 (+SE11)",
       "tier": "PROD_NEW",
       "started_at": "2026-12-08",
-      "last_date": "2026-12-18",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 3000000.0,
-      "cash_jpy": 958884.804122,
-      "realized_pnl_jpy": -20614.557223333344,
-      "realized_tokutei_jpy": -20614.557223333344,
+      "cash_jpy": 903095.176122,
+      "realized_pnl_jpy": -16066.196923333337,
+      "realized_tokutei_jpy": -16066.196923333337,
       "realized_crypto_jpy": 0.0,
-      "total_cost_jpy": 4882.295878000001,
+      "total_cost_jpy": 5403.923878000001,
       "total_swap_jpy": 0.0,
-      "peak_equity_jpy": 3004833.418992667,
+      "peak_equity_jpy": 3009914.676122,
       "bench_spy_init_jpy": 116435.8,
-      "last_exec_summary": "約定 1件 (日本株短期スイング日次執行)",
+      "last_exec_summary": "約定 7件 (日本株短期スイング日次執行)",
       "governance_status": "NORMAL",
       "positions": {
         "2326.T": {
-          "qty": 14.0,
-          "avg_cost": 6969.8949
+          "qty": 22.0,
+          "avg_cost": 7154.46766
         },
         "3382.T": {
           "qty": 86.0,
@@ -4796,8 +5010,8 @@
           "avg_cost": 7255.11664
         },
         "4568.T": {
-          "qty": 13.0,
-          "avg_cost": 2970.03454
+          "qty": 59.0,
+          "avg_cost": 2942.27624
         },
         "4704.T": {
           "qty": 13.0,
@@ -4812,7 +5026,7 @@
           "avg_cost": 5483.08318
         },
         "6758.T": {
-          "qty": 45.0,
+          "qty": 25.0,
           "avg_cost": 4127.43616
         },
         "7203.T": {
@@ -4820,7 +5034,7 @@
           "avg_cost": 3422.82928
         },
         "7974.T": {
-          "qty": 9.0,
+          "qty": 3.0,
           "avg_cost": 8613.66035
         },
         "8001.T": {
@@ -4840,8 +5054,16 @@
           "avg_cost": 78387.696
         },
         "6367.T": {
-          "qty": 5.0,
+          "qty": 1.0,
           "avg_cost": 23541.9436
+        },
+        "6503.T": {
+          "qty": 9.0,
+          "avg_cost": 5151.146
+        },
+        "7012.T": {
+          "qty": 25.0,
+          "avg_cost": 1902.901
         }
       },
       "equity_curve": [
@@ -4900,9 +5122,136 @@
           "bench": 3031235.0,
           "spy_jpy": 117648.1,
           "dd_pct": -1.27
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 3009915.0,
+          "equity_2x": 3004511.0,
+          "bench": 3031065.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": 0.0
         }
       ],
       "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "2326.T",
+          "side": "BUY",
+          "qty": 8.0,
+          "unit": "株",
+          "target_price": 7470.0,
+          "exec_price": 7477.47,
+          "slip_bps": 10.0,
+          "notional_jpy": 59760.0,
+          "cost_jpy": 60.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "日本株短期スイング日次執行"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "4568.T",
+          "side": "BUY",
+          "qty": 46.0,
+          "unit": "株",
+          "target_price": 2931.5,
+          "exec_price": 2934.4315,
+          "slip_bps": 10.0,
+          "notional_jpy": 134849.0,
+          "cost_jpy": 135.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "日本株短期スイング日次執行"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "6367.T",
+          "side": "SELL",
+          "qty": 4.0,
+          "unit": "株",
+          "target_price": 23405.0,
+          "exec_price": 23381.595,
+          "slip_bps": 10.0,
+          "notional_jpy": 93620.0,
+          "cost_jpy": 94.0,
+          "realized_pnl_jpy": -641.0,
+          "reason": "日本株短期スイング日次執行"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "6503.T",
+          "side": "BUY",
+          "qty": 9.0,
+          "unit": "株",
+          "target_price": 5146.0,
+          "exec_price": 5151.146,
+          "slip_bps": 10.0,
+          "notional_jpy": 46314.0,
+          "cost_jpy": 46.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "日本株短期スイング日次執行"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "6758.T",
+          "side": "SELL",
+          "qty": 20.0,
+          "unit": "株",
+          "target_price": 4200.0,
+          "exec_price": 4195.8,
+          "slip_bps": 10.0,
+          "notional_jpy": 84000.0,
+          "cost_jpy": 84.0,
+          "realized_pnl_jpy": 1367.0,
+          "reason": "日本株短期スイング日次執行"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "7012.T",
+          "side": "BUY",
+          "qty": 25.0,
+          "unit": "株",
+          "target_price": 1901.0,
+          "exec_price": 1902.901,
+          "slip_bps": 10.0,
+          "notional_jpy": 47525.0,
+          "cost_jpy": 48.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "日本株短期スイング日次執行"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_jp5",
+          "tier": "PROD_NEW",
+          "asset": "7974.T",
+          "side": "SELL",
+          "qty": 6.0,
+          "unit": "株",
+          "target_price": 9260.0,
+          "exec_price": 9250.74,
+          "slip_bps": 10.0,
+          "notional_jpy": 55560.0,
+          "cost_jpy": 56.0,
+          "realized_pnl_jpy": 3822.0,
+          "reason": "日本株短期スイング日次執行"
+        },
         {
           "timestamp_jst": "2026-12-18 16:46 JST",
           "date": "2026-12-18",
@@ -5449,111 +5798,6 @@
           "cost_jpy": 47.0,
           "realized_pnl_jpy": 0.0,
           "reason": "初回ポートフォリオ構築"
-        },
-        {
-          "timestamp_jst": "2026-12-09 08:30 JST",
-          "date": "2026-12-08",
-          "bot_key": "stockml_v3_jp5",
-          "tier": "PROD_NEW",
-          "asset": "4258.T",
-          "side": "BUY",
-          "qty": 3.0,
-          "unit": "株",
-          "exec_price": 7858.792,
-          "notional_jpy": 23550.0,
-          "cost_jpy": 26.0,
-          "realized_pnl_jpy": 0.0,
-          "reason": "初回ポートフォリオ構築"
-        },
-        {
-          "timestamp_jst": "2026-12-09 08:30 JST",
-          "date": "2026-12-08",
-          "bot_key": "stockml_v3_jp5",
-          "tier": "PROD_NEW",
-          "asset": "4478.T",
-          "side": "BUY",
-          "qty": 15.0,
-          "unit": "株",
-          "exec_price": 2847.1853,
-          "notional_jpy": 42660.0,
-          "cost_jpy": 48.0,
-          "realized_pnl_jpy": 0.0,
-          "reason": "初回ポートフォリオ構築"
-        },
-        {
-          "timestamp_jst": "2026-12-09 08:30 JST",
-          "date": "2026-12-08",
-          "bot_key": "stockml_v3_jp5",
-          "tier": "PROD_NEW",
-          "asset": "4493.T",
-          "side": "BUY",
-          "qty": 46.0,
-          "unit": "株",
-          "exec_price": 2087.3352,
-          "notional_jpy": 95910.0,
-          "cost_jpy": 107.0,
-          "realized_pnl_jpy": 0.0,
-          "reason": "初回ポートフォリオ構築"
-        },
-        {
-          "timestamp_jst": "2026-12-09 08:30 JST",
-          "date": "2026-12-08",
-          "bot_key": "stockml_v3_jp5",
-          "tier": "PROD_NEW",
-          "asset": "4502.T",
-          "side": "BUY",
-          "qty": 26.0,
-          "unit": "株",
-          "exec_price": 7255.1166,
-          "notional_jpy": 188422.0,
-          "cost_jpy": 211.0,
-          "realized_pnl_jpy": 0.0,
-          "reason": "初回ポートフォリオ構築"
-        },
-        {
-          "timestamp_jst": "2026-12-09 08:30 JST",
-          "date": "2026-12-08",
-          "bot_key": "stockml_v3_jp5",
-          "tier": "PROD_NEW",
-          "asset": "4568.T",
-          "side": "BUY",
-          "qty": 15.0,
-          "unit": "株",
-          "exec_price": 3024.3835,
-          "notional_jpy": 45315.0,
-          "cost_jpy": 51.0,
-          "realized_pnl_jpy": 0.0,
-          "reason": "初回ポートフォリオ構築"
-        },
-        {
-          "timestamp_jst": "2026-12-09 08:30 JST",
-          "date": "2026-12-08",
-          "bot_key": "stockml_v3_jp5",
-          "tier": "PROD_NEW",
-          "asset": "4704.T",
-          "side": "BUY",
-          "qty": 7.0,
-          "unit": "株",
-          "exec_price": 8535.5491,
-          "notional_jpy": 59682.0,
-          "cost_jpy": 67.0,
-          "realized_pnl_jpy": 0.0,
-          "reason": "初回ポートフォリオ構築"
-        },
-        {
-          "timestamp_jst": "2026-12-09 08:30 JST",
-          "date": "2026-12-08",
-          "bot_key": "stockml_v3_jp5",
-          "tier": "PROD_NEW",
-          "asset": "6098.T",
-          "side": "BUY",
-          "qty": 4.0,
-          "unit": "株",
-          "exec_price": 17379.4432,
-          "notional_jpy": 69440.0,
-          "cost_jpy": 78.0,
-          "realized_pnl_jpy": 0.0,
-          "reason": "初回ポートフォリオ構築"
         }
       ]
     },
@@ -5562,19 +5806,19 @@
       "label": "新V3.0 CTA_NE6_VT12",
       "tier": "PROD_NEW",
       "started_at": "2026-12-08",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 1500000.0,
-      "cash_jpy": 54614.89000199989,
+      "cash_jpy": 15201.859001999888,
       "realized_pnl_jpy": -28.61278148400247,
       "realized_tokutei_jpy": -28.61278148400247,
       "realized_crypto_jpy": 0.0,
-      "total_cost_jpy": 2549.509998000001,
+      "total_cost_jpy": 2608.540998000001,
       "total_swap_jpy": 0.0,
       "peak_equity_jpy": 1537451.033832,
       "bench_spy_init_jpy": 116435.8,
-      "last_exec_summary": "据置 (ETF週次待機(回転コスト節約))",
+      "last_exec_summary": "約定 1件 (週次最適リバランス(2026-W52))",
       "governance_status": "NORMAL",
       "positions": {
         "IEF": {
@@ -5582,8 +5826,8 @@
           "avg_cost": 91.02266
         },
         "SHY": {
-          "qty": 3.0,
-          "avg_cost": 81.37648
+          "qty": 6.0,
+          "avg_cost": 81.30407
         },
         "TLT": {
           "qty": 51.0,
@@ -5662,9 +5906,34 @@
           "bench": 1515618.0,
           "spy_jpy": 117648.1,
           "dd_pct": -1.99
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 1506758.0,
+          "equity_2x": 1504149.0,
+          "bench": 1515533.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": -2.0
         }
       ],
       "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_cta",
+          "tier": "PROD_NEW",
+          "asset": "SHY",
+          "side": "BUY",
+          "qty": 3.0,
+          "unit": "株",
+          "target_price": 81.11,
+          "exec_price": 81.2317,
+          "slip_bps": 15.0,
+          "notional_jpy": 39354.0,
+          "cost_jpy": 59.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "週次最適リバランス(2026-W52)"
+        },
         {
           "timestamp_jst": "2026-12-18 16:46 JST",
           "date": "2026-12-18",
@@ -5734,19 +6003,19 @@
       "label": "新V3.0 14本因果HRP",
       "tier": "PROD_NEW",
       "started_at": "2026-12-08",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 2000000.0,
-      "cash_jpy": 849576.6874581439,
+      "cash_jpy": 659725.637408144,
       "realized_pnl_jpy": -1094.0697410319885,
       "realized_tokutei_jpy": -1094.0697410319885,
       "realized_crypto_jpy": 0.0,
-      "total_cost_jpy": 2967.832328526401,
+      "total_cost_jpy": 3252.182378526401,
       "total_swap_jpy": -50.77378705610958,
       "peak_equity_jpy": 2003610.4874581438,
       "bench_spy_init_jpy": 116435.8,
-      "last_exec_summary": "据置 (ETF週次待機(回転コスト節約))",
+      "last_exec_summary": "約定 3件 (週次最適リバランス(2026-W52))",
       "governance_status": "NORMAL",
       "positions": {
         "DBC": {
@@ -5774,8 +6043,8 @@
           "avg_cost": 81.37648
         },
         "TLT": {
-          "qty": 10.0,
-          "avg_cost": 81.30458
+          "qty": 16.0,
+          "avg_cost": 80.98805
         },
         "XLE": {
           "qty": 8.0,
@@ -5798,8 +6067,8 @@
           "avg_cost": 43.79345
         },
         "XLV": {
-          "qty": 2.0,
-          "avg_cost": 180.82022
+          "qty": 4.0,
+          "avg_cost": 179.56364
         },
         "IWM": {
           "qty": 1.0,
@@ -5812,6 +6081,10 @@
         "VNQ": {
           "qty": 4.0,
           "avg_cost": 94.80262
+        },
+        "GLD": {
+          "qty": 1.0,
+          "avg_cost": 334.49099
         }
       },
       "equity_curve": [
@@ -5886,9 +6159,68 @@
           "bench": 2020823.0,
           "spy_jpy": 117648.1,
           "dd_pct": -0.01
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 2002985.0,
+          "equity_2x": 1999732.0,
+          "bench": 2020710.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": -0.03
         }
       ],
       "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "GLD",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "target_price": 333.99,
+          "exec_price": 334.491,
+          "slip_bps": 15.0,
+          "notional_jpy": 54016.0,
+          "cost_jpy": 81.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "週次最適リバランス(2026-W52)"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "TLT",
+          "side": "BUY",
+          "qty": 6.0,
+          "unit": "株",
+          "target_price": 80.34,
+          "exec_price": 80.4605,
+          "slip_bps": 15.0,
+          "notional_jpy": 77961.0,
+          "cost_jpy": 117.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "週次最適リバランス(2026-W52)"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "stockml_v3_hrp14",
+          "tier": "PROD_NEW",
+          "asset": "XLV",
+          "side": "BUY",
+          "qty": 2.0,
+          "unit": "株",
+          "target_price": 178.04,
+          "exec_price": 178.3071,
+          "slip_bps": 15.0,
+          "notional_jpy": 57589.0,
+          "cost_jpy": 86.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "週次最適リバランス(2026-W52)"
+        },
         {
           "timestamp_jst": "2026-12-16 22:29 JST",
           "date": "2026-12-16",
@@ -6327,8 +6659,8 @@
       "label": "★新V3.4 COMMOD6実物資産",
       "tier": "PROD_NEW",
       "started_at": "2026-12-10",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 1500000.0,
       "cash_jpy": 824772.6548270001,
@@ -6339,7 +6671,7 @@
       "total_swap_jpy": 0.0,
       "peak_equity_jpy": 1500000.0,
       "bench_spy_init_jpy": 113667.3,
-      "last_exec_summary": "据置 (ETF週次待機(回転コスト節約))",
+      "last_exec_summary": "据置 (週次デッドバンド内)",
       "governance_status": "NORMAL",
       "positions": {
         "CPER": {
@@ -6415,6 +6747,14 @@
           "bench": 1552532.0,
           "spy_jpy": 117648.1,
           "dd_pct": -0.34
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 1494802.0,
+          "equity_2x": 1493743.0,
+          "bench": 1552445.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": -0.35
         }
       ],
       "recent_trades": [
@@ -6493,19 +6833,19 @@
       "label": "★攻めサテライト LADDER_10M(1.6x)",
       "tier": "SAT_NEW",
       "started_at": "2026-12-10",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 1000000.0,
-      "cash_jpy": 903593.9660390001,
+      "cash_jpy": 643357.6962890001,
       "realized_pnl_jpy": -5769.4410709230015,
       "realized_tokutei_jpy": -5769.4410709230015,
       "realized_crypto_jpy": 0.0,
-      "total_cost_jpy": 2985.633961,
+      "total_cost_jpy": 3375.403711,
       "total_swap_jpy": 0.0,
       "peak_equity_jpy": 1000134.786078,
       "bench_spy_init_jpy": 113667.3,
-      "last_exec_summary": "据置 (ETF週次待機(回転コスト節約)・日本株スイングDB内・暗号4Hデッドバンド内)",
+      "last_exec_summary": "約定 4件 (週次最適リバランス(2026-W52))",
       "governance_status": "NORMAL",
       "positions": {
         "CPER": {
@@ -6513,16 +6853,20 @@
           "avg_cost": 33.171
         },
         "DBA": {
-          "qty": 8.0,
-          "avg_cost": 26.11932
+          "qty": 28.0,
+          "avg_cost": 26.23363
         },
         "TLT": {
-          "qty": 1.0,
-          "avg_cost": 82.10762
+          "qty": 4.0,
+          "avg_cost": 80.87229
         },
         "USMV": {
-          "qty": 2.0,
-          "avg_cost": 99.61806
+          "qty": 7.0,
+          "avg_cost": 100.97806
+        },
+        "GLD": {
+          "qty": 1.0,
+          "avg_cost": 334.49099
         }
       },
       "equity_curve": [
@@ -6581,9 +6925,85 @@
           "bench": 1035022.0,
           "spy_jpy": 117648.1,
           "dd_pct": -0.63
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 993408.0,
+          "equity_2x": 990032.0,
+          "bench": 1034963.0,
+          "spy_jpy": 117641.5,
+          "dd_pct": -0.67
         }
       ],
       "recent_trades": [
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "sat_v31_ladder",
+          "tier": "SAT_NEW",
+          "asset": "DBA",
+          "side": "BUY",
+          "qty": 20.0,
+          "unit": "株",
+          "target_price": 26.24,
+          "exec_price": 26.2794,
+          "slip_bps": 15.0,
+          "notional_jpy": 84876.0,
+          "cost_jpy": 127.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "週次最適リバランス(2026-W52)"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "sat_v31_ladder",
+          "tier": "SAT_NEW",
+          "asset": "GLD",
+          "side": "BUY",
+          "qty": 1.0,
+          "unit": "株",
+          "target_price": 333.99,
+          "exec_price": 334.491,
+          "slip_bps": 15.0,
+          "notional_jpy": 54016.0,
+          "cost_jpy": 81.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "週次最適リバランス(2026-W52)"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "sat_v31_ladder",
+          "tier": "SAT_NEW",
+          "asset": "TLT",
+          "side": "BUY",
+          "qty": 3.0,
+          "unit": "株",
+          "target_price": 80.34,
+          "exec_price": 80.4605,
+          "slip_bps": 15.0,
+          "notional_jpy": 38980.0,
+          "cost_jpy": 58.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "週次最適リバランス(2026-W52)"
+        },
+        {
+          "timestamp_jst": "2026-12-21 17:01 JST",
+          "date": "2026-12-21",
+          "bot_key": "sat_v31_ladder",
+          "tier": "SAT_NEW",
+          "asset": "USMV",
+          "side": "BUY",
+          "qty": 5.0,
+          "unit": "株",
+          "target_price": 101.37,
+          "exec_price": 101.5221,
+          "slip_bps": 15.0,
+          "notional_jpy": 81974.0,
+          "cost_jpy": 123.0,
+          "realized_pnl_jpy": 0.0,
+          "reason": "週次最適リバランス(2026-W52)"
+        },
         {
           "timestamp_jst": "2026-12-17 16:43 JST",
           "date": "2026-12-17",
@@ -6914,8 +7334,8 @@
       "label": "★攻めサテライト TAX_OPT(分離課税)",
       "tier": "SAT_NEW",
       "started_at": "2026-12-10",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 1500000.0,
       "cash_jpy": 921767.537337,
@@ -6926,7 +7346,7 @@
       "total_swap_jpy": 0.0,
       "peak_equity_jpy": 1509309.4061530002,
       "bench_spy_init_jpy": 113667.3,
-      "last_exec_summary": "据置 (ETF週次待機(回転コスト節約)・日本株スイングDB内)",
+      "last_exec_summary": "据置 (日本株スイングDB内・週次デッドバンド内)",
       "governance_status": "NORMAL",
       "positions": {
         "CPER": {
@@ -7005,6 +7425,14 @@
           "equity_2x": 1497852.0,
           "bench": 1552532.0,
           "spy_jpy": 117648.1,
+          "dd_pct": -0.6
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 1500277.0,
+          "equity_2x": 1497817.0,
+          "bench": 1552445.0,
+          "spy_jpy": 117641.5,
           "dd_pct": -0.6
         }
       ],
@@ -7152,16 +7580,16 @@
       "label": "★新FX Crossandra V3.5-A",
       "tier": "PROD_NEW",
       "started_at": "2026-12-11",
-      "last_date": "2026-12-20",
-      "last_weekly_rebal_week": "2026-W51",
+      "last_date": "2026-12-21",
+      "last_weekly_rebal_week": "2026-W52",
       "last_us3x_on": false,
       "initial_capital": 3000000.0,
-      "cash_jpy": 3001000.0804396947,
+      "cash_jpy": 3001041.6076440816,
       "realized_pnl_jpy": 369.7522781333534,
       "realized_tokutei_jpy": 369.7522781333534,
       "realized_crypto_jpy": 0.0,
       "total_cost_jpy": 373.9096931376,
-      "total_swap_jpy": 630.3281615614519,
+      "total_swap_jpy": 671.8553659481917,
       "peak_equity_jpy": 3004203.3237505946,
       "bench_spy_init_jpy": 113946.6,
       "last_exec_summary": "据置 (FXデッドバンド内)",
@@ -7219,6 +7647,14 @@
           "equity_2x": 3001091.0,
           "bench": 3097454.0,
           "spy_jpy": 117648.1,
+          "dd_pct": -0.09
+        },
+        {
+          "date": "2026-12-21",
+          "equity": 3001477.0,
+          "equity_2x": 3001103.0,
+          "bench": 3097280.0,
+          "spy_jpy": 117641.5,
           "dd_pct": -0.09
         }
       ],
@@ -7311,5 +7747,5 @@
       ]
     }
   },
-  "updated_at_jst": "2026-12-21 08:13 JST"
+  "updated_at_jst": "2026-12-21 17:01 JST"
 }
