@@ -408,3 +408,7 @@
 2026-12-25,stockml_v3_all,h11_strat_rebal,TIP,BUY,9,104.24,104.28,-3.84,8.04,122.1,0
 2026-12-25,stockml_v3_all,atr_limit_ref,DBC,BUY,17,28.44,28.28,56.58,2.69,20.9,1
 2026-12-25,stockml_v3_all,atr_limit_ref,TIP,BUY,8,104.24,104.143,9.28,2.54,34.2,1
+2026-12-24,stockml_v3_all,next_open,8001.T,BUY,31,2330.5,2358.0,-116.62,5.03,36.8,0
+2026-12-24,stockml_v3_all,winhold_ma20,8001.T,BUY,31,2330.5,2358.0,-116.62,5.03,36.8,0
+2026-12-24,stockml_v3_all,skip_hot_night,8001.T,BUY,31,2330.5,2358.0,-116.62,5.03,36.8,0
+2026-12-24,stockml_v3_all,atr_limit_ref,8001.T,BUY,31,2330.5,2330.5,0.0,5.03,36.4,0
