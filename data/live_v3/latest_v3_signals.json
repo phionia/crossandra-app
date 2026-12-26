@@ -1,7 +1,7 @@
 {
   "version": "V3.7-MiniAladdin-D4-MOT",
   "engine_sha256": "26db067caf82",
-  "timestamp_jst": "2026-12-27 07:21:28 JST",
+  "timestamp_jst": "2026-12-27 07:59:45 JST",
   "halted": 0,
   "real_asset_mode": "COMMOD6",
   "fx_hedge_enabled": 0,
@@ -171,7 +171,7 @@
     {
       "ticker": "TLT",
       "weight": 0.113,
-      "target_jpy": 225908
+      "target_jpy": 225907
     },
     {
       "ticker": "XLP",
@@ -216,7 +216,7 @@
     {
       "ticker": "IWM",
       "weight": 0.0403,
-      "target_jpy": 80651
+      "target_jpy": 80650
     },
     {
       "ticker": "XLU",
@@ -278,7 +278,7 @@
     {
       "ticker": "TLT",
       "weight": 0.113,
-      "target_jpy": 225908
+      "target_jpy": 225907
     },
     {
       "ticker": "XLP",
@@ -323,7 +323,7 @@
     {
       "ticker": "IWM",
       "weight": 0.0403,
-      "target_jpy": 80651
+      "target_jpy": 80650
     },
     {
       "ticker": "XLU",
@@ -621,10 +621,10 @@
     "var99_1d_fhs_jpy": -129191,
     "cvar99_1d_fhs_jpy": -137865,
     "effective_bets_rc_entropy": 25.54,
-    "net_usd_exposure_jpy": 5303205,
+    "net_usd_exposure_jpy": 5303203,
     "crisis_replay": {
-      "shock_2020_covid_est_jpy": -1499006,
-      "shock_2022_rate_inflation_est_jpy": -1174664,
+      "shock_2020_covid_est_jpy": -1499005,
+      "shock_2022_rate_inflation_est_jpy": -1174663,
       "shock_2024Aug_actual_replay_jpy": -320988,
       "shock_fx_10jpy_stronger_jpy": -327745
     },
