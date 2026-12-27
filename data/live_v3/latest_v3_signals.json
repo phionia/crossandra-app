@@ -1,7 +1,7 @@
 {
   "version": "V3.7-MiniAladdin-D4-MOT",
   "engine_sha256": "26db067caf82",
-  "timestamp_jst": "2026-12-27 07:59:45 JST",
+  "timestamp_jst": "2026-12-28 08:02:29 JST",
   "halted": 0,
   "real_asset_mode": "COMMOD6",
   "fx_hedge_enabled": 0,
@@ -32,7 +32,7 @@
   },
   "us_data_date": "2026-12-24",
   "jp_data_date": "2026-12-25",
-  "usdjpy": 161.809,
+  "usdjpy": 161.843,
   "n225_close": 60245.0,
   "r04_state": {
     "crisis_score_3d": 0.8866,
@@ -216,7 +216,7 @@
     {
       "ticker": "IWM",
       "weight": 0.0403,
-      "target_jpy": 80650
+      "target_jpy": 80651
     },
     {
       "ticker": "XLU",
@@ -323,7 +323,7 @@
     {
       "ticker": "IWM",
       "weight": 0.0403,
-      "target_jpy": 80650
+      "target_jpy": 80651
     },
     {
       "ticker": "XLU",
@@ -618,13 +618,13 @@
     "us_eq_group_ratio": 0.1336,
     "ann_vol_ewma": 0.0658,
     "var99_1d_fhs_pct": -0.0112,
-    "var99_1d_fhs_jpy": -129191,
+    "var99_1d_fhs_jpy": -129192,
     "cvar99_1d_fhs_jpy": -137865,
     "effective_bets_rc_entropy": 25.54,
-    "net_usd_exposure_jpy": 5303203,
+    "net_usd_exposure_jpy": 5303204,
     "crisis_replay": {
-      "shock_2020_covid_est_jpy": -1499005,
-      "shock_2022_rate_inflation_est_jpy": -1174663,
+      "shock_2020_covid_est_jpy": -1499006,
+      "shock_2022_rate_inflation_est_jpy": -1174664,
       "shock_2024Aug_actual_replay_jpy": -320988,
       "shock_fx_10jpy_stronger_jpy": -327745
     },
