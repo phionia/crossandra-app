@@ -1,7 +1,7 @@
 {
   "version": "V3.7-MiniAladdin-D4-MOT",
   "engine_sha256": "26db067caf82",
-  "timestamp_jst": "2027-01-01 16:52:49 JST",
+  "timestamp_jst": "2027-01-02 11:51:59 JST",
   "halted": 0,
   "real_asset_mode": "COMMOD6",
   "fx_hedge_enabled": 0,
@@ -32,7 +32,7 @@
   },
   "us_data_date": "2026-12-31",
   "jp_data_date": "2026-12-30",
-  "usdjpy": 162.55,
+  "usdjpy": 162.427,
   "n225_close": 61060.5,
   "r04_state": {
     "crisis_score_3d": 0.9006,
@@ -177,7 +177,7 @@
     {
       "ticker": "XLV",
       "weight": 0.0782,
-      "target_jpy": 156337
+      "target_jpy": 156336
     },
     {
       "ticker": "IEF",
@@ -284,7 +284,7 @@
     {
       "ticker": "XLV",
       "weight": 0.0782,
-      "target_jpy": 156337
+      "target_jpy": 156336
     },
     {
       "ticker": "IEF",
@@ -660,13 +660,13 @@
     "us_eq_group_ratio": 0.1354,
     "ann_vol_ewma": 0.0679,
     "var99_1d_fhs_pct": -0.0105,
-    "var99_1d_fhs_jpy": -121097,
-    "cvar99_1d_fhs_jpy": -137187,
+    "var99_1d_fhs_jpy": -121155,
+    "cvar99_1d_fhs_jpy": -137188,
     "effective_bets_rc_entropy": 27.17,
-    "net_usd_exposure_jpy": 5472577,
+    "net_usd_exposure_jpy": 5472576,
     "crisis_replay": {
-      "shock_2020_covid_est_jpy": -1541572,
-      "shock_2022_rate_inflation_est_jpy": -1205188,
+      "shock_2020_covid_est_jpy": -1541571,
+      "shock_2022_rate_inflation_est_jpy": -1205187,
       "shock_2024Aug_actual_replay_jpy": -332383,
       "shock_fx_10jpy_stronger_jpy": -336925
     },
